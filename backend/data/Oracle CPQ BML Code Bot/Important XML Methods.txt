@@ -1,0 +1,704 @@
+                                                                       
+																	   
+										                 XML METHODS IN ORACLE CPQ
+														 
+														 1.applytemplate() in XML
+																	  
+Applies Dictionary payload and JSON context to the template file, where JSON takes precedence over payload.
+
+
+Syntax:
+String applytemplate(String templateFileLocation [, Dictionary payload [, String defaultErrorMessage[, Json jsonIdentifier]]])
+
+Behaviour/Example:
+
+This function will return a String that represents the result of applying a set of token key/value pairs to the template file.
+This set of token key/value pairs can come from either an explicitly user defined map, JSON
+or implicitly imported rule input variables from System, Main Document or Sub Document.
+
+Overwrite an imported rule input variable:
+1. Overwrite globally - To overwrite an imported rule input variable,
+user can use the imported rule input variable name as the key in the user map.
+This value from the user map will be applied globally to either main document or sub document within the template.
+2. Overwrite locally - To overwrite an imported rule input variable within a specific document,
+user can use a prefix of "[documentNumber]~" (e.g. 1~) on the imported rule input variable name as the key in the user map.
+NOTE: Overwrite locally has higher precedence than overwrite globally.
+
+The tokens in the template file should start with "{{" and end with "}}" signs.
+Below is the list of valid formats and features:
+1. {{YOUR_TOKEN_HERE}}
+This token will be replaced by the string value
+defined by the key "YOUR_TOKEN_HERE" in the input payload dictionary
+2. {{#each <SubDocumentVariableName>}} {{/each}}
+Used for looping through the instances of a SubDocument.
+For example, the SubDocumentVariableName is "lineItem",
+attributes "_price_subtotal" and "_price_net_price" of the lineItem
+had been manually imported as rule inputs in the BML scripts.
+To reference those attributes within the template, user can do:
+{{#each lineItem}}
+<Line>
+<PriceSubTotal>{{_price_subtotal}}</PriceSubTotal>
+<PriceNetPrice>{{_price_net_price}}</PriceNetPrice>
+</Line>
+{{/each}}
+3. {{#if YOUR_NOT_NULL_STRING_VALUE_HERE}} {{/if}}
+Conditional statement. For example, given template
+"{{#if _type}}<Line><PriceSubTotal>{{_price_subtotal}}</PriceSubTotal></Line>{{/if}}":
+If variable "_type" contains value "RECURRING", then above template will be rendered.
+If variable "_type" contains value "" or null, then nothing will be rendered for above template.
+4. {{formatDateString context originalFormat newFormat}}
+Used to format context dateString from original format to the new format.
+Context: current date string. OriginalFormat: format used for current date string.
+NewFormat: the format the output use. Return: dateString using the new format.
+The format follows the
+<a href="http://docs.oracle.com/javase/6/docs/api/java/text/SimpleDateFormat.html">java SimpleDateFormat patterns.</a>
+5. {{#equal context compareTo}}{{else}}{{/equal}}
+Equal block statement. If context equals to compareTo, then the template before the {{else}} will be rendered, otherwise the {{else}} will be rendered.
+For example, "{{#equal price_type "RECURRING"}}<recurringprice>{{_recurringprice}}</recurringprice>{{else}}Price type is not recurring.{{/equal}}":
+If variable "price_type" is "RECURRING", then above template will be rendered as <recurringprice>34</recurringprice>.
+If variable "price_type" is not "RECURRING", then "Price type is not recurring." will be rendered.
+NOTE: the {{else}} is optional.
+
+Other processing rules:
+1. Input payload should contain value of type String for each key.
+2. All the variable and token names are not case sensitive.
+3. There must be token specified within the {{}}, or error message will be returned.
+4. Token in the template should not contain "~" sign, or error message will be returned.
+5. If there is a token specified within the {{}}, e.g. {{NO_TOKEN_VALUE_DEFINED}},
+but no value is defined in both the input payload and the imported variables, nothing will be rendered for this token.
+6. The returned error message is not translated.
+7. Special characters (e.g. &) will not display correctly in the debugger.
+8. JSON keys are case sensitive and should match with the template token case.
+9. To override any of the system , Main Doc or Sub Document variables, Keys should be present as first level keys in JSON.
+10. If LineItem (sub document variable Name) is overridden in JSON, then any of the sub document keys with or without TILDE will not have the significance.
+11. Key with TILDE(~) in User Defined Map will be considered as priority over the same JSON key without TILDE.
+
+Example:
+
+(Template file test.txt content)
+This is user defined variable VAR1, value = {{VAR1}}.
+This is user defined variable VAR2, value = {{VAR2}}.
+This is user defined variable VAR3, value = {{VAR3}}.
+
+(BML script)
+templateFileLocation = "$BASE_PATH$/ApplytemplateTest/test.txt";
+payload = dict("string");
+put(payload, "VAR1", "Hello world");
+put(payload, "VAR2", "Payload VAR2");
+jsonobj = json("{\"VAR2\":\"json var2 value\",\"VAR3\":\"json var3 value\"}");
+output = applytemplate(templateFileLocation, payload,"",jsonobj);
+return output;
+
+(Result)
+This is user defined variable VAR1, value = Hello world.
+This is user defined variable VAR2, value = json var2 value.
+This is user defined variable VAR3, value = json var3 value.
+
+templateFileLocation = "$BASE_PATH$/ECPQ/CustomerProjectList_Request.xml";
+
+hdrDict = dict("string");
+payload= dict("string");
+retJSON=json();
+ret="";
+
+custId=customerID_CustListArr_PF[selectedCustListRowID_PF];
+
+put(payload,"Site",siteToSearch_PF);
+put(payload,"CustomerID",custId);
+
+integrationInfo = util.getIntegrationServerInfo_v1("FlexDashSoap");
+serviceURL = get(integrationInfo, "server_url");
+userName = get(integrationInfo, "username");
+password = get(integrationInfo, "password");
+put(payload,"USERNAME",userName );
+put(payload,"PASSWORD",password);
+soapRequest = applytemplate(templateFileLocation, payload);
+tokenNumber = encodebase64(userName+":"+password);
+put(hdrDict, "Content-Type", " text/xml;charset=UTF-8");
+put(hdrDict, "Authorization","Basic "+tokenNumber);
+soapResponse =  urldatabypost(serviceURL,soapRequest,"error",hdrDict,true);
+xpaths_Updates = string[1];
+xpaths_Updates [0] = "//S:Envelope/S:Body/ns1:CustomerProjectListResponse/CustomerProjectList/CustomerProjects";
+xpaths1 = string[];
+jsonKeysArr=string[]{"CustomerProjectID","CustomerProjectName"};
+xpaths1[0] = "//CustomerProjects/ProjectID";
+xpaths1[1] = "//CustomerProjects/ProjectName";
+res=jsonarray();
+res=util.getSearchResultsIn
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+templateFileLocation = "$BASE_PATH$/ECPQ/CustomerList_Request.xml";
+
+hdrDict = dict("string");
+payload= dict("string");
+retJSON=json();
+ret="";
+
+
+
+put(payload,"Site",siteToSearch_PF);
+
+
+integrationInfo = util.getIntegrationServerInfo_v1("FlexDashSoap");
+serviceURL = get(integrationInfo, "server_url");
+userName = get(integrationInfo, "username");
+password = get(integrationInfo, "password");
+put(payload,"USERNAME",userName );
+put(payload,"PASSWORD",password);
+soapRequest = applytemplate(templateFileLocation, payload);
+tokenNumber = encodebase64(userName+":"+password);
+put(hdrDict, "Content-Type", " text/xml;charset=UTF-8");
+put(hdrDict, "Authorization","Basic "+tokenNumber);
+print soapRequest ;
+soapResponse =  urldatabypost(serviceURL,soapRequest,"error",hdrDict,true);
+xpaths_Updates = string[1];
+xpaths_Updates [0] = "//S:Envelope/S:Body/ns1:CustomerListResponse/ns1:CustomerList/Customers";
+xpaths1 = string[];
+jsonKeysArr=string[]{"CustomerID","CustomerName"};
+xpaths1[0] = "//Customers/CustomerID";
+xpaths1[1] = "//Customers/CustomerName";
+res=jsonarray();
+res=util.getSearchResultsInJsonFromXML(jsonKeysArr,xpaths1,xpaths_Updates,soapResponse,"","");
+
+return jsonarraytostr(res);
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retStr = "";
+returnSB = stringbuilder();
+Path = "";
+FieldType  ="";
+isrecordEmpty = "true";
+
+	recordSet = bmql("select Path, FieldType from FileLocation where BookingSite= $bookingSite_t AND Active= 'Yes' "); 						
+	for record in recordSet{	
+		Path = get(record,"Path");
+		FieldType  = get(record,"FieldType");
+		if ((get(record,"FieldType")) == "Quotation Notes"){
+			sbappend(returnSB , "1~quotationNotesValves_t_c~"+ applytemplate(Path)+ "|");
+		}
+		if ((get(record,"FieldType")) == "Quotation Body"){
+			sbappend(returnSB , "1~quoteBody_ecpq_t_c~"+ applytemplate(Path) + "|");
+		}
+		
+		isrecordEmpty = "false";	
+	} 
+	
+
+if (isrecordEmpty == "true"){
+	
+	recordSet = bmql("select Path, FieldType from FileLocation where BookingSite= 'Default' AND Active= 'Yes' "); 						
+	for record in recordSet{	
+		Path = get(record,"Path");
+		FieldType  = get(record,"FieldType");
+		if ((get(record,"FieldType")) == "Quotation Notes"){
+			sbappend(returnSB , "1~quotationNotesValves_t_c~"+ applytemplate(Path)+ "|");
+		}
+		if ((get(record,"FieldType")) == "Quotation Body"){
+			sbappend(returnSB , "1~quoteBody_ecpq_t_c~"+ applytemplate(Path) + "|");
+		}	
+	} 
+
+}
+
+return sbtostring (returnSB );
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+ret = "";
+
+
+tempLocale = util.oRCL_INT_GetTemplateLocation(system, operation);
+
+
+details = util.oRCL_INT_GetIntegrationDetails(system);
+
+
+tempKeys = dict("string");
+
+put(tempKeys, "USERNAME", get(details, "Username"));
+put(tempKeys, "PASSWORD", get(details, "Password"));
+
+
+paramKeys = keys(params);
+for key in paramKeys {
+	put(tempKeys, key, get(params, key));
+}
+
+
+outTemplate = applytemplate(tempLocale, tempKeys);
+
+time1 = getcurrenttimeinmillis();
+
+ret = urldatabypost(get(details, "SoapEndpoint"), outTemplate, "System Error");
+time2 = getcurrenttimeinmillis();
+print time2-time1;
+
+return ret;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+templateFileLocation = "$BASE_PATH$/ECPQ/CustomerList_Request.xml";
+
+hdrDict = dict("string");
+payload= dict("string");
+retJSON=json();
+ret="";
+
+
+
+put(payload,"Site",siteToSearch_PF);
+
+
+integrationInfo = util.getIntegrationServerInfo_v1("FlexDashSoap");
+serviceURL = get(integrationInfo, "server_url");
+userName = get(integrationInfo, "username");
+password = get(integrationInfo, "password");
+put(payload,"USERNAME",userName );
+put(payload,"PASSWORD",password);
+soapRequest = applytemplate(templateFileLocation, payload);
+tokenNumber = encodebase64(userName+":"+password);
+put(hdrDict, "Content-Type", " text/xml;charset=UTF-8");
+put(hdrDict, "Authorization","Basic "+tokenNumber);
+print soapRequest ;
+soapResponse =  urldatabypost(serviceURL,soapRequest,"error",hdrDict,true);
+xpaths_Updates = string[1];
+xpaths_Updates [0] = "//S:Envelope/S:Body/ns1:CustomerListResponse/ns1:CustomerList/Customers";
+xpaths1 = string[];
+jsonKeysArr=string[]{"CustomerID","CustomerName"};
+xpaths1[0] = "//Customers/CustomerID";
+xpaths1[1] = "//Customers/CustomerName";
+res=jsonarray();
+res=util.getSearchResultsInJsonFromXML(jsonKeysArr,xpaths1,xpaths_Updates,soapResponse,"","");
+
+return jsonarraytostr(res);
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                            
+															2.transformxml() in XML
+																	   
+Transforms XML string with XSL file.
+
+
+Syntax:
+String transformxml(String xml, String xslFileLocation [, String defaultErrorMessage])
+
+Behaviour/Example:
+
+The function transforms an XML based on the xslt in the file manager.
+This function takes 3 arguments:
+1. xml content - string
+2. xslt file location - string
+3. default error message - (optional) string
+It returns the transformed xml message, or the error message if it failed to transform. The error message will be default error message if it is defined or the system generated error message which starts with "ERROR: ".
+Example:
+xmlcontent = "<?xml version=\"1.0\" encoding=\"UTF-8\"?><book><id>123456</id></book>";
+xslt = "xsl/test.xsl";
+output = transformxml(xmlcontent, xslt); output has the generated result.
+
+
+if ((_system_selected_document_number=="" OR _system_selected_document_number=="1")) {
+	throwerror("Please select a line item to update Technical Data");
+}
+selectedDocNumArr=split(_system_selected_document_number,"~");
+if(sizeofarray(selectedDocNumArr) > 1){
+	throwerror("Please select only one line item");
+}
+sb=stringbuilder();
+companyName=_system_supplier_company_name;
+if(companyName==""){
+	companyName="devflowserve";
+}
+credentials = bmql("select username, password from Integrations where site = $companyName and service_name = 'RESTAPI' ");
+encodecredential="";
+for data in credentials {
+	username = get(data, "username");
+	password = get(data, "password");
+	encodecredential = "Basic "+ encodebase64(username+":"+password);
+}
+headers = dict("string");
+put(headers, "Authorization", encodecredential);
+put(headers, "Content-Type", "application/json");
+put(headers, "Accept", "application/json");
+
+
+quoteId="";
+techDataURL="";
+selectedQuoteDocNum="";
+productType="";
+technicalDataDict=dict("string");
+pumpTechData="<Root>";
+pumpTechJson=json();
+motorTechJson=json();
+pumpCentricTechJson=json();
+unitTechJson=json();
+for line in transactionLine{
+	if(findinarray(selectedDocNumArr,line._document_number) <> -1 AND line.partNumber_l_c <> "" AND line.documentNumber_l_c <> ""){
+		if(line.productType_l_c <> "Seals" AND line.productType_l_c<>"Pumps"){
+			throwerror("Please select seals or pump line only");
+		}
+		quoteId=line.bSId_l_c;
+		selectedQuoteDocNum = line.documentNumber_l_c;
+		productType=line.productType_l_c;
+		pumpTechData=pumpTechData+line.pumpsTechnicalData_l_c;
+		if(line.motorTechnicalData_l_c<>"")
+		{
+			motorTechJson=json(line.motorTechnicalData_l_c);
+		}
+		if(line.pumpCentrifugalTechnicalData_l_c<>"")
+		{
+			pumpCentricTechJson=json(line.pumpCentrifugalTechnicalData_l_c);
+		}
+		if(line.unitPumpTechnicalData_l_c<>"")
+		{
+			unitTechJson=json(line.unitPumpTechnicalData_l_c);
+		}
+		if(line.configModelVarName_l_c <> "null" AND line.configModelVarName_l_c <> ""){
+			techDataURL="https://"+_system_supplier_company_name+".bigmachines.com/config/technicalData/technicalData/technicalData?product_line=technicalData&selectedModelVariableName="+line.configModelVarName_l_c+"&clearTechnicalDataRuntime=true&uniqueKey="+line.technicalDataUniqueKey_l_c+"&modelName="+line.modelName_l_c+"&transactionDocumentNumber="+quoteId+"_"+line.documentNumber_l_c+"&launchedFromCommerce=true&TRIGGERAPIUSER=true&runDefaultRules=true&RUN_DIMENTION=true&_variable_name_punchin=true&segment=technicalData&_from_punchin=true&model=technicalData&_has_jet_access=true";
+		}
+		pumpTechData = pumpTechData + "</Root>";
+		xslFileLocation="$BASE_PATH$/Templates/XMLtoJson.xsl";
+		pumpTechJson=json(transformxml(pumpTechData,xslFileLocation));*/
+	}
+	if(findinarray(selectedDocNumArr,line.documentNumber_l) <> -1 AND line.partNumber_l_c <> ""){
+		if(line.partNumber_l_c == ""){			
+			//throwerror("Please unselect the quote line items");
+			continue;	
+		}else{
+			dataFoundFlag=false;
+			queueName=line.queueName_l_c+"_ADMIN";			
+			if(find(line.userQueues_l_c,queueName) <> -1){
+				dataFoundFlag=true;
+			}
+			if(find(line.queueName_l_c,"ENGINEERING") == -1 AND find(line.queueName_l_c,"SEALS") == -1){
+				throwerror("Technical data is only avilable for Engineering & Seals queues only");
+			}					
+			if(line.queueAssignedTo_l_c <> "" AND lower(line.queueAssignedTo_l_c) <> lower(_system_user_login) AND NOT(dataFoundFlag)){
+				throwerror("Please unselect the line item which are not assigned to you");				
+			}
+		}
+	}
+}
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+                                                                3.readxmlsingle() in XML
+																																	 
+
+Reads a set of single XML node content based on a set of XPath expressions.
+
+
+Syntax:
+Dictionary readxmlsingle(String xmlPayload, String[] xpaths [, String defaultErrorMessage])
+
+Behaviour/Example:
+
+This function will return a BMLDictionary where the String keys are the input xpaths and String values are the XPath evaluation results for the input xpaths.
+This function will return a BMLDictionary that contains error message when there is any error occurred. The key for the error message in the BMLDictionary is "BM_READXMLSINGLE_ERROR".
+
+Processing Rules:
+1. If a given XPath is evaluated as a single node in result,
+the returned String content is based on the node type and content:
+1.1. Result is an ATTRIBUTE_NODE - The ATTRIBUTE_NODE value is returned
+1.2. Result is a node that contains text content in its child nodes -
+The concatenated node values from TEXT nodes and CDATA nodes,
+if they contain not-empty text, is returned as the content of the node.
+NOTE: A node that contains white space only will be ignored.
+NOTE: EntityRef nodes are not processed due to DTD is not allowed.
+NOTE: Any element nodes in the sublist is ignored.
+1.3. Result is a node that does not contain text content in its child nodes -
+A String representation of the node (XML fragment) will be returned.
+NOTE: A node that contains white space only will be ignored.
+2. If a given XPath is evaluated as multiple ATTRIBUTE_NODE or ELEMENT_NODE in result,
+only the first node string content will be returned based on above String contents retrieving rules.
+3. To avoid abuse usage of the namespace prefix, the input argument xmlPayload should not contain
+namespace prefixes for more than 1000, or IllegalArgumentException will be returned.
+4. There are three ways to define namespaces in a document:
+Default namespaces, No namespace, and Namespaces with prefixes.
+4.1. If the input XML document contains default namespaces,
+but the default namespace is not on the root,
+then the element(s) in such default namespace will be ignored.
+4.2. If the input XML document contains default namespace that is on the root,
+then the input XPath for these default namespace elements should contain a namespace prefix "BM_NS".
+The returned evaluated result will contain the namespace attribute information if the return is a XML fragment.
+4.3. If the input XML document contains no namespaces, no namespace prefix is needed in the input XPath.
+4.4. If the input XML document contains namespaces with prefixes, namespace prefix is needed in the input XPath.
+The returned evaluated result will contain the namespace attribute information if the return is a XML fragment.
+5. The returned error message is not translated.
+
+Example:
+(BML script)
+xmlPayload = "<?xml version=\"1.0\" encoding=\"UTF-8\"?><library><book lang=\"en\">Spring in Action</book></library>";
+xpaths = string[1];
+xpaths[0] = "/library/book[1]/@lang";
+output = readxmlsingle(xmlPayload, xpaths);
+for xpath in xpaths
+{ print("(key, value) = (" + xpath + ", " + get(output, xpath) + ")"); }
+return "";
+
+(Output)
+(key, value) = (/library/book[1]/@lang, en)
+
+ret = "";
+conversionRate = "";
+
+if((_system_base_currency== oRCL_INT_TargetCurrency_t ) OR (oRCL_INT_TargetCurrency_t == "")) {
+	conversionRate = "1.0";
+} else {
+	params = dict("string");
+	put(params, "CURRENTCURRENCY", _system_base_currency);
+	put(params, "TARGETCURRENCY", oRCL_INT_TargetCurrency_t);
+	soapReturn = util.oRCL_INT_GetTemplates("test", "getExchangeRate", params);
+	path = string[1];
+	path[0] = "/soap:Envelope/soap:Body/bm:getExchangeRateResponse/bm:exchangeRate/bm:conversionRate";
+	getRate = readxmlsingle(soapReturn , path);
+	conversionRate = get(getRate, path[0]);
+	if(isnumber(conversionRate) == false){
+		conversionRate = "0.0";
+	}
+}
+
+return "1~oRCL_INT_ExchangeRate_t~" + conversionRate + "|";
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retBool = false;
+status = dict("string");
+xpaths = string[1];
+xpaths[0] = "/CreateSOResponse/Status";
+status = readxmlsingle(submitOrderResponse_eCPQ_t ,xpaths);
+print status;
+if (get(status,xpaths[0]) == "ORDER IN PROCESS")
+{
+	retBool = true;
+}
+return retBool;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retArr=string[];
+if(accessoriesPLMVariantSpecXML_PF <> ""){
+	xpaths = string[];
+	xpaths[0] = "//Specification[@SpecName='COUPLING MANUFACTURER']";
+	xpaths[1] = "//Specification[@SpecName='COUPLING FORM']";
+	xpaths[2] = "//Specification[@SpecName='COUPLING TYPE']";
+	xpaths[3] = "//Specification[@SpecName='COUPLING SIZE']";
+	xpaths[4] = "//Specification[@SpecName='COUPLING_GUARD_MATERIAL']";
+	xpaths[5] = "//Specification[@SpecName='BASEPLATE_NAME']";
+	xpaths[6] = "//Specification[@SpecName='BASEPLATE_SIZE']";
+	output = readxmlsingle("<test>"+accessoriesPLMVariantSpecXML_PF+"</test>", xpaths);
+	for xpath in xpaths{ 
+		val=get(output, xpath);	
+		if(not isnull(val)){
+			append(retArr,val);
+		}
+	}
+}
+return join(retArr,"_");
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+partsoutput = readxmlmultiple(InputStr, xPathUpdates);
+jsonarrayVar = jsonarray();
+jsonObj = json();
+jsonArrObj = jsonarray();
+jsonKeysArr = jsonKeysArr;
+for xpath_Update in xPathUpdates {
+    xpathOutput = string[1];
+    xpathOutput = get(partsoutput, xpath_Update);
+    if (NOT(ISNULL(xpathOutput))) {
+        for each in xpathOutput {
+            xpaths1 = xPathArr;
+            xpaths1[9] = "//OrderableParts/Parts";
+            xpaths_Updates2 = string[];
+            xpaths_Updates2[0] = "//OrderableParts/Parts";
+            partsoutput2 = readxmlmultiple(each, xpaths_Updates2);
+            xpathOutput2 = string[1];
+            xpathOutput2 = get(partsoutput2, xpaths_Updates2[0]);
+            output1 = readxmlsingle(each, xpaths1);
+            i = 0;
+            jsobObj = json();
+            for xpath1 in xpaths1 {
+                Result1 = "";
+                if (len(get(output1, xpath1)) > 0) {
+                    Result1 = get(output1, xpath1);
+                    jsonput(jsobObj, jsonKeysArr[i], Result1);
+
+                }
+
+                i = i + 1;
+
+            }
+			
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retBool = false;
+status = dict("string");
+xpaths = string[1];
+xpaths[0] = "/CreateSOResponse/Status";
+status = readxmlsingle(submitOrderResponse_eCPQ_t ,xpaths);
+print status;
+if (get(status,xpaths[0]) == "ORDER IN PROCESS")
+{
+	retBool = true;
+}
+return retBool;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+                                                              4.readxmlmultiple() in XML
+																	   
+Reads a set of multiple XML node contents based on a set of XPath expressions.
+
+
+Syntax:
+Dictionary readxmlmultiple(String xmlPayload, String[] xpaths [, String defaultErrorMessage])
+
+Behaviour/Example:
+
+This function will return a BMLDictionary where the String keys are the input xpaths and String[] values are the XPath evaluation results for those input xpaths.
+This function will return a BMLDictionary that contains error message when there is any error occurred. The key for the error message in the BMLDictionary is "BM_READXMLMULTIPLE_ERROR".
+Processing Rules:
+1. If a given XPath is evaluated as a single node in result,
+the returned String content is based on the node type and content:
+1.1. Result is an ATTRIBUTE_NODE - The ATTRIBUTE_NODE value is returned
+1.2. Result is a node that contains text content in its child nodes -
+The concatenated node values from TEXT nodes and CDATA nodes,
+if they contain not-empty text, is returned as the content of the node.
+NOTE: A node that contains white space only will be ignored.
+NOTE: EntityRef nodes are not processed due to DTD is not allowed.
+NOTE: Any element nodes in the sublist is ignored.
+1.3. Result is a node that does not contain text content in its child nodes -
+A String representation of the node (XML fragment) will be returned.
+NOTE: A node that contains white space only will be ignored.
+2. If a given XPath is evaluated as multiple ATTRIBUTE_NODE or ELEMENT_NODE in result,
+only the first node string content will be returned based on above String contents retrieving rules.
+3. To avoid abuse usage of the namespace prefix, the input argument xmlPayload should not contain
+namespace prefixes for more than 1000, or IllegalArgumentException will be returned.
+4. There are three ways to define namespaces in a document:
+Default namespaces, No namespace, and Namespaces with prefixes.
+4.1. If the input XML document contains default namespaces,
+but the default namespace is not on the root,
+then the element(s) in such default namespace will be ignored.
+4.2. If the input XML document contains default namespace that is on the root,
+then the input XPath for these default namespace elements should contain a namespace prefix "BM_NS".
+The returned evaluated result will contain the namespace attribute information if the return is a XML fragment.
+4.3. If the input XML document contains no namespaces, no namespace prefix is needed in the input XPath.
+4.4. If the input XML document contains namespaces with prefixes, namespace prefix is needed in the input XPath.
+The returned evaluated result will contain the namespace attribute information if the return is a XML fragment.
+5. The returned error message is not translated.
+
+Example:
+(BML script)
+xmlPayload = "<?xml version=\"1.0\" encoding=\"UTF-8\"?><library><book lang=\"en\">Spring in Action</book><book lang=\"fr\">J2EE Blueprint</book></library>";
+xpaths = string[1];
+xpaths[0] = "/library/book/@lang";
+output = readxmlmultiple(xmlPayload, xpaths);
+for xpath in xpaths {
+print("(key) = (" + xpath + ")");
+values = string[1];
+values = get(output, xpath);
+for value in values
+{ print(" (value) = (" + value + ")"); }
+}
+return "";
+
+(Output)
+(key) = (/library/book/@lang)
+(value) = (en)
+(value) = (fr)
+
+xpaths_Updates = string[1];
+xpaths_Updates[0] = "S:Envelope/S:Body/ns1:PartSearchLocationResponse/PartSearchLocations/OrderableParts";
+partsoutput = readxmlmultiple(InputStr, xpaths_Updates);
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+xpaths_Updates = string[1];
+xpaths_Updates[0] = "S:Envelope/S:Body/ns1:PartSearchLocationResponse/PartSearchLocations/OrderableParts";
+partsoutput = readxmlmultiple(InputStr, xPathUpdates);
+jsonarrayVar = jsonarray();
+jsonObj = json();
+jsonArrObj = jsonarray();
+jsonKeysArr = jsonKeysArr;
+
+for xpath_Update in xPathUpdates {
+    xpathOutput = string[1];
+    xpathOutput = get(partsoutput, xpath_Update);
+    if (NOT(ISNULL(xpathOutput))) {
+        for each in xpathOutput {
+            xpaths1 = xPathArr;
+            xpaths1[9] = "//OrderableParts/Parts";
+            xpaths_Updates2 = string[];
+            xpaths_Updates2[0] = "//OrderableParts/Parts";
+            partsoutput2 = readxmlmultiple(each, xpaths_Updates2);
+            xpathOutput2 = string[1];
+            xpathOutput2 = get(partsoutput2, xpaths_Updates2[0]);
+            output1 = readxmlsingle(each, xpaths1);
+            i = 0;
+            jsobObj = json();
+            for xpath1 in xpaths1 {
+                Result1 = "";
+                if (len(get(output1, xpath1)) > 0) {
+                    Result1 = get(output1, xpath1);
+                    jsonput(jsobObj, jsonKeysArr[i], Result1);
+
+                }
+
+                i = i + 1;
+
+            }
+
+            xpaths2 = xPathArr2;
+	
+            sitesJsonarrayObj = jsonarray();
+            siteCount = 0;
+			if(not isnull(xpathOutput2)){
+				for each2 in xpathOutput2 {
+					jsobObj2 = json();
+					output2 = readxmlsingle(each2, xpaths2);
+					j = 0;
+					for xpath2 in xpaths2 {
+						Result2 = "";
+						if (len(get(output2, xpath2)) > 0) {
+							Result2 = get(output2, xpath2);
+							if (siteCount == 0) {
+								jsonput(jsobObj, jsonKeysArr2[j], Result2);
+						      } else {
+								jsonput(jsobObj2, jsonKeysArr2[j], Result2);
+							}
+
+						}
+
+						j = j + 1;
+
+					}
+					if (siteCount > 0) {
+						jsonarrayappend(sitesJsonarrayObj, jsobObj2);
+					}
+					siteCount = siteCount + 1;
+				}
+			}
+			print sitesJsonarrayObj;
+			jsonput(jsobObj,"children",sitesJsonarrayObj);
+            jsonarrayappend(jsonArrObj, jsobObj);
+           
+        }
+    }
+
+}
+return jsonArrObj;
+

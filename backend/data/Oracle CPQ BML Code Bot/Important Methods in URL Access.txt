@@ -1,0 +1,743 @@
+                                                               
+														IMPORTANT URL ACCESS METHODS IN ORACLE CPQ 
+															   
+															   1.makeurlparam() in URL Access
+																		 
+Constructs url param which is used by other url access functions.
+
+
+Syntax:
+String makeurlparam({'name':value1, 'name2':value2})
+
+Behaviour/Example:
+
+Example: makeurlparam({'name1':value1, 'name2':value2}) returns a string "name1=value1&name2=value2"
+
+url_param = makeurlparam({'bmUsername':username, 'bmSessionId':bmsession,'transactionId':systemTransactionID_t,'Site':_system_supplier_company_name,'bmCompanyName': bmcompanyname});
+
+xmlTemplate= "<soapenv:Envelope xmlns:soapenv=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:wss=\"http://www.boomi.com/connector/wss\">\n"
+                + "   <soapenv:Header/>\n"
+                + "   <soapenv:Body>\n"
+                + "      <wss:SaveCpqUserSession>\n"
+                + "         <CpqUserSessionDetail>\n"
+                + "            <bmUserName>BIGMUSER</bmUserName>\n"
+                + "            <bmSessionId>BIGMSESSIONID</bmSessionId>\n"
+                + "            <bmCompany>SUPPLIERCOMPANYNAME</bmCompany>\n"
+                + "            <transactionId>QUOTETRANSACTIONID</transactionId>\n"
+                + "            <toApplication>AFFINITY</toApplication>\n"
+                + "         </CpqUserSessionDetail>\n"
+                + "      </wss:SaveCpqUserSession>\n"
+                + "   </soapenv:Body>\n"
+                + "</soapenv:Envelope>";
+
+xmlData = replace(xmlTemplate, "QUOTETRANSACTIONID", systemTransactionID_t);   
+xmlData = replace(xmlData, "SUPPLIERCOMPANYNAME", bmcompanyname);  
+xmlData = replace(xmlData, "BIGMUSER", username);  
+xmlData = replace(xmlData, "BIGMSESSIONID", bmsession);
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+urlparams = makeurlparam({'bmSessId':_system_user_session_id, 'transactionId':transactionID_t,'fromSystem':fromSystem,'userName':username,'currency':currency_quote,'moveActionId':moveActionId,'commerceProcessId':commerceProcessId,'versionId':versionId,'documentId':documentId,'actionId':actionId,'customer':soldToCustomerName,'customerRef':customerReference_quote,'flowserveRef':flowserveReferenceNumber,'validity':validity,'currentStep':_system_current_step_var});
+
+urlparams = makeurlparam({'bmSessId':_system_user_session_id, 'transactionId':systemTransactionID_t,'fromSystem':fromSystem,'userName':username,'commerceProcessId':commerceProcessId});
+
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                                    2.urldata() in URL Access
+																	
+Retrieves data from a URL using HTTP GET or POST or PUT or PATCH depending on the parameter. Deletes data from URL by invoking a service using DELETE depending on the parameter (see the makeurlparam function for formatting). Note: If invocation of service is from the same site then Authorization is optional.
+
+
+Syntax:
+Dictionary urldata(String url, String httpMethod, [Dictionary headers, [String parameters, [Integer timeout, [Dictionary formData, [Boolean enableLoopback]]]]])
+
+Behaviour/Example:
+
+On success, returns a Dictionary representation of an Http Response. The keys of the dictionary are response properties, like so:
+  Key: "Status-Code", Value: "200 OK"
+  Key(Header): "Content-Type", Value: "application/json"
+  Key(Header): "Content-Length", Value: "2"
+  Key(Body): "{}"
+  
+ An example of response handling.
+  response = urldata(url, method, headers);
+  print(get(response, "Status-Code")); // print the status code
+  print(get(response, httpHeaderName)); // print the value of the header named httpHeaderName
+  print(get(response, "Message-Body")); // print the message body
+  
+1. These are simple examples of how to create a request.
+  
+  Example: Send a GET request without a header
+  response=urldata("http://<hostname>/<path>","GET");
+  
+  Example: Send a PUT request without authentication and JSON as payload
+  headers=dict("string");
+  put(headers, "Content-Type", "application/json");
+  response=urldata("http://<hostname>/<path>","PUT",headers,{jsonBody});
+  
+  Example: Send a DELETE request with authentication and plain text payload
+  headers=dict("string");
+  encodecredential = encodebase64("<username>:<password>"); // for Authentication
+  authstring="Basic " + encodecredential;
+  put(headers, "Authorization", authstring); //optional if service is from the same site
+  put(headers, "Content-Type", "text/plain");
+  response=urldata("http://<hostname>/<path>","DELETE",headers,"request payload");
+  
+  Example: Send a PATCH request with authentication
+  headers=dict("string");
+  encodecredential = encodebase64("<username>:<password>"); // for Authentication
+  authstring="Basic " + encodecredential;
+  put(headers, "Authorization", authstring); //optional if service is from the same site
+  response=urldata("http://<hostname>/<path>","PATCH",headers,{jsonBody});
+  
+2. An optional timeout parameter can be set on the urldata method. The timeout is in milliseconds. This overrides the General Site Option 'BML URL Function Timeout'.
+  If there is a timeout, urldata() returns a dictionary representation of the error response, with Status-Code and Error-Message as keys.
+  
+  Example: Make a GET request with a timeout.
+  headers=dict("string");
+  put(headers, "content-type", "application/json");
+  response=urldata("http://<hostname>/<path>", "GET",headers,"", 5000);
+  
+  Sample error message during timeout:
+  {Status-Code=-1, Error-Message=Read timed out}
+  
+3. An optional dictionary parameter that represents form data can be set on the urldata method. This can be used to upload a file via the POST method. The dictionary must have the file name as the value for the key "filename" and the file contents as a byte array value for the key "filecontent". Any other form data string key,value pairs can also be set in the dictionary.
+  
+  Example: Make a POST request that uploads a file using form data.
+  headers=dict("string");
+  myData = "value1,value2,value3";
+  fileContent=bytearray(myData);
+  formData = dict("anytype");
+  put(formData, "id", "id1");
+  put(formData,"filename", "myData.csv");
+  put(formData, "filecontent", fileContent);
+  response=urldata("http://<hostname>/<path>", "POST",headers,"", 5000, formData);
+  
+4. If the executing user is logged in to an integrated site, then calls to that integrated site can use the user's authentication token. To do this, a string token ("$_access_token_salesforce$" for Salesforce and "$_access_token_dynamics365$" for Microsoft Dynamics365) can be inserted into a header value. When the call is executed, this token will be replaced with the user's partner authentication token.
+  
+  Example: Request a list of Salesforce sobjects
+  headers=dict("string");
+  put(headers, "Authorization", "Bearer $_access_token_salesforce$");
+  response=urldata("https://<salesforcehost>/services/data/v37.0", "GET", headers);
+  
+  Example: Request a list of Microsoft Dynamics Opportunities.
+  headers=dict("string");
+  put(headers, "Authorization", "Bearer $_access_token_dynamics365$");
+  response=urldata("https://<dynamicshost>/api/data/v8.2/opportunities", GET, headers);
+5. Additional identifier needs to be used to make outbound calls to the resource registered with OAuth Provider . To do this, a string token ("$_access_token_oauthprovider$" ) can be inserted into a header value. When the call is executed, this token will be replaced with the access token obtained from the OAuth Provider based on the setup in integration center. If call requires user identity , corresponding identifier("UserIdentity") can be inserted else if not inserted, it is treated as without user identity propagation. For certain OAuth Provider like IDCS identifier "scope" needs to be passed. Scope value needs to be obtained from resource APIs documentation
+  
+  Example: Intregrate with external resource registered with OAuth Provider
+  headers=dict("string");
+  put(headers, "Authorization", "Bearer $_access_token_oauthprovider$");
+  put(headers, "UserIdentity", "<string>");
+  put(headers, "Scope", "<allowed scope registred with client >");
+  response=urldata("https://<resourceendpoint>", "GET", headers);
+6. An optional Boolean parameter can be passed in for enableLoopback, defaults to true, if you want request to same site to go out internet and come back , set to false.
+
+retStr = "";
+url = "https://cpq-10194.bigmachines.com/rest/v19/commerceDocumentsDemoCommerceProcessPYTransaction/49143487/actions/addLineItem_t";
+method = "POST";
+header = dict("string");
+put(header,"Content-Type","application/json");                            
+
+mainJson = json();
+documentsObj = json();
+jsonput(documentsObj, "_price_book_var_name", "_default_price_book");
+
+transactionLineObj = json();
+itemsArray = jsonarray();
+
+itemObj = json();
+jsonput(itemObj, "_part_number", "BS007");
+jsonput(itemObj, "_price_book_var_name", "_default_price_book");
+
+itemObj1 = json();
+jsonput(itemObj1,"_part_number","BS017");
+jsonput(itemObj1,"_price_book_var_name","_default_price_book");
+
+itemObj2 = json();
+jsonput(itemObj2,"_part_number","BS010");
+jsonput(itemObj2,"_price_book_var_name","_default_price_book");
+
+jsonarrayappend(itemsArray, itemObj);
+jsonarrayappend(itemsArray, itemObj1);
+jsonarrayappend(itemsArray, itemObj2);
+
+jsonput(transactionLineObj, "items", itemsArray);
+
+jsonput(documentsObj, "transactionLine", transactionLineObj);
+
+jsonput(mainJson, "documents", documentsObj);
+
+body = jsontostr(mainJson);
+
+//print body;
+
+response = urldata(url,method,header,body);
+//print response;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retStr = "";
+url = "https://cpq-20312.bigmachines.com/rest/v19/cofiglaptops.businessSeries.laptopPro14/actions/_configure";
+method = "POST";
+headers = dict("string");
+put(headers,"content-type","application/json");
+
+bodyJson = json();
+configDataJson = json();
+processorJson = json();
+jsonput(processorJson,"value","i5");
+jsonput(processorJson,"displayValue","i5");
+ramJson = json();
+jsonput(ramJson,"value","8GB");
+jsonput(ramJson,"displayValue","8GB");
+storageJson = json();
+jsonput(storageJson,"value","256GB SSD");
+jsonput(storageJson,"displayValue","256GB SSD");
+colourJson = json();
+jsonput(colourJson,"value","Black");
+jsonput(colourJson,"displayValue","Black");
+warrantyJson = json();
+jsonput(warrantyJson,"value","1 Year");
+jsonput(warrantyJson,"displayValue","1 Year");
+
+jsonput(bodyJson,"cacheInstanceId","-1");
+jsonput(bodyJson,"fromPunchin",false);
+jsonput(configDataJson,"processor",processorJson);
+jsonput(configDataJson,"rAM",ramJson);
+jsonput(configDataJson,"storage",storageJson);
+jsonput(configDataJson,"colour",colourJson);
+jsonput(configDataJson,"warranty",warrantyJson);
+
+
+jsonput(bodyJson,"configData",configDataJson);
+
+print bodyJson;
+
+response = urldata(url, method, headers, jsontostr(bodyJson));
+print response;
+return retStr;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+result = "";
+pumpLineCode = "";
+pumpRef1 = "";
+if(selectPumpSizeFromPumpSizeResults_PF <> ""){
+	pumpLineCode = jsonpathgetsingle(json(selectPumpSizeFromPumpSizeResults_PF), "$..prodline");
+	pumpRef1 = jsonpathgetsingle(json(selectPumpSizeFromPumpSizeResults_PF), "$..pumpref1");
+}
+if(pumpLineCode <> "" AND pumpRef1 <> ""){	
+	currentDutyCond = json(dutyConditionConstraintsJSONDetailsFlow_PF);
+	
+	documentOrder = jsonarray();
+	jsonarrayappend(documentOrder,"AdditionalDetails");
+	jsonput(currentDutyCond,"documentOrder",documentOrder);
+	
+	req = jsontostr(currentDutyCond);
+	integrationInfo = util.getIntegrationServerInfo_v1("FLSeCPQUtil");
+	server_url = get(integrationInfo, "server_url");
+	//serviceURL = "https://eaidevsec.flowserve.com/ws/rest/v1/FLSeCPQUtil/HydraulicOutputDoc?productLineCode=M3IS&pumpRef1=3&encode=true";
+	serviceURL = server_url + "/ws/rest/v1/FLSeCPQUtil/HydraulicOutputDoc?productLineCode=" + pumpLineCode + "&pumpRef1=" + pumpRef1 + "&encode=true";
+	
+	userName = get(integrationInfo, "username");
+	password = get(integrationInfo, "password");
+	header = dict("string");
+	encodecredential = encodebase64(userName + ":" + password); // for Authentication
+	authstring="Basic " + encodecredential;
+	put(header, "Authorization", authstring);
+	put(header , "Content-Type" , "application/json");
+	res = urldata(serviceURL ,"POST",header , req);
+	result = get(res,"Message-Body");
+}
+return result;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+company=util.mySupplierCompany_util();
+jsondata = "";
+url="https://"+lower(company)+".bigmachines.com/bmfsweb/"+lower(company)+"/image/Test-Ed/ESPIRResponseJson.txt";
+urlData=urldata(url,"GET");
+attributeArray=string[];
+if(containskey(urlData,"Message-Body"))
+{
+    jsondata=get(urlData,"Message-Body");
+}
+return jsondata;
+
+return util.genericFunctionforSAPIntegration_ECPQ("SPIRReport", inputJson1, "");
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+company=util.getCompanyName();
+url="https://"+lower(company)+".bigmachines.com/bmfsweb/"+lower(company)+"/image/ECPQ/MS24SearchJson.xml";
+urlData=urldata(url,"GET");
+attributeArray=string[];
+if(containskey(urlData,"Message-Body"))
+{
+    jsondata=get(urlData,"Message-Body");
+    jsonDataFromFile=jsonarray(jsonData);
+    jsonLength=jsonarraysize(jsonDataFromFile);
+    index=range(jsonLength);
+    for i in index{
+        data=json(jsonarrayget(jsonDataFromFile,i));
+        keys=jsonkeys(data);
+        if(findinarray(keys,"type")<>-1)
+        {
+        	type=jsonget(data,"type");
+        	if(type=="Float" OR type=="Integer")
+            	{
+            		append(attributeArray,jsonget(data,"id"));
+            	}
+        }
+    }
+}
+return join(attributeArray,";");
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+tempSelectionVal = "";
+lineSelections = jsonarray();
+lineSelectionParameter = json();
+for line in transactionline{
+
+	if((find(line._part_number, "TBAFCDFEE1") <> -1 OR find(line._part_number, "TBAFCDFEE2") <> -1)){
+	
+		tempSelectionVal = "transactionLine/" + line._document_number;
+		jsonarrayappend(lineSelections,tempSelectionVal);
+		
+	}	
+
+}
+
+if(tempSelectionVal <> ""){
+	jsonput(lineSelectionParameter,"selections",lineSelections);
+	companyName = lower(_system_company_name); 
+	header = dict("string"); 
+	put(header, "Accept", "application/json");
+	put(header,"Content-Type","application/json");
+	url = "https://" + companyName + ".bigmachines.com/rest/v11/commerceDocumentsECPQTransaction/" + _system_buyside_id + "/actions/_remove_transactionLine";
+	response=urldata(url,"POST",header,jsontostr(lineSelectionParameter));
+
+}
+return "";
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                                   
+															3.urldatabyget() in URL Access
+																   
+Retrieves data from a URL using HTTP GET to submit parameters (see the makeurlparam function for formatting). Note: If invocation of service is from the same site then Authorization is optional.
+
+
+Syntax:
+String urldatabyget(String url, String parameters, String defaultValue, [Integer timeout, [Dictionary headers, [Boolean enableLoopback]]])
+
+Behaviour/Example:
+
+1. On success, returns the response String.
+
+2. On failure, returns the defaultValue.
+
+3. Optional timeout parameter can be set on urldatabyget. This timeout is in milliseconds. This overrides the General site option 'BML URL Function Timeout'.
+
+4. In the event of timeout, returns the error message.
+
+Example: urldatabyget("http://www.example.com", "a1=v1&a2=v2", "error message");
+urldatabyget("http://www.example.com", "a1=v1&a2=v2", "error message", 5000);//uses optional timeout
+Sample error message during timeout:
+ERROR: I/O operation has been interrupted while attempting to connect to URL: http://www.example.com - Read timed out
+
+5. Custom HTTP headers can be applied by passing a Dictionary of Strings in the optional headers parameter.
+
+Example: myHeaders = dict("string");
+put(myheaders, "Content-Type", "text/xml");
+urldatabyget("http://www.example.com", "a1=v1&a2=v2", "error message", 5000, myHeaders);//uses optional dictionary headers
+6. An optional Boolean parameter can be passed in for enableLoopback, defaults to true, if you want request to same site to go out internet and come back , set to false.
+
+siteName = lower(_company_name);
+url = "https://" + lower(siteName) +".bigmachines.com/bmfsweb/"+ lower(siteName) + "/image/Test-Ed/plc-state.txt";
+
+retVal = "";
+plcStateStr = urldatabyget(url,"","error");
+productArray = jsonarray(plcStateStr);
+productCount = jsonarraysize(productArray);
+productRange = range(productCount);
+
+for productIndex in productRange {
+	product = jsonarrayget(productArray, productIndex, "json");
+	categoryArray = jsonget(product, "categories", "jsonarray");
+	categoryCount = jsonarraysize(categoryArray);
+	categoryRange = range(categoryCount);
+	for categoryIndex in categoryRange {
+		category = jsonarrayget(categoryArray, categoryIndex, "json");
+		categoryDescription = jsonget(category, "description", "string");
+
+		constraintArray = jsonget(category, "constraints", "jsonarray");
+		constraintCount = jsonarraysize(constraintArray);
+		constraintRange = range(constraintCount);
+
+		retVal = retVal + "<div class=\"category\"><button type=\"button\" class=\"collapsible\">" + categoryDescription + "</button>";
+		retVal = retVal + "<div class=\"content\"><table><tr><th>Constraint</th><th>Current Choice</th></tr>";
+		for constraintIndex in constraintRange {
+			constraint = jsonarrayget(constraintArray, constraintIndex, "json");
+			constraintCode = jsonget(constraint, "constraintCode", "string");
+			constraintDescription = jsonget(constraint, "description", "string");
+			currentChoice = jsonget(constraint, "currentChoice", "string");
+			retVal = retVal + "<tr class=\"constraintRow\" constraintCode=\"" + constraintCode + "\"><td>" + constraintDescription + "</td><td>" + currentChoice + "</td></tr>";
+		}
+		retVal = retVal + "</table></div></div>";
+	}
+}
+
+return retVal;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+authorization = "";
+userInfo = bmql("select username, password from Integrations where site = $_company_name and service_name = 'RESTAPI' ");
+for data in userInfo {
+	username = get(data, "username");
+	password = get(data, "password");
+	authorization = "Basic "+encodebase64(username+":"+password);
+}
+v_action = get(v_params,"v_action");
+bsId = get(v_params,"bsId");
+v_type = get(v_params,"v_type");
+
+endPoint="https://"+_company_name+".bigmachines.com/rest/v16/commerceDocumentsECPQTransaction/"+bsId+"/actions/"+v_action;
+
+headers = dict("string");
+put(headers, "Content-Type", "application/json");
+put(headers, "Accept", "application/json");
+put(headers , "Authorization", authorization);
+if(v_type == "POST"){
+	endPoint="https://"+_company_name+".bigmachines.com/rest/v16/commerceDocumentsECPQTransaction/"+bsId+"/actions/saveQuote_t";
+	print requestBody;
+	responseDict = urldatabypost(endPoint, "", "ERROR", headers, true);
+	print responseDict ;
+}elif(v_type == "GET"){
+	
+	requestBody=json();
+	jsonput(requestBody,"selections",removedModelsDocNumbers);
+	endPoint="https://"+_company_name+".bigmachines.com/rest/v16/commerceDocumentsECPQTransaction/"+bsId+"/actions/saveQuote_t";
+	print requestBody;
+	responseDict = urldatabyget(endPoint,"" , "ERROR", headers, true);
+	print responseDict ;
+	
+}
+return "";
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                                    
+															4.urldatabypost() in URL Access
+																	
+Retrieves data from a URL using HTTP POST to submit parameters (see the makeurlparam function for formatting).Note: If invocation of service is from the same site then Authorization is optional.
+
+
+Syntax:
+String urldatabypost(String url, String parameters, String defaultValue, [Dictionary headers, [Boolean returnErrorResponse, [Integer timeout, [Boolean enableLoopback]]]])
+
+Behaviour/Example:
+
+1. Custom HTTP headers can be applied by passing a Dictionary of Strings in the optional headers parameter.
+
+2. On success returns the response String.
+
+3. If it fails and the optional returnErrorResponse parameter is set to true, returns a specific HTTP error code message.
+
+4. Otherwise returns the defaultValue.
+
+5. Authorization is optional if the service call is from the same site.
+
+6. Optional timeout parameter can be set on urldatabypost. This timeout is in milliseconds. This overrides the General site option 'BML URL Function Timeout'.
+
+7. In the event of timeout,if the optional returnErrorResponse parameter is set to true, returns the error code message.
+
+Examples:
+urldatabypost("http://www.example.com", "a1=v1&a2=v2", "error message");
+urldatabypost("http://www.example.com", "a1=v1&a2=v2", "error message", myHeaders); //Uses custom HTTP headers
+urldatabypost("http://www.example.com", "a1=v1&a2=v2", "", dict("string"), true); //Uses the HTTP error code message (without custom headers)
+urldatabypost("http://www.example.com", "a1=v1&a2=v2", "", myHeaders, true); //Uses both custom headers and the error code message
+urldatabypost("http://www.example.com", "a1=v1&a2=v2", "", dict("string"), true, 5000); //Uses optional timeout with returnErrorResponse set to true
+Sample error message in the event of timeout:
+ERROR: Server returned HTTP response code: 408 for URL: http://www.example.com - Read timed out
+urldatabypost("http://www.example.com", "a1=v1&a2=v2", "", dict("string"), false, 5000); //Uses optional timeout with returnErrorResponse set to false
+8. An optional Boolean parameter can be passed in for enableLoopback, defaults to true, if you want request to same site to go out internet and come back , set to false.
+
+
+authorization = "";
+
+userInfo = bmql("select username, password from Integrations where site = $_system_company_name and service_name = 'RESTAPI' ");
+for data in userInfo {
+	username = get(data, "username");
+	password = get(data, "password");
+	authorization = "Basic "+encodebase64(username+":"+password);
+}
+endPoint="https://"+_system_company_name+".bigmachines.com/rest/v16/eCPQ/actions/_new_transaction";
+//https://sitename.oracle.com/rest/v18/commerceDocumentsOraclecpqoTransaction/actions/_new_transaction
+headers = dict("string");
+put(headers, "Content-Type", "application/json");
+put(headers, "Accept", "application/json");
+put(headers , "Authorization", authorization);
+
+itemsJSONArr=jsonarray();
+requestBody=json();
+responseDict = urldatabypost(endPoint, jsontostr(requestBody), "ERROR", headers, true);
+print responseDict;	
+
+
+return "";
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+URL = "https://" + _system_supplier_company_name+ ".bigmachines.com/rest/v13/commerceDocumentsECPQTransaction/" + _system_buyside_id+ "/actions/recalcLeadTimeAfterCertDeletion_t";
+headers = dict("string");
+put(headers, "Content-Type", "application/json");
+reCalcAPIResponseDict = urldatabypost(URL, "", "ERROR", headers, true);
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+if(commerceTransactionId_AP <> ""){
+	return commerceTransactionId_AP;
+	return _transaction_id;
+}elif(_transaction_id <> "" AND len(_transaction_id) > 5){
+	return _transaction_id;
+}else{	
+	headers = dict("string");
+	put(headers, "Content-Type", "application/json");
+	put(headers, "Accept", "application/json");	
+	
+	endPoint="https://"+_BM_USER_COMPANY+".bigmachines.com/rest/v16/commerceDocumentsECPQTransaction/actions/_new_transaction";
+	responseStr = urldatabypost(endPoint, "", "ERROR", headers, true);
+	responseJSON=json(responseStr);
+	id=jsonpathgetsingle(responseJSON,"$.._id","string","");
+	return id;
+}
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+url = "https://" + _system_supplier_company_name+ ".bigmachines.com/rest/v18/commerceDocumentsECPQTransaction/" + _system_buyside_id + "/actions/_print_document";
+
+headers = dict("string");
+put(headers, "Content-Type", "application/json");
+
+payloadJson = json();
+jsonput(payloadJson, "actionVariableName", actionVariableName);
+jsonput(payloadJson, "saveToQuote", true);
+jsonput(payloadJson, "updateQuoteWithAttachment", true);
+
+response = urldatabypost(URL, jsontostr(payloadJson), "ERROR", headers, true);
+if (startswith(response, "ERROR")) {
+	return response;
+}
+return "SUCCESS";
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+printOnly = true;
+callAPI = false;
+returnSB = stringbuilder();
+for line in transactionLine{
+	nonConfigLines = string[]{"Quick Add", 
+				"Certs - Per Line", 
+				"Certs - Per Unit",
+				"Certs - Per Part",
+				"Certs - Per Order"};
+	line.SourceofLine_eCPQ_l
+	if(findinarray(nonConfigLines, line.SourceofLine_eCPQ_l) == -1 AND NOT(isPumpPresent_c)){
+		callAPI = true;
+		break;
+	}
+}
+if(callAPI){
+	
+	URL = "https://" + _system_supplier_company_name+ ".bigmachines.com/rest/v14/commerceDocumentsECPQTransaction/" + _system_buyside_id+ "/actions/_print_document";
+	headers = dict("string");
+	put(headers, "Content-Type", "application/json");
+	payloadJson = json();
+	jsonput(payloadJson, "actionVariableName", "printScopeOfSupply_c");
+	jsonput(payloadJson, "saveToQuote", True);
+	jsonput(payloadJson, "updateQuoteWithAttachment", True);
+	response = urldatabypost(URL, jsontostr(payloadJson), "ERROR", headers, true);
+	print response;
+	
+	
+}
+sbappend(returnSB, "1~autoUploadSOS_c~", string(callAPI), "|");
+return sbtostring(returnSB);
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+hdrDict = dict("string");
+soapResponse =  urldatabypost(url,InputXml,"error",hdrDict,true);
+return soapResponse;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+debug = true;
+
+integrationInfo = dict("string");
+
+
+integrationInfo = util.getIntegrationServerInfo_v1(LibCalledfrom);
+serviceURL = get(integrationInfo, "server_url");
+userName = get(integrationInfo, "username");
+password = get(integrationInfo, "password");
+
+hdrDict = dict("string");
+encodecredential = encodebase64(userName + ":" + password);
+authStr = "Basic " + encodecredential;
+put(hdrDict, "Authorization", authStr);
+put(hdrDict, "Accept", "application/json");
+put(hdrDict, "Content-Type", "application/json");
+put(hdrDict, "bs_id", "12345");
+response  = "";
+if(LibCalledfrom == "GetSOShipmentStatus"){
+response = urldatabypost(serviceURL , Input, "ERROR", hdrDict, true);
+}else{
+response = urldatabypost(serviceURL , Input, "ERROR", hdrDict, true);
+}
+response = urldatabypost(serviceURL , Input, "ERROR", hdrDict, true, 60000);
+print response;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+bomERPInput = "";
+CodeFile  = "";
+if(bom_ERPInput == ""){
+  	bomERPInput =  sealSystemType_FB + "*********";
+  }else{
+  	bomERPInput = bom_ERPInput;
+  }
+ if(sealSystemType_FB == "CleanpacF"){
+ 	selectedProdCode = jsonget(json(selectionJSON_FBSealSys), "selectedProdCode", "string", "");
+       bomERPInput = selectedProdCode;
+  }
+CodeURL = "https://"+lower(_BM_USER_COMPANY)+".bigmachines.com/bmfsweb/"+lower(_BM_USER_COMPANY)+"/image/ECPQ/GS_FIXEDBOM_SEAL_SYSTEMS_CODE.html";
+CodeFile = urldatabypost(CodeURL,"","");
+
+response = urldata(CodeURL,"GET");
+if(get(response,"Message-Body") <> ""){
+CodeFile = get(response, "Message-Body");
+}
+CodeFile = get(response, "Message-Body");
+CodeFile = replace(CodeFile ,"CONSTANTSEAL", bomERPInput);
+return CodeFile;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+templateFileLocation = "$BASE_PATH$/ECPQ/CustomerList_Request.xml";
+
+hdrDict = dict("string");
+payload= dict("string");
+retJSON=json();
+ret="";
+
+put(payload,"Site",siteToSearch_PF);
+
+integrationInfo = util.getIntegrationServerInfo_v1("FlexDashSoap");
+serviceURL = get(integrationInfo, "server_url");
+userName = get(integrationInfo, "username");
+password = get(integrationInfo, "password");
+put(payload,"USERNAME",userName );
+put(payload,"PASSWORD",password);
+soapRequest = applytemplate(templateFileLocation, payload);
+tokenNumber = encodebase64(userName+":"+password);
+put(hdrDict, "Content-Type", " text/xml;charset=UTF-8");
+put(hdrDict, "Authorization","Basic "+tokenNumber);
+print soapRequest ;
+soapResponse =  urldatabypost(serviceURL,soapRequest,"error",hdrDict,true);
+xpaths_Updates = string[1];
+xpaths_Updates [0] = "//S:Envelope/S:Body/ns1:CustomerListResponse/ns1:CustomerList/Customers";
+xpaths1 = string[];
+jsonKeysArr=string[]{"CustomerID","CustomerName"};
+xpaths1[0] = "//Customers/CustomerID";
+xpaths1[1] = "//Customers/CustomerName";
+res=jsonarray();
+res=util.getSearchResultsInJsonFromXML(jsonKeysArr,xpaths1,xpaths_Updates,soapResponse,"","");
+
+return jsonarraytostr(res);
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                        
+														
+														5.urldatabypostasync() in URL Access
+																	
+Retrieves data asynchronously from a URL using HTTP POST to submit parameters (see the makeurlparam function for formatting).
+
+
+Syntax:
+String urldatabypostasync(String url, String parameters, String defaultValue, String callbackActionVarName, [Dictionary headers, [Boolean returnErrorResponse, [Integer timeout, [Boolean enableLoopback]]]])
+
+Behaviour/Example:
+
+1. Custom HTTP headers can be applied by passing a Dictionary of Strings in the optional headers parameter.
+
+2. On success, returns the response String.
+
+3. If it fails and the optional returnErrorResponse parameter is set to true, returns a specific HTTP error code message.
+
+4. Otherwise, returns the defaultValue.
+
+5. Request Soap Message should contain $_BM_ASYNC_ADDRESSING_TOKEN$ in the header.
+
+6. Optional timeout parameter can be set on urldatabypostasync. This timeout is in milliseconds. This overrides the General site option 'BML URL Function Timeout'.
+
+7. In the event of timeout,if the optional returnErrorResponse parameter is set to true, returns the error code message.
+
+Examples:
+urldatabypostasync("http://www.example.com", "a1=v1&a2=v2", "error message", "callbackActionVarName");
+urldatabypostasync("http://www.example.com", "a1=v1&a2=v2", "error message", "callbackActionVarName", myHeaders); //Uses custom HTTP headers
+urldatabypostasync("http://www.example.com", "a1=v1&a2=v2", "", "callbackActionVarName", dict("string"), true); //Uses the HTTP error code message (without custom headers)
+urldatabypostasync("http://www.example.com", "a1=v1&a2=v2", "", "callbackActionVarName", myHeaders, true); //Uses both custom headers and the error code message
+urldatabypostasync("http://www.example.com", "a1=v1&a2=v2", "", dict("string"), true, 5000); //Uses optional timeout with returnErrorResponse set to true
+Sample error message in the event of timeout:
+ERROR: Server returned HTTP response code: 408 for URL: http://www.example.com - Read timed out
+urldatabypostasync("http://www.example.com", "a1=v1&a2=v2", "", dict("string"), false, 5000); //Uses optional timeout with returnErrorResponse set to false
+8. An optional Boolean parameter can be passed in for enableLoopback , if the request is to the same site, if you want the request to be split among all nodes.
+
+
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                            
+															6.urlmultipartbypost() in URL Access
+															
+Send a multipart message with attachments for Remote Approvals.
+
+
+Syntax:
+Dictionary urlmultipartbypost(String url, String payload, [Dictionary headers, [Dictionary attachments, [Integer timeout, [Boolean enableLoopback]]]])
+
+Behaviour/Example:
+
+1. On success, returns the response is Dictionary representation of Http Response.
+2. Optional timeout parameter can be set on urlmultipartbypost. This timeout is in milliseconds. This overrides the General site option 'BML URL Function Timeout'.
+3. In the event of timeout, returns the error response.
+
+Example: urlmultipartbypost("http://www.example.com", "{jsonBody}",dict("string"),dict("dict<anytype>"));
+urlmultipartbypost("http://www.example.com", "{jsonBody}",dict("string"),dict("dict<anytype>"),5000); //Uses the optional timeout
+Sample error response in the event of timeout:
+Error-Message=ERROR: I/O operation has been interrupted while attempting to connect to URL:http://www.example.com - Read timed out
+4. An optional Boolean parameter can be passed in for enableLoopback, defaults to true, if you want request to same site to go out internet and come back , set to false.
+

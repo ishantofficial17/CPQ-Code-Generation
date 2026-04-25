@@ -1,0 +1,3607 @@
+                                                                    
+																	
+															   OTHER FUNCTIONS IN ORACLE CPQ
+																	
+																	1.getarrayattrstring
+																   
+Returns the delimited string for array attribute with $,$ as delimiter.
+
+
+Syntax:
+String getarrayattrstring(SingleArray arrayIdentifier)
+
+Behaviour/Example:
+
+Example:
+
+    pool_length = integer[];
+    pool_length[0] = 300;
+    pool_length[1] = 400;
+    result = getarrayattrstring(pool_length);
+
+result now holds the string "300$,$400"
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+intArr = integer[]{100,200,300,400,500};
+result = getarrayattrstring(intArr);
+print result;
+
+//output : 100$,$200$,$300$,$400$,$500
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                                     
+																	 2.getconfigattrvalue
+																	 
+Retrieves the value of a config attribute in commerce. System attribute _config_attr_info has to be selected as rule input
+
+
+Syntax:
+String getconfigattrvalue(String configAttrVarname) OR String getconfigattrvalue(String documentNumber, String configAttrVarname)
+
+Behaviour/Example:
+
+1. Gets the value for the config attribute in commerce.
+2. System attribute _config_attr_info has to be selected as rule input. If the _config_attr_info is not selected as rule input, and getConfigAttrValue is used, a compile error should be shown to the user.
+3. In case of menu attributes, the returned value is the menu item variable name.
+4. Always returns a String
+
+ConfigValues = json();
+userProfileRecSet = bmql("SELECT BookingBUSiteCode FROM UserPRofile WHERE userName = $userName AND BookingBUSiteCode = $bookingSite_t");
+print userProfileRecSet;
+for eachRec in userProfileRecSet{
+	retStr = get(eachRec,"BookingBUSiteCode");
+}
+
+
+if(_model_name == "Seal Search Model"){
+	configval = getconfigattrvalue("addtoQuoteValues_fta_Seals");
+	if(configval<> ""){
+	ConfigValues  = json(configval);
+		retStr = jsonget(ConfigValues , "sHIPFROM_arr_fta_Seals","string");
+	}else{
+		configval = getconfigattrvalue("bOMAddtoQuoteValues");
+		if(configval <> ""){
+		ConfigValues  = json(configval);
+		retStr = jsonget(ConfigValues , "sHIPFROM_BOM_Seals","string");
+		}
+	}
+}
+return retStr;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+result = true;
+
+isBareShaft = getconfigattrvalue("isThisABareShaftPumpOrAFullSet");
+operatingModel = operatingModel_l_c;
+
+if(isBareShaft == "Bare Shaft Pump" and operatingModel == "ETO") {
+	result = false;	
+}
+
+return result;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+if(_model_variable_name <> ""){
+	pumpSetId=getconfigattrvalue("pumpSetId_AP");
+	if(pumpSetId <> "" AND pumpSetId <> "null" AND NOT isnull(pumpSetId)){
+		return pumpSetId;
+	}
+}elif(find(_line_item_comment,"PUMPSETID") > -1){
+	splitComment = split(_line_item_comment,"%^%");
+	for each in splitComment{
+		if(find(each, "PUMPSETID") > -1){
+			splitPumpset = split(each,"**");
+			return splitPumpset[1];
+		}
+	}
+}
+
+return "";
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retStr = "";
+
+if (parentDocNum<>"" AND configAttrVarName<>"") {
+	retStr = getconfigattrvalue(parentDocNum, configAttrVarName);
+	if (isnull(retStr)) {
+		retStr = "";
+	}
+}
+
+return retStr;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+ret = "";
+
+crossRefMap = BMQL("select distinct AttributeVariable, AttributeDescription from PLMOptionChoice where Type = $type");
+
+for each in crossRefMap{
+	PLMOption = get(each, "AttributeVariable");
+	CPQValue = get(each, "AttributeDescription");
+	if(CPQValue <> ""){
+		ret = ret + "<Specification SpecName=\"" + PLMOption + "\">" + getconfigattrvalue(modelDocNumber, CPQValue) + "</Specification>";
+	}
+}
+
+return ret;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+codeDescriptionDict=dict("string");
+results=bmql("select Code,Description from FieldExchangeCode");
+for eachRec in results{
+	put(codeDescriptionDict,get(eachRec,"Code"),get(eachRec,"Description"));
+}
+loopJSONArr=jsonarray();
+highestArrSize=0;
+for line in transactionLine{
+	if(line._parent_doc_number <> ""){
+		data = getconfigattrvalue(line._parent_doc_number,"pumpDetailsFromHydraulicEngine_PF");
+		if((NOT isnull(data)) AND data <> "null" AND data <> "" AND find(data,"configurationInfo") <> -1){			
+			dataJSON=json(data);
+			fecsJSONArr=jsonpathgetsingle(dataJSON,"$..fecs","jsonarray",jsonarray());
+			arrSize=jsonarraysize(fecsJSONArr);
+			if(arrSize>highestArrSize){
+				highestArrSize=arrSize;
+			}
+			jsonarrayappend(loopJSONArr,fecsJSONArr);
+		}		
+	}
+}
+arrSize=jsonarraysize(loopJSONArr);
+
+return "";
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                                   3.print
+															 
+Prints into console for debugging.
+
+
+Syntax:
+print(String(or Array(or Dictionary(or Numeric(or Date(or Boolean))))) varName)
+
+Behaviour/Example:
+
+Example:
+print("abba") will display abba in the console window in the Function Editor.
+
+intArray = integer[]{1,2,3,4,5};
+print(intArray); 
+
+testDict =dict("string");
+put(testDict,"key1","X");
+put(testDict,"key2","Y");
+print textDict;
+
+parts = String[]{"P1", "", "P2", "P3", ""};
+
+for part in parts {
+    if (part == "") {
+        continue;
+    }
+    
+    print "Processing Part: "; print part;
+}
+
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+names = String[]{"Dinesh", "", "Ravi", "", "Kiran"};
+
+for name in names {
+    if (name == "") {
+        continue;
+    }
+    print name;
+}
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+arr = string[]{"aaa", "bbb", "ccc"};
+for arrElement in arr {
+  if (arrElement == "bbb") {
+    continue;
+  } else {
+    print(arrElement);
+  }
+}
+
+The above will print "aaa" and "ccc"																
+
+numbers = Integer[]{1,2,3,4,5};
+
+for num in numbers {
+    if (num % 2 == 0) {
+        continue;
+    }
+    print num;
+}
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                                
+																4.BM_UNCHANGED_NUM
+																  
+Constant for 'Leave Value Unchanged' for Number
+
+
+Syntax:
+$BM_UNCHANGED_NUM$
+
+Behaviour/Example:
+
+This variable supports the numeric return type. This is used to specify the array value that should remain unchanged.
+
+For example, consider an int array intArr = Integer [] {1,2,3}.
+If you want to assign new values to intArr[1] and intArr[2] but keep intArr[0] = 1, then specify the following:
+intArr = Integer [] {$BM_UNCHANGED_NUM$, 21,23};
+
+val=usersessionget("pump_H1_DW", "string");
+if(isnumber(val)){
+	return atof(val);	
+}else{
+return $BM_UNCHANGED_NUM$;
+}
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+val=usersessionget("pump_L_DW", "string");
+if(isnumber(val)){
+	return atof(val);	
+}else{
+return $BM_UNCHANGED_NUM$;
+}
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+val=usersessionget("A074", "string");
+if(isnumber(val)){
+	return atof(val);
+	return util.convertTempUnits("F","C",atof(val));
+}else{
+return $BM_UNCHANGED_NUM$;
+}
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+val=usersessionget("A075", "string");
+if(isnumber(val)){
+	return atof(val);
+	return util.convertTempUnits("F","C",atof(val));
+}else{
+return $BM_UNCHANGED_NUM$;
+}
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+val=usersessionget("liquidTemperatureMax", "string");
+if(isnumber(val)){
+	return atof(val);	
+}else{
+	return $BM_UNCHANGED_NUM$;
+}
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+                                                               5.BM_UNCHANGED_STR
+															  
+Constant for 'Leave Value Unchanged' for String
+
+
+Syntax:
+$BM_UNCHANGED_STR$
+
+Behaviour/Example:
+
+This variable supports the string return type.
+For example, consider a string array strArr = String [] {"a","b"}.
+
+If you want to keep the value of strArr[0] unchanged, then specify the following:
+strArr = String [] {$BM_UNCHANGED_STR$, "abc"};
+
+if(pumpType_PF == "M3IS"){
+	if(basePlateType_BasePlate_PF == "FOLDED STEEL BASEPLATE"){
+		return "NONE";
+	}elif(basePlateType_BasePlate_PF =="FABRICATED BASEPLATE"){
+		return "Lifting Lugs";
+	}else{
+		return $BM_UNCHANGED_STR$;
+	}
+}else{	
+	return $BM_UNCHANGED_STR$;	
+}
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+if(runUOMPreferenceRule_AP  == ""){
+	uoMPreference="";
+	txnRecSet = bmql("SELECT uoMPreference_Valves_t_c from commerce.transaction");
+	for record in txnRecset{	
+		uoMPreference = get(record,"uoMPreference_Valves_t_c");	
+	}
+	if(uoMPreference <> "" AND uoMPreference_AP <> uoMPreference){
+		return uoMPreference;
+	}
+	return uoMPreference_AP;
+}
+return $BM_UNCHANGED_STR$;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+if(pumpType_PF == "M3IS"){
+	if(basePlateType_BasePlate_PF == "FOLDED STEEL BASEPLATE"){
+		return "None";
+	}elif(basePlateType_BasePlate_PF =="FABRICATED BASEPLATE"){
+		return "Integrated with 1 inch NPT Connection";
+	}else{
+		return $BM_UNCHANGED_STR$;
+	}
+}else{	
+	return $BM_UNCHANGED_STR$;	
+}
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+returnVal = "";
+
+conversionHistoryJson = json(CONVERSION_HISTORY);
+prevUOM = jsonget(conversionHistoryJson, "MIN_SUPPLY_UOM");
+
+if(isnull(MIN_SUPPLY_PRESSURE) OR NOT isnumber(MIN_SUPPLY_PRESSURE)){
+	return $BM_UNCHANGED_STR$;
+}
+else{
+
+	atmGage = PROJ_GAGE_PRESS_ADJ;
+	if(PROJ_GAGE_PRES_AD_UOM <> "psi")
+	{
+		atmGage = util.vlv_ConvertPressureToPSIA(PROJ_GAGE_PRESS_ADJ, PROJ_GAGE_PRES_AD_UOM, 0.0);
+	}
+	
+	if(MIN_SUPPLY_UOM == "psi (a)")
+	{
+		pressure = util.vlv_ConvertPressureToPSIA(atof(MIN_SUPPLY_PRESSURE),prevUOM, atmGage);
+		returnVal = string(round(pressure,DECIMALS_PRECISION));
+	}
+	else
+	{
+		if(prevUOM <> "psi (a)")
+		{
+			pressure = util.vlv_ConvertPressureToPSIA(atof(MIN_SUPPLY_PRESSURE), prevUOM, atmGage);
+			pressure = util.vlv_ConvertPressureFromPSIA(pressure, MIN_SUPPLY_UOM, atmGage);
+		}
+		else
+		{
+			pressure = util.vlv_ConvertPressureFromPSIA(atof(MIN_SUPPLY_PRESSURE), MIN_SUPPLY_UOM, atmGage);
+		}
+		
+		returnVal = string(round(pressure, DECIMALS_PRECISION));
+	}
+}
+
+return returnVal;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                                   
+															 6.BM_UNCHANGED_DATE
+																   
+Constant for 'Leave Value Unchanged' for Date
+
+
+Syntax:
+$BM_UNCHANGED_DATE$
+
+Behaviour/Example:
+
+This variable supports the date return type.
+For example, consider a date array dateArr = Date [] {getdate(), getdate()}.
+
+If you want to keep the value of dateArr[0] unchanged, then specify the following:
+dateArr = String [] {$BM_UNCHANGED_DATE$, getdate()};
+
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                               
+															   7.isnull
+																		
+Evaluates whether a particular Object is null or not. Returns true if argument passed is null.
+
+
+Syntax:
+Boolean isnull(String (or Date (or Array (or dict (or Json (or JsonArray))))))
+
+Behaviour/Example:
+
+Returns true if the Object passed is null.
+For example, say getconfigattrvalue() is called for a non-existing attribute. It returns null. now if the return value is passed to isnull() method, it will return true.
+
+
+businessUnitTableQuery = bmql("select ITEMOWNINGGROUP from BusinessUnit where SITE_CODE = $bookingSite_t AND BU_TYPE = 'BOOKINGSITE' AND STATUS = 'ACTIVE'");
+platform ="";
+retStr=quoteCluster_t_c;
+for eachRecord in businessUnitTableQuery{
+	itemOwningGroup = get(eachRecord,"ITEMOWNINGGROUP");
+	if(itemOwningGroup == "PUMPS"){
+		platform = "PUMP";
+	}elif(itemOwningGroup == "SEALS"){
+		platform = "SEAL";
+	}
+}
+
+quoteClusterName ="";
+	if(qTCountryCode_ecpq_t <> "" AND platform <> ""){
+		recordSet1 = BMQL("select CLUSTER from FP_Groups_Queue_Info where COUNTRY= $qTCountryCode_ecpq_t AND PRODUCT_PLATFORM = $platform");
+		for rec1 in recordSet1{
+			quoteClusterName = get(rec1, "CLUSTER");
+			if(quoteClusterName <>"" and not isnull(quoteClusterName)){
+				retStr=quoteClusterName ;
+			}
+		}
+	}
+return retStr;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Bsid=commerce.versionNavigation_c("Next");
+if(Bsid<>"" AND Bsid<>"null" AND NOT isnull(Bsid) AND find(Bsid,"Bsid")<>-1){
+ Nextid=split(Bsid,"Bsid");
+ return "https://"+_system_supplier_company_name+".bigmachines.com/commerce/transaction/eCPQ/"+Nextid[1];
+}
+return "https://"+_system_supplier_company_name+".bigmachines.com/commerce/transaction/eCPQ/"+systemTransactionID_t;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+ret = false;
+if(NOT(isnull(rFPReceiveDate_ecpq_t)) AND rFPReceiveDate_ecpq_t<> ""){
+	strdate = strtodate(rFPReceiveDate_ecpq_t, "MM/dd/yyyy");
+	currentDate = strtodate(_system_date, "MM/dd/yyyy");
+
+	currentDate = getdate();
+
+	countDate = comparedates(strdate, currentDate);
+	if(countDate > 0){
+		ret = true;
+	}
+}
+return ret;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+if(versionInfo_c<>"" AND versionInfo_c<>"null" AND NOT isnull(versionInfo_c)){
+  Versions=sort(split(versionInfo_c,"@@"),"asc", "numeric");
+   Length=sizeofarray(Versions);
+    if(atoi(Versions[Length-1])== (version_ecpq_t)){
+      return true;
+    }
+}
+return false;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+returnSB = stringbuilder();
+if (NOT(isnull(driveWorksUpdateJSON_t_c)) AND driveWorksUpdateJSON_t_c <>"") {
+driveWorksNotificationsText = "GA Drawings successfully attached in Trident";
+sbappend(returnSB, "1~driveWorksNotificationsText_t_c~", driveWorksNotificationsText, "|");
+
+}
+return sbtostring(returnSB);
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                             
+															 8.getreasonstatus
+																
+Returns status of the reason variable name passed as argument.
+
+
+Syntax:
+Integer getreasonstatus(String)
+
+Behaviour/Example:
+
+Returns status of the given reason. Following are the Integer Constants that may be returned .
+BM_REASON_STATUS_INVALID : no reason exists in admin reason tree with given variable name.
+BM_REASON_STATUS_INACTIVE : reason exists in admin reason tree but condition for the reason is not met. so no record for it exists in buyside tree.
+BM_REASON_STATUS_PENDING : reason exists in buyside reason tree and there are pending approvals.
+BM_REASON_STATUS_APPROVED : reason exists in buyside tree and it is approved by all approvers ie the reason is completely approved.
+BM_REASON_STATUS_REJECTED : reason exists in buyside tree but it is rejected by at least one approver.
+
+
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                             
+															 9.BM_REASON_STATUS_INVALID
+																	 
+status of a reason returned by getReasonStatus() when the reason does not exist in admin tree.
+
+
+Syntax:
+BM_REASON_STATUS_INVALID
+
+Behaviour/Example:
+
+status of a reason returned by getReasonStatus() when the reason does not exist in admin tree.
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                              
+															 10.BM_REASON_STATUS_INACTIVE
+																	
+status of a reason returned by getReasonStatus() when the reason is inactive in buyside tree.
+
+
+Syntax:
+BM_REASON_STATUS_INACTIVE
+
+Behaviour/Example:
+
+status of a reason returned by getReasonStatus() when the reason is inactive in buyside tree.
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                            
+															11.BM_REASON_STATUS_APPROVED
+																   
+status of a reason returned by getReasonStatus() when the reason is completely approved.
+
+
+Syntax:
+BM_REASON_STATUS_APPROVED
+
+Behaviour/Example:
+
+status of a reason returned by getReasonStatus() when the reason is completely approved.
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                                  
+														    12.BM_REASON_STATUS_REJECTED
+																  
+status of a reason returned by getReasonStatus() when the reason is rejected by at least one approver.
+
+
+Syntax:
+BM_REASON_STATUS_REJECTED
+
+Behaviour/Example:
+
+status of a reason returned by getReasonStatus() when the reason is rejected by at least one approver.
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                              
+															  13.BM_CM_RULES_MESSAGE
+																 
+Dictionary key for the rule's message.
+
+
+Syntax:
+BM_CM_RULES_MESSAGE
+
+Behaviour/Example:
+
+The message to be displayed for the violated constraint.
+
+result = dict("dict<string>");
+valuestr = dict("string");
+resVal = datetostr(adddays(strtojavadate(purchaseOrderReceivedDate_ecpq_t,"MM/dd/yyyy"),(lTDays_ecpq_l)), "MM/dd/yyyy",_system_user_time_zone);
+
+resVal = commerce.addingWeekDays_ecpq(purchaseOrderReceivedDate_ecpq_t, string(lTDays_ecpq_l));
+resVal = commerce.addingWeekDays_ecpq(purchaseOrderReceivedDate_ecpq_t, string(totalLeadTime_ecpq_l_c));
+put(valuestr, BM_CM_RULES_VALUES, resVal);
+put(valuestr, BM_CM_RULES_MESSAGE, "Flowserve Delivery Date cannot be less than "+resVal);
+put(valuestr, BM_CM_RULES_LOCATION, "Top");
+put(valuestr, BM_CM_RULES_OPERATOR, "before");
+put(result, "customerDeliveryDate_eCPQ_l", valuestr);
+valuestr = dict("string");
+
+return result;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retDict = dict("dict<string>");
+innerDict = dict("string");
+poArray=string[];
+if(overwriteCustomerPOLine_c==true)
+{
+	for line in transactionLine
+	{
+		print poArray;
+		customerpolineitem=line.customerPOLineItem_ecpq_l;
+		if(customerpolineitem<>"")
+		{
+			if(findinarray(poArray, customerpolineitem)<>-1)
+			{
+			put(innerDict, BM_CM_RULES_MESSAGE, "duplicate value is not allowed");
+			put(innerDict, BM_CM_RULES_LOCATION, "Attribute");
+			put(innerDict, BM_CM_RULES_OPERATOR, "=");
+			put(innerDict, BM_CM_RULES_VALUES, "");
+			put(retDict, "customerPOLineItem_ecpq_l", innerDict);
+			}
+		else
+		{
+			append(poArray, customerpolineitem);
+		}
+
+	}
+	
+}
+}
+return retDict;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+outerDict =  dict("dict<string>"); 
+innerDict = dict("string");
+
+if(bPCCode_ecpq_l_c == "" AND productType_ecpq_l_c == "" AND (_parent_doc_number <> "" OR (_parent_doc_number == "" AND partNumber_ecpq_l <> ""))){
+	put(innerDict, BM_CM_RULES_MESSAGE, "is required for Order Submission");
+	put(innerDict, BM_CM_RULES_LOCATION, "Attribute");
+	put(innerDict, BM_CM_RULES_OPERATOR, "Constrain");
+	put(innerDict, BM_CM_RULES_VALUES, "");
+	put(outerDict, "productType_ecpq_l_c", innerDict);
+}
+
+return outerDict;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------4
+
+retDictOfDicts = dict("dict<string>");
+allowValues = string[];
+
+append(allowValues,fetchBOMBookingSite_FBOM_c);
+retDict = dict("string");
+put(retDict, BM_CM_RULES_MESSAGE, "Please do not change the Booking Site.");
+put(retDict, BM_CM_RULES_LOCATION, "Top");
+put(retDict, BM_CM_RULES_OPERATOR, "Allow");
+put(retDict, BM_CM_RULES_VALUES, join(allowValues,"~"));
+put(retDictOfDicts, "bookingSite_t", retDict);
+
+return retDictOfDicts;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retDictOfDicts = dict("dict<string>");
+
+allowValues = stringbuilder();
+recordSet = bmql("SELECT DiscountSubReason FROM DiscountReasons WHERE DiscountReason = $discountReasonPop_eCPQ_t");
+for record in recordSet {
+	sbappend(allowValues, get(record, "DiscountSubReason"), "~");
+}
+
+allowValuesStr = sbtostring(allowValues);
+valuesLen = len(allowValuesStr);
+allowValuesStr = substring(allowValuesStr, 0, valuesLen - 1);
+
+retDict = dict("string");
+put(retDict, BM_CM_RULES_MESSAGE, "Sub-Discount Reason selected is not valid for the selected Discount Reason.");
+put(retDict, BM_CM_RULES_LOCATION, "Top");
+put(retDict, BM_CM_RULES_OPERATOR, "Allow");
+put(retDict, BM_CM_RULES_VALUES, allowValuesStr);
+put(retDictOfDicts, "discountSubReasonPop_eCPQ_t", retDict);
+
+return retDictOfDicts;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+resultDict=dict("dict<string>");
+fieldNames=input;
+tableRecords=bmql("select * from FIELD_LIMIT_ERR_MSG where FieldName in $fieldNames AND (Active is null OR Active='YES')");
+for record in tableRecords
+{
+	message=get(record,"Message");
+	field=get(record,"FieldName");
+	operator=get(record,"Operator");
+	value=getint(record,"LimitVal");
+	if(message<>"" AND field<>"" AND operator<>"" AND string(value)<>"")
+	{
+		attrDict=dict("string");
+		put(attrDict, BM_CM_RULES_MESSAGE,message);
+		put(attrDict, BM_CM_RULES_LOCATION, "Top");
+		put(attrDict, BM_CM_RULES_OPERATOR, operator);
+		put(attrDict, BM_CM_RULES_VALUES, string(value));
+		put(resultDict,field,attrDict);
+	}
+}
+return resultDict;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                                 
+																 
+																14.BM_CM_RULES_LOCATION
+																	   
+Dictionary key for the rule's message location.
+
+
+Syntax:
+BM_CM_RULES_LOCATION
+
+Behaviour/Example:
+
+Where the message will be displayed. Options are attribute (default) and top.
+
+esult = dict("dict<string>");
+valuestr = dict("string");
+//resVal = datetostr(adddays(strtojavadate(purchaseOrderReceivedDate_ecpq_t,"MM/dd/yyyy"),(lTDays_ecpq_l)), "MM/dd/yyyy",_system_user_time_zone);
+//BL - 47124 -  PR added a new line to include totalLeadTime_ecpq_l_c to calculate Flowserve Delivery date 
+//and commented below that has lTDays_ecpq_l.
+//resVal = commerce.addingWeekDays_ecpq(purchaseOrderReceivedDate_ecpq_t, string(lTDays_ecpq_l));
+resVal = commerce.addingWeekDays_ecpq(purchaseOrderReceivedDate_ecpq_t, string(totalLeadTime_ecpq_l_c));
+put(valuestr, BM_CM_RULES_VALUES, resVal);
+put(valuestr, BM_CM_RULES_MESSAGE, "Flowserve Delivery Date cannot be less than "+resVal);
+put(valuestr, BM_CM_RULES_LOCATION, "Top");
+put(valuestr, BM_CM_RULES_OPERATOR, "before");
+put(result, "customerDeliveryDate_eCPQ_l", valuestr);
+valuestr = dict("string");
+
+return result;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+outerDict =  dict("dict<string>"); 
+innerDict = dict("string");
+
+if(bPCCode_ecpq_l_c == "" AND productType_ecpq_l_c == "" AND (_parent_doc_number <> "" OR (_parent_doc_number == "" AND partNumber_ecpq_l <> ""))){
+	put(innerDict, BM_CM_RULES_MESSAGE, "is required for Order Submission");
+	put(innerDict, BM_CM_RULES_LOCATION, "Attribute");
+	put(innerDict, BM_CM_RULES_OPERATOR, "Constrain");
+	put(innerDict, BM_CM_RULES_VALUES, "");
+	put(outerDict, "productType_ecpq_l_c", innerDict);
+}
+
+return outerDict;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retDictOfDicts = dict("dict<string>");
+allowValues = string[];
+
+append(allowValues,fetchBOMBookingSite_FBOM_c);
+retDict = dict("string");
+put(retDict, BM_CM_RULES_MESSAGE, "Please do not change the Booking Site.");
+put(retDict, BM_CM_RULES_LOCATION, "Top");
+put(retDict, BM_CM_RULES_OPERATOR, "Allow");
+put(retDict, BM_CM_RULES_VALUES, join(allowValues,"~"));
+put(retDictOfDicts, "bookingSite_t", retDict);
+
+return retDictOfDicts;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+resultDict=dict("dict<string>");
+fieldNames=input;
+tableRecords=bmql("select * from FIELD_LIMIT_ERR_MSG where FieldName in $fieldNames AND (Active is null OR Active='YES')");
+for record in tableRecords
+{
+	message=get(record,"Message");
+	field=get(record,"FieldName");
+	operator=get(record,"Operator");
+	value=getint(record,"LimitVal");
+	if(message<>"" AND field<>"" AND operator<>"" AND string(value)<>"")
+	{
+		attrDict=dict("string");
+		put(attrDict, BM_CM_RULES_MESSAGE,message);
+		put(attrDict, BM_CM_RULES_LOCATION, "Top");
+		put(attrDict, BM_CM_RULES_OPERATOR, operator);
+		put(attrDict, BM_CM_RULES_VALUES, string(value));
+		put(resultDict,field,attrDict);
+	}
+}
+return resultDict;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                            
+															15.BM_CM_RULES_OPERATOR
+																		 
+Dictionary key for the rule's operator.
+
+
+Syntax:
+BM_CM_RULES_OPERATOR
+
+Behaviour/Example:
+
+Operator used to evaluate constraint, as in Simple Constraints.
+
+result = dict("dict<string>");
+valuestr = dict("string");
+resVal = datetostr(adddays(strtojavadate(purchaseOrderReceivedDate_ecpq_t,"MM/dd/yyyy"),(lTDays_ecpq_l)), "MM/dd/yyyy",_system_user_time_zone);
+
+resVal = commerce.addingWeekDays_ecpq(purchaseOrderReceivedDate_ecpq_t, string(lTDays_ecpq_l));
+resVal = commerce.addingWeekDays_ecpq(purchaseOrderReceivedDate_ecpq_t, string(totalLeadTime_ecpq_l_c));
+put(valuestr, BM_CM_RULES_VALUES, resVal);
+put(valuestr, BM_CM_RULES_MESSAGE, "Flowserve Delivery Date cannot be less than "+resVal);
+put(valuestr, BM_CM_RULES_LOCATION, "Top");
+put(valuestr, BM_CM_RULES_OPERATOR, "before");
+put(result, "customerDeliveryDate_eCPQ_l", valuestr);
+valuestr = dict("string");
+
+return result;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retDict = dict("dict<string>");
+innerDict = dict("string");
+poArray=string[];
+if(overwriteCustomerPOLine_c==true)
+{
+	for line in transactionLine
+	{
+		print poArray;
+		customerpolineitem=line.customerPOLineItem_ecpq_l;
+		if(customerpolineitem<>"")
+		{
+			if(findinarray(poArray, customerpolineitem)<>-1)
+			{
+			put(innerDict, BM_CM_RULES_MESSAGE, "duplicate value is not allowed");
+			put(innerDict, BM_CM_RULES_LOCATION, "Attribute");
+			put(innerDict, BM_CM_RULES_OPERATOR, "=");
+			put(innerDict, BM_CM_RULES_VALUES, "");
+			put(retDict, "customerPOLineItem_ecpq_l", innerDict);
+			}
+		else
+		{
+			append(poArray, customerpolineitem);
+		}
+
+	}
+	
+}
+}
+return retDict;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+outerDict =  dict("dict<string>"); 
+innerDict = dict("string");
+
+if(bPCCode_ecpq_l_c == "" AND productType_ecpq_l_c == "" AND (_parent_doc_number <> "" OR (_parent_doc_number == "" AND partNumber_ecpq_l <> ""))){
+	put(innerDict, BM_CM_RULES_MESSAGE, "is required for Order Submission");
+	put(innerDict, BM_CM_RULES_LOCATION, "Attribute");
+	put(innerDict, BM_CM_RULES_OPERATOR, "Constrain");
+	put(innerDict, BM_CM_RULES_VALUES, "");
+	put(outerDict, "productType_ecpq_l_c", innerDict);
+}
+
+return outerDict;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retDictOfDicts = dict("dict<string>");
+allowValues = string[];
+
+append(allowValues,fetchBOMBookingSite_FBOM_c);
+retDict = dict("string");
+put(retDict, BM_CM_RULES_MESSAGE, "Please do not change the Booking Site.");
+put(retDict, BM_CM_RULES_LOCATION, "Top");
+put(retDict, BM_CM_RULES_OPERATOR, "Allow");
+put(retDict, BM_CM_RULES_VALUES, join(allowValues,"~"));
+put(retDictOfDicts, "bookingSite_t", retDict);
+
+return retDictOfDicts;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retDictOfDicts = dict("dict<string>");
+
+allowValues = stringbuilder();
+recordSet = bmql("SELECT DiscountSubReason FROM DiscountReasons WHERE DiscountReason = $discountReason_ecpq_l");
+for record in recordSet {
+	sbappend(allowValues, get(record, "DiscountSubReason"), "~");
+}
+
+allowValuesStr = sbtostring(allowValues);
+valuesLen = len(allowValuesStr);
+allowValuesStr = substring(allowValuesStr, 0, valuesLen - 1);
+
+retDict = dict("string");
+put(retDict, BM_CM_RULES_MESSAGE, "Sub-Discount Reason selected is not valid for the selected Discount Reason.");
+put(retDict, BM_CM_RULES_LOCATION, "Top");
+put(retDict, BM_CM_RULES_OPERATOR, "Allow");
+put(retDict, BM_CM_RULES_VALUES, allowValuesStr);
+put(retDictOfDicts, "discountSubReason_ecpq_l", retDict);
+
+return retDictOfDicts;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retDictOfDicts = dict("dict<string>");
+allowValues = string[];
+recordSet = bmql("SELECT SITE_CODE FROM BusinessUnit WHERE REGION = $customerRegion_ecpq_t and BU_TYPE = 'BOOKINGSITE' and STATUS = 'ACTIVE'");
+for record in recordSet {
+  append(allowValues, get(record, "SITE_CODE"));
+}
+retDict = dict("string");
+put(retDict, BM_CM_RULES_MESSAGE, "Sales Office / Booking Site is not a valid, Kindly Re - Select");
+put(retDict, BM_CM_RULES_LOCATION, "Top");
+put(retDict, BM_CM_RULES_OPERATOR, "Allow");
+put(retDict, BM_CM_RULES_VALUES, join(allowValues,"~"));
+put(retDictOfDicts, "bookingSite_t", retDict);
+
+return retDictOfDicts;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+resultDict=dict("dict<string>");
+fieldNames=input;
+tableRecords=bmql("select * from FIELD_LIMIT_ERR_MSG where FieldName in $fieldNames AND (Active is null OR Active='YES')");
+for record in tableRecords
+{
+	message=get(record,"Message");
+	field=get(record,"FieldName");
+	operator=get(record,"Operator");
+	value=getint(record,"LimitVal");
+	if(message<>"" AND field<>"" AND operator<>"" AND string(value)<>"")
+	{
+		attrDict=dict("string");
+		put(attrDict, BM_CM_RULES_MESSAGE,message);
+		put(attrDict, BM_CM_RULES_LOCATION, "Top");
+		put(attrDict, BM_CM_RULES_OPERATOR, operator);
+		put(attrDict, BM_CM_RULES_VALUES, string(value));
+		put(resultDict,field,attrDict);
+	}
+}
+return resultDict;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                                     16.BM_CM_RULES_VALUES
+																	 
+Dictionary key for the rule's values.
+
+
+Syntax:
+BM_CM_RULES_VALUES
+
+Behaviour/Example:
+
+Tilde-delimited values used to evaluate constraint, as in Simple Constraints
+
+result = dict("dict<string>");
+valuestr = dict("string");
+resVal = datetostr(adddays(strtojavadate(purchaseOrderReceivedDate_ecpq_t,"MM/dd/yyyy"),(lTDays_ecpq_l)), "MM/dd/yyyy",_system_user_time_zone);
+
+resVal = commerce.addingWeekDays_ecpq(purchaseOrderReceivedDate_ecpq_t, string(lTDays_ecpq_l));
+resVal = commerce.addingWeekDays_ecpq(purchaseOrderReceivedDate_ecpq_t, string(totalLeadTime_ecpq_l_c));
+put(valuestr, BM_CM_RULES_VALUES, resVal);
+put(valuestr, BM_CM_RULES_MESSAGE, "Flowserve Delivery Date cannot be less than "+resVal);
+put(valuestr, BM_CM_RULES_LOCATION, "Top");
+put(valuestr, BM_CM_RULES_OPERATOR, "before");
+put(result, "customerDeliveryDate_eCPQ_l", valuestr);
+valuestr = dict("string");
+
+return result;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retDict = dict("dict<string>");
+innerDict = dict("string");
+poArray=string[];
+if(overwriteCustomerPOLine_c==true)
+{
+	for line in transactionLine
+	{
+		print poArray;
+		customerpolineitem=line.customerPOLineItem_ecpq_l;
+		if(customerpolineitem<>"")
+		{
+			if(findinarray(poArray, customerpolineitem)<>-1)
+			{
+			put(innerDict, BM_CM_RULES_MESSAGE, "duplicate value is not allowed");
+			put(innerDict, BM_CM_RULES_LOCATION, "Attribute");
+			put(innerDict, BM_CM_RULES_OPERATOR, "=");
+			put(innerDict, BM_CM_RULES_VALUES, "");
+			put(retDict, "customerPOLineItem_ecpq_l", innerDict);
+			}
+		else
+		{
+			append(poArray, customerpolineitem);
+		}
+
+	}
+	
+}
+}
+return retDict;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retDictOfDicts = dict("dict<string>");
+
+allowValues = stringbuilder();
+recordSet = bmql("SELECT DiscountSubReason FROM DiscountReasons WHERE DiscountReason = $discountReasonforSelectedLines_ecpq_c");
+for record in recordSet {
+	sbappend(allowValues, get(record, "DiscountSubReason"), "~");
+}
+
+
+allowValuesStr = sbtostring(allowValues);
+valuesLen = len(allowValuesStr);
+allowValuesStr = substring(allowValuesStr, 0, valuesLen - 1);
+
+retDict = dict("string");
+put(retDict, BM_CM_RULES_MESSAGE, "Sub-Discount Reason selected is not valid for the selected Discount Reason.");
+put(retDict, BM_CM_RULES_LOCATION, "Top");
+put(retDict, BM_CM_RULES_OPERATOR, "Allow");
+put(retDict, BM_CM_RULES_VALUES, allowValuesStr);
+put(retDictOfDicts, "discountSubReasonforSelectedLines_ecpq_c", retDict);
+
+return retDictOfDicts;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+resultDict=dict("dict<string>");
+fieldNames=input;
+tableRecords=bmql("select * from FIELD_LIMIT_ERR_MSG where FieldName in $fieldNames AND (Active is null OR Active='YES')");
+for record in tableRecords
+{
+	message=get(record,"Message");
+	field=get(record,"FieldName");
+	operator=get(record,"Operator");
+	value=getint(record,"LimitVal");
+	if(message<>"" AND field<>"" AND operator<>"" AND string(value)<>"")
+	{
+		attrDict=dict("string");
+		put(attrDict, BM_CM_RULES_MESSAGE,message);
+		put(attrDict, BM_CM_RULES_LOCATION, "Top");
+		put(attrDict, BM_CM_RULES_OPERATOR, operator);
+		put(attrDict, BM_CM_RULES_VALUES, string(value));
+		put(resultDict,field,attrDict);
+	}
+}
+return resultDict;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+valuestr = dict("string");
+
+TPINotAvail = false;
+Message = "";
+
+recordSet = bmql("SELECT Description, DefaultVal FROM ECPQ_DEFAULTS WHERE Key = 'NOTPISEARCH' AND Description = $quoteERPDestination_ecpq_t");
+for record in recordSet {
+	if(get(record, "Description") == quoteERPDestination_ecpq_t){
+		TPINotAvail  = true;
+		Message = get(record, "DefaultVal");
+	}
+}
+
+resVal = searchByCustomers_q2o_ecpq_t;
+put(valuestr, BM_CM_RULES_VALUES, resVal);
+put(valuestr, BM_CM_RULES_MESSAGE, Message);
+put(valuestr, BM_CM_RULES_LOCATION, "Attribute");
+put(valuestr, BM_CM_RULES_OPERATOR, "constrain");
+put(result, "searchByCustomers_q2o_ecpq_t", valuestr);
+
+return result;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                                    
+															17.BM_PARTNER_SECURITY_TOKEN
+																	
+WSSE security UsernameToken for SOAP, used for sending stateless SOAP with UrlDataByPost.
+
+
+Syntax:
+BM_PARTNER_SECURITY_TOKEN
+
+Behaviour/Example:
+
+WSSE security UsernameToken for SOAP, used for sending stateless SOAP with URLDataByPost. This token is only supported by URLDataByPost.
+EXAMPLE: ...<soapenv:Header><ClientName xmlns="urn:crmondemand/ws">Bigmachines</ClientName>"+BM_PARTNER_SECURITY_TOKEN+"</soapenv:Header>...
+Inserts the block
+<wsse:Security xmlns:wsse="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-secext-1.0.xsd"><wsse:UsernameToken><wsse:Username>User'sPartnerLogin</wsse:Username><wsse:Password Type="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-username-token-profile-1.0#PasswordText">User'sPartnerPassword</wsse:Password></wsse:UsernameToken></wsse:Security>
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                                   
+														18.BM_DEFAULT_SOURCE_IDENTIFIER
+																   
+BM_DEFAULT_SOURCE_IDENTIFIER
+
+
+Syntax:
+BM_DEFAULT_SOURCE_IDENTIFIER
+
+Behaviour/Example:
+
+BM_DEFAULT_SOURCE_IDENTIFIER
+
+
+if(localCommerceProcessVarName == "" OR isnull(localCommerceProcessVarName) == true ){
+    
+    localCommerceProcessVarName = BM_DEFAULT_SOURCE_IDENTIFIER;
+}
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                                 
+																 19.BM_REMOTE_APPROVAL_STATUS_APPROVED
+																 
+Approved Status. This is used in Remote Approvals in the tilde separated approval history to be returned in the BML in Approve/Reject action
+
+
+Syntax:
+BM_REMOTE_APPROVAL_STATUS_APPROVED
+
+Behaviour/Example:
+
+returnString=returnString+ApproverName+"~"+ApproverCompany+"~"+ApproverDate+"~"+BM_REMOTE_APPROVAL_STATUS_APPROVED+ "~" + ApproverComment +"~||";
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                              
+															     20.BM_REMOTE_APPROVAL_STATUS_REJECTED
+															   
+Rejected Status. This is used in Remote Approvals in the tilde separated approval history to be returned in the BML in Approve/Reject action
+
+
+Syntax:
+BM_REMOTE_APPROVAL_STATUS_REJECTED
+
+Behaviour/Example:
+
+returnString=returnString+ApproverName+"~"+ApproverCompany+"~"+ApproverDate+"~"+BM_REMOTE_APPROVAL_STATUS_REJECTED+ "~" + ApproverComment +"~||";
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                                  
+																 21.BM_REMOTE_APPROVAL_STATUS_CUSTOM
+																  
+Custom Status. This is used in Remote Approvals in the tilde separated approval history to be returned in the BML in Approve/Reject action. This can be used for anything other than Approved/Rejected
+
+
+Syntax:
+BM_REMOTE_APPROVAL_STATUS_CUSTOM
+
+Behaviour/Example:
+
+returnString=returnString+ApproverName+"~"+ApproverCompany+"~"+ApproverDate+"~"+BM_REMOTE_APPROVAL_STATUS_CUSTOM+ "~" + ApproverComment +"~||";
+
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                                    
+															22.BM_SALES_ROOT_BOM_ITEM
+ 
+Sales BOM used for launching configurator.
+
+
+Syntax:
+BM_SALES_ROOT_BOM_ITEM
+
+Behaviour/Example:
+
+Sales BOM used for launching configurator.
+
+result = "";
+result = BM_SALES_ROOT_BOM_ITEM ;
+//return result  ;
+
+
+return jsontostr(_bm_bom_instance); 
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                            
+															23.BM_PRIOR_ROOT_BOM_ITEM
+																	  
+Projected state of the asset calculated for a requested date.
+
+
+Syntax:
+BM_PRIOR_ROOT_BOM_ITEM
+
+Behaviour/Example:
+
+Projected state of the asset calculated for a requested date.
+                                                                  
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                         
+														 24.BM_PRIOR_CONFIGURATION_KEY
+																	 
+Generic key used to determine prior configuration context.
+
+
+Syntax:
+BM_PRIOR_CONFIGURATION_KEY
+
+Behaviour/Example:
+
+Generic key used to determine prior configuration context.
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                          
+														  25.BM_CONFIGURATION_KEY
+																	 
+Generic key used to determine the current configuration context.
+
+
+Syntax:
+BM_CONFIGURATION_KEY
+
+Behaviour/Example:
+
+Generic key used to determine the current configuration context.
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                                     
+														    26.logtime
+																	 
+Logs the specified string and number as the component and time elapsed in the event logs.
+
+
+Syntax:
+logtime(String tag, Integer timeElapsed)
+
+Behaviour/Example:
+
+Logs the specified tag and time elapsed to the site's Event Log. This logging will only occur when executed outside of the debugger.
+
+
+starttime=getcurrenttimeinmillis();
+retArr = string[];
+if(PROJECT_DETAILS_BACKGROUND_ATTRIBUTE<> "" AND NOT ISNULL(PROJECT_DETAILS_BACKGROUND_ATTRIBUTE)){
+	jsonIdentifier = json(PROJECT_DETAILS_BACKGROUND_ATTRIBUTE);
+	recordsJsonArr = jsonpathgetmultiple(jsonIdentifier, "$..DESC_ID",false);
+	jsonArrSize = range(jsonarraysize(recordsJsonArr));	
+	for i in jsonArrSize  {
+	
+		append(retArr,jsonarrayget(recordsJsonArr,i));
+	}	
+}
+endtime=getcurrenttimeinmillis();
+logtime(_BM_USER_LOGIN+"**Recommendation to Set Alliance Project Details",endtime-starttime);
+
+return retArr;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+starttime=getcurrenttimeinmillis();
+retArr = string[];
+if(PROJECT_DETAILS_BACKGROUND_ATTRIBUTE<> "" AND NOT ISNULL(PROJECT_DETAILS_BACKGROUND_ATTRIBUTE)){
+	jsonIdentifier = json(PROJECT_DETAILS_BACKGROUND_ATTRIBUTE);
+	recordsJsonArr = jsonpathgetmultiple(jsonIdentifier, "$..DESCRIPTOR",false);
+	jsonArrSize = range(jsonarraysize(recordsJsonArr));	
+	for i in jsonArrSize  {
+	
+		append(retArr,jsonarrayget(recordsJsonArr,i));
+	}	
+}
+endtime=getcurrenttimeinmillis();
+logtime(_BM_USER_LOGIN+"**Recommendation to Set Alliance Project Details",endtime-starttime);
+
+return retArr;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+starttime=getcurrenttimeinmillis();
+result = string[];
+indexes = range(DATA_PNT_OP_ARR_CTRL);
+count = 0;
+randomValue = 0.085;
+for index in indexes 
+{
+	if(DATA_POINTS_SELECT == "Open")
+	{
+		randomValue = randomValue + 0.005;
+	}
+	else
+	{
+		randomValue = randomValue + 0.3;
+	}
+	append(result ,string(randomValue));
+	randomValue = randomValue + 0.03;
+}
+endtime=getcurrenttimeinmillis();
+logtime(_BM_USER_LOGIN+"**Set Open And Close Data Points",endtime-starttime);
+return result ;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+starttime=getcurrenttimeinmillis();
+if(PROJECT_DETAILS_BACKGROUND_ATTRIBUTE<> "" AND NOT ISNULL(PROJECT_DETAILS_BACKGROUND_ATTRIBUTE)){
+	jsonObj = json(PROJECT_DETAILS_BACKGROUND_ATTRIBUTE);
+	noOfRecordsArr = jsonarray(jsonget(jsonObj ,"Alliance_Project_Details"));
+	return jsonarraysize(noOfRecordsArr);
+}
+endtime=getcurrenttimeinmillis();
+logtime(_BM_USER_LOGIN+"**Recommendation to Set Alliance Project Details",endtime-starttime);
+
+return 1;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+starttime=getcurrenttimeinmillis();
+if(ALLIANCE_DETAILS_BACKGROUND_ATTRIBUTE<> "" AND NOT ISNULL(ALLIANCE_DETAILS_BACKGROUND_ATTRIBUTE)){
+	jsonObj = json(ALLIANCE_DETAILS_BACKGROUND_ATTRIBUTE);
+	noOfRecordsArr = jsonarray(jsonget(jsonObj ,"Alliance_Details"));
+	return jsonarraysize(noOfRecordsArr);
+}
+endtime=getcurrenttimeinmillis();
+logtime(_BM_USER_LOGIN+"** Set Customer Alliance Details",endtime-starttime);
+
+
+return 1;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+starttime=getcurrenttimeinmillis();
+result = float[];
+indexes = range(DEVICE_CV_ARRAY_SET_CTRL);
+
+for i in indexes
+{
+	append(result,0.00);
+}
+endtime=getcurrenttimeinmillis();
+logtime(_BM_USER_LOGIN+"**Set Device Array Data",endtime-starttime);
+return result;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+starttime=getcurrenttimeinmillis();
+retArr = string[];
+if(ALLIANCE_DETAILS_BACKGROUND_ATTRIBUTE<> "" AND NOT ISNULL(ALLIANCE_DETAILS_BACKGROUND_ATTRIBUTE)){
+	jsonIdentifier = json(ALLIANCE_DETAILS_BACKGROUND_ATTRIBUTE);
+	recordsJsonArr = jsonpathgetmultiple(jsonIdentifier, "$..CUST_ID",false);
+	jsonArrSize = range(jsonarraysize(recordsJsonArr));
+	jsonArrSize1  = range(NO_OF_ALLIANCE);
+	for index in jsonArrSize1  {
+		append(retArr,jsonarrayget(recordsJsonArr,index));
+	}	
+}
+endtime=getcurrenttimeinmillis();
+logtime(_BM_USER_LOGIN+"** Set Customer Alliance Details",endtime-starttime);
+
+return retArr;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                                
+																27.getoldvalue
+																		 
+Retrieves an old value for given variable name containing old value and document number.
+
+
+Syntax:
+String getoldvalue(String variableName [, Integer documentNumber])
+
+Behaviour/Example:
+
+1. First parameter is a variable name containing old value.
+
+2. If optional second parameter isn't provided, it is defaulted to 1, which is main document.
+
+3. It will return empty string for the following cases.
+   a. When it's called from debugger
+   b. If the document with the given document number does not exist
+   c. If the variable with the given variable name does not exist in the document
+
+Example:
+
+pre1 = getoldvalue("_quote_bill_to_address");
+pre2 = getoldvalue("_price_net_price", 2);
+
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                             
+															 28.savebom
+																	   
+Save a BOM into a quote without configurator involved.
+
+
+Syntax:
+Integer savebom(Integer bsId, Json bomJson [, configurationKey])
+
+Behaviour/Example:
+
+1. First parameter is a bsId which is of Integer datatype.
+2. Second parameter is bomJson which is of Json type.
+3. This function returns document number of the quote where it is saved.
+
+Example:
+testjson = json("{\"partNumber\":\"part49\",\"quantity\":10,\"id\":\"BOM_root\",\"parentId\":\"\",\"attributes\":{},\"fields\":{\"_line_bom_level\":\"0\"},\"explodedQuantity\":10,\"category\":\"sales\",\"variableName\":\"root\",\"definition\":{\"SequenceNum\":814,\"ItemId\":\"814\",\"ItemType\":\"Standard Item\",\"Optional\":\"Y\"},\"children\":[{\"partNumber\":\"part50\",\"quantity\":5,\"id\":\"BOM_text_bom\",\"parentId\":\"BOM_root\",\"attributes\":{},\"fields\":{\"_line_bom_level\":\"1\"},\"explodedQuantity\":50,\"variableName\":\"text_bom\",\"definition\":{\"SequenceNum\":815,\"ItemId\":\"815\",\"ItemType\":\"Standard Item\",\"Optional\":\"Y\"}}]} ");
+bsId=18430319;
+docNum = savebom(bsId, testjson);
+print docNum;
+//Output: 5
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                            
+															29.getbom
+																	
+Extracts a BOM instance from a commerce transaction.
+
+
+Syntax:
+Json getbom(Integer bsId, Integer lineNumber [, String[] lineFields [, Boolean validateBomModel [, Boolean flattenChildItems [, Boolean isSalesBom]]]])
+
+Behaviour/Example:
+
+1. bsId is the commerce transaction ID.
+
+2. lineNumber is the the document number of the model line, also acting as the root BOM line in the quote.
+
+3. lineFields are the additional line attributes to be fetched from the quote lines and stored in the returned BOM instance.
+   It is optional parameter and if it is not provided the default value will be null.
+
+4. validateBomModel is used for whether to validate the returned BOM against the latest BOM item definition.
+   The validation verifies the BOM instance tree against the BOM item definition based on part numbers and hierarchy.
+   It populates the BOM item variable names,may correct the BOM instance hierarchy according to the latest definition, and exclude items that are no longer part of the latest definition.
+   It is optional parameter and if it is not provided the default value will be true.
+
+5. flattenChildItems is used for whether to flatten the children items. If true, all descendant BOM items are stored as the direct children of the returned root BOM item.
+   It is optional parameter and if it is not provided the default value will be false.
+
+6. isSalesBom is used for whether the returned BOM should be a sales BOM or a manufacturing BOM.
+   It is optional parameter and if it is not provided the default value will be true.
+
+Example:
+bsId=18430319;
+jObj = getbom(bsId, 2);
+print jObj;
+//Output : {"partNumber":"part49","quantity":10,"id":"BOM_root","parentId":"","attributes":{},"fields":
+{"_line_bom_level":"0"},"explodedQuantity":10,"category":"sales","variableName":"root","definition":{"SequenceNum":814,"ItemId":"814","ItemType":"Standard Item",
+"Optional":"Y"},"children":[{"partNumber":"part50","quantity":5,"id":"BOM_text_bom","parentId":"BOM_root","attributes":{},"fields":
+{"_line_bom_level":"1"},"explodedQuantity":50,"variableName":"text_bom","definition":{"SequenceNum":815,"ItemId":"815","ItemType":"Standard Item","Optional":"Y"}}]}
+
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                                           30.getconfigbom
+																		   
+Extracts a client integration BOM instance using configId
+
+
+Syntax:
+Json getConfigBom(Integer configId, Boolean flattenChildItems)
+
+Behaviour/Example:
+
+1. configId is the Configuration ID for the client side integration action and is not the same as the configuration_id system attribute.
+   For UI integrations, the client side integration action returns the config_id in response json.
+   For other actions such as Terminate, Renew, Suspend, and Resume order, RESTful calls generated from the saveBomConfig BML function return the lineId.
+
+2. flattenChildItems is an optional parameter used to flatten child items. If true, all descendant BOM items are stored as direct children of the returned root BOM item.
+   If the parameter is not provided, the value is by default false.
+
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                         
+														 31.calculateconfiguration
+																		 
+This function calculates the projected configuration for a list of open order lines passed as input and returns a configuration key that will be used to load the projected state of the configuration when a configurator session is launched. This function is used in subscription order implementation.
+
+
+Syntax:
+String calculateconfiguration(String baseConfigurationKey, JsonArray linesToApply)
+
+Behaviour/Example:
+
+1. First parameter is baseConfigurationKey which is of String datatype. It can be an empty string "" for an initial configuration.
+2. Second parameter is linestoApply which is of JsonArray type. Contains a list of open order lines for which projected configuration has to be calculated.
+3. This function returns configurationKey which is a string. This configuration key can be used to load the projected configurations when a configurator session is launched.
+
+Example:
+line1 = "{\"type\":\"internalOrder\",\"_bs_id\":21002021,\"_document_number\": 2}";
+line2 = "{\"type\":\"internalOrder\",\"_bs_id\":21002021,\"_document_number\": 6}";
+linesToApply = jsonArray();
+lines = json(line1);
+jsonarrayappend(linesToApply, lines);
+lines1 = json(line2);
+jsonarrayappend(linesToApply, lines1);
+configurationKey = calculateconfiguration("", linesToApply);
+return configurationKey;
+
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                           
+														   32.applybom
+																	  
+Apply the passed in bom to the base bom and return the resultant bom.
+
+
+Syntax:
+Json applybom(Json baseBom, Json oneBomToApply [, Json setting])
+
+Behaviour/Example:
+
+1. First parameter is baseBom in Json format.
+2. Second parameter is oneBomToApply in Json format.
+3. Third parameter is optional parameter which is of Json type.
+4. This function returns resultant bom in Json format.
+
+This function applies oneBomToApply on top of baseBom and then returns the resultant bom.
+Example Usage:
+The following example shows sample input and output for this function.
+// This baseBom contains sample root, sample child and sample grand child.
+baseBom = json("{\"children\":[{\"id\":\"BOM_ABOSampleChild\",\"parentId\":\"BOM_ABOSampleRoot\",\"quantity\":1,\"partNumber\":\"part12\",\"fields\":{\"itemInstanceName_l\":\"part12-20983113-2\",\"itemInstanceId_l\":\"abo_644cc4ff-7267-4c9a-9c53-70fae13618b0\"},\"explodedQuantity\":2},{\"id\":\"BOM_ABOSampleGrandChild\",\"parentId\":\"BOM_ABOSampleChild\",\"quantity\":4,\"partNumber\":\"part14\",\"fields\":{\"itemInstanceName_l\":\"part14-20983113-3\",\"itemInstanceId_l\":\"abo_72a356b4-f80c-4b23-bb5a-b80a286b4917\"},\"explodedQuantity\":8}],\"id\":\"BOM_ABOSampleRoot\",\"parentId\":null,\"quantity\":2,\"partNumber\":\"part11\",\"fields\":{\"itemInstanceName_l\":\"part11-20983113-1\",\"itemInstanceId_l\":\"abo_09eecd85-e659-4fdf-bbbc-a6e940f6bf05\"},\"explodedQuantity\":2}");
+// In oneBomToApply, the grand child is deleted and quantity of root is changed to 5.
+oneBomToApply = json("{\"partNumber\":\"part11\",\"quantity\":5,\"isModel\":true,\"id\":\"BOM_ABOSampleRoot\",\"parentId\":\"\",\"fields\":{\"itemInstanceId_l\":\"abo_09eecd85-e659-4fdf-bbbc-a6e940f6bf05\",\"itemInstanceName_l\":\"part11-20983113-1\",\"requestDate_l\":\"\",\"oRCL_ABO_ActionCode_l\":\"UPDATE\"},\"explodedQuantity\":5,\"category\":\"sales\",\"currencyCode\":\"\",\"children\":[{\"partNumber\":\"part14\",\"quantity\":4,\"isModel\":false,\"id\":\"BOM_ABOSampleGrandChild\",\"parentId\":\"BOM_ABOSampleChild\",\"fields\":{\"itemInstanceId_l\":\"abo_72a356b4-f80c-4b23-bb5a-b80a286b4917\",\"itemInstanceName_l\":\"part14-20983113-3\",\"requestDate_l\":\"\",\"oRCL_ABO_ActionCode_l\":\"DELETE\"},\"explodedQuantity\":20,\"children\":[]},{\"partNumber\":\"part12\",\"quantity\":1,\"isModel\":false,\"id\":\"BOM_ABOSampleChild\",\"parentId\":\"BOM_ABOSampleRoot\",\"fields\":{\"itemInstanceId_l\":\"abo_644cc4ff-7267-4c9a-9c53-70fae13618b0\",\"itemInstanceName_l\":\"part12-20983113-2\",\"requestDate_l\":\"\",\"oRCL_ABO_ActionCode_l\":\"UPDATE\"},\"explodedQuantity\":5,\"sequenceIndex\":0,\"conditionIndex\":0,\"children\":[]}]}");
+result = applybom(baseBom, oneBomToApply);
+// The resultant bom contains sample root, sample child.The quantity of root is updated to 5
+return jsontostr(result);
+
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                                    
+																	33.calculatedeltabom
+																	
+Compares the pacBom, configBom to calculate delta and adds the action codes for renew from inputBom.
+
+
+Syntax:
+Json calculatedeltabom(Json priorBom, Json currentBom, Json inputBom [, Json setting])
+
+Behaviour/Example:
+
+1. First parameter is priorBom in Json format.
+2. Second parameter is curBom in Json format.
+3. Third parameter is inputBom in Json format.
+4. Fourth parameter is optional parameter which is of Json type.
+5. This function returns delta bom in Json format.This bom contains the proper action codes.
+
+This function compares the priorBom with curBom and then based upon the comparison returns the difference between the two with approrpriate action code for each item.
+
+Example Usage:
+The following example shows sample input and output for this function.
+// This priorBom contains sample root, sample child and sample grand child.
+priorBom = json("{\"partNumber\":\"part11\",\"quantity\":5,\"isModel\":true,\"id\":\"BOM_ABOSampleRoot\",\"parentId\":\"\",\"fields\":{\"itemInstanceName_l\":\"part11-20983113-1\",\"itemInstanceId_l\":\"abo_09eecd85-e659-4fdf-bbbc-a6e940f6bf05\",\"requestDate_l\":\"\"},\"explodedQuantity\":5,\"category\":\"sales\",\"currencyCode\":\"\",\"children\":[{\"partNumber\":\"part14\",\"quantity\":4,\"isModel\":false,\"id\":\"BOM_ABOSampleGrandChild\",\"parentId\":\"BOM_ABOSampleChild\",\"fields\":{\"itemInstanceId_l\":\"abo_072a975f-7ccc-4c18-9699-3d5fa073d7f9\",\"itemInstanceName_l\":\"part14-20983113-3\",\"requestDate_l\":\"\"},\"explodedQuantity\":20,\"variableName\":\"ABOSampleGrandChild\",\"sequenceIndex\":0,\"conditionIndex\":0,\"definition\":{\"Optional\":\"N\",\"ItemType\":\"Standard Item\",\"includedInBasePrice\":\"\",\"ItemId\":\"ID\",\"SequenceNum\":4},\"children\":[],\"unconfiguredBomVarname\":\"ABOSampleGrandChild\",\"unconfiguredPartNumber\":\"part14\"},{\"partNumber\":\"part12\",\"quantity\":1,\"isModel\":false,\"id\":\"BOM_ABOSampleChild\",\"parentId\":\"BOM_ABOSampleRoot\",\"fields\":{\"itemInstanceName_l\":\"part12-20983113-2\",\"itemInstanceId_l\":\"abo_644cc4ff-7267-4c9a-9c53-70fae13618b0\",\"requestDate_l\":\"\"},\"explodedQuantity\":5,\"sequenceIndex\":0,\"conditionIndex\":0,\"children\":[]}]}");
+// In this current bom both the root and the sample grand child quantity is updated.The quantity of child is unchanged
+curBom = json("{\"partNumber\":\"part11\",\"quantity\":7,\"isModel\":true,\"id\":\"BOM_ABOSampleRoot\",\"parentId\":\"\",\"fields\":{\"itemInstanceId_l\":\"abo_09eecd85-e659-4fdf-bbbc-a6e940f6bf05\",\"itemInstanceName_l\":\"part11-20983113-1\",\"requestDate_l\":\"\"},\"explodedQuantity\":7,\"category\":\"sales\",\"variableName\":\"ABOSampleRoot\",\"currencyCode\":\"USD\",\"sequenceIndex\":0,\"conditionIndex\":0,\"definition\":{\"Optional\":\"N\",\"ItemType\":\"Standard Item\",\"includedInBasePrice\":\"\",\"ItemId\":\"ID\",\"SequenceNum\":1},\"children\":[{\"partNumber\":\"part14\",\"quantity\":9,\"isModel\":false,\"id\":\"BOM_ABOSampleGrandChild\",\"parentId\":\"BOM_ABOSampleChild\",\"fields\":{\"itemInstanceId_l\":\"abo_072a975f-7ccc-4c18-9699-3d5fa073d7f9\",\"itemInstanceName_l\":\"part14-20983113-3\",\"requestDate_l\":\"\"},\"explodedQuantity\":63,\"variableName\":\"ABOSampleGrandChild\",\"sequenceIndex\":0,\"conditionIndex\":0,\"definition\":{\"Optional\":\"N\",\"ItemType\":\"Standard Item\",\"includedInBasePrice\":\"\",\"ItemId\":\"ID\",\"SequenceNum\":4},\"children\":[],\"unconfiguredBomVarname\":\"ABOSampleGrandChild\",\"unconfiguredPartNumber\":\"part14\"},{\"partNumber\":\"part12\",\"quantity\":1,\"isModel\":false,\"id\":\"BOM_ABOSampleChild\",\"parentId\":\"BOM_ABOSampleRoot\",\"fields\":{\"itemInstanceId_l\":\"abo_644cc4ff-7267-4c9a-9c53-70fae13618b0\",\"itemInstanceName_l\":\"part12-20983113-2\",\"requestDate_l\":\"\"},\"explodedQuantity\":7,\"variableName\":\"ABOSampleChild\",\"sequenceIndex\":0,\"conditionIndex\":0,\"definition\":{\"Optional\":\"N\",\"ItemType\":\"Standard Item\",\"includedInBasePrice\":\"\",\"ItemId\":\"ID\",\"SequenceNum\":2},\"children\":[],\"unconfiguredBomVarname\":\"ABOSampleChild\",\"unconfiguredPartNumber\":\"part12\"}]}");
+inputBom = json("{\"partNumber\":\"part11\",\"quantity\":5,\"isModel\":true,\"id\":\"BOM_ABOSampleRoot\",\"parentId\":\"\",\"fields\":{\"itemInstanceName_l\":\"part11-20983113-1\",\"itemInstanceId_l\":\"abo_09eecd85-e659-4fdf-bbbc-a6e940f6bf05\",\"requestDate_l\":\"\"},\"explodedQuantity\":5,\"category\":\"sales\",\"currencyCode\":\"\",\"children\":[{\"partNumber\":\"part14\",\"quantity\":4,\"isModel\":false,\"id\":\"BOM_ABOSampleGrandChild\",\"parentId\":\"BOM_ABOSampleChild\",\"fields\":{\"itemInstanceId_l\":\"abo_072a975f-7ccc-4c18-9699-3d5fa073d7f9\",\"itemInstanceName_l\":\"part14-20983113-3\",\"requestDate_l\":\"\"},\"explodedQuantity\":20,\"variableName\":\"ABOSampleGrandChild\",\"sequenceIndex\":0,\"conditionIndex\":0,\"definition\":{\"Optional\":\"N\",\"ItemType\":\"Standard Item\",\"includedInBasePrice\":\"\",\"ItemId\":\"ID\",\"SequenceNum\":4},\"children\":[],\"unconfiguredBomVarname\":\"ABOSampleGrandChild\",\"unconfiguredPartNumber\":\"part14\"},{\"partNumber\":\"part12\",\"quantity\":1,\"isModel\":false,\"id\":\"BOM_ABOSampleChild\",\"parentId\":\"BOM_ABOSampleRoot\",\"fields\":{\"itemInstanceName_l\":\"part12-20983113-2\",\"itemInstanceId_l\":\"abo_644cc4ff-7267-4c9a-9c53-70fae13618b0\",\"requestDate_l\":\"\"},\"explodedQuantity\":5,\"sequenceIndex\":0,\"conditionIndex\":0,\"children\":[]}]}");
+result = calculatedeltabom(priorBom, curBom, inputBom);
+// The resultant bom contains sample root, sample child and sample grand children.
+// action code is UPDATE for root and grand child, it is NO_UPDATE for child.
+return jsontostr(result);
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                                
+																34.saveconfigbom
+																   
+Saves a client integration bom instance and return configId
+
+
+Syntax:
+Integer saveconfigbom(Json configBomJson [,Dictionary instanceAttributes [, configurationKey]])
+
+Behaviour/Example:
+
+1. configBomJson is the configuration BOM json to save.
+   For actions such as Terminate, Renew, Suspend, and Resume order, RESTful calls generated from the saveBomConfig BML function return the lineId.
+
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                               
+															   35.usersessionset
+																	   
+This method sets a key-value pair to the user session.
+
+
+Syntax:
+usersessionset(String key, <ValueType> value)
+
+Behaviour/Example:
+
+1. First parameter is a key of String datatype.
+
+2. Second parameter is value which is of type String or JSON.
+
+3. Set key-value pair will be lost once the session gets expired.
+
+Example:
+jobj=json();
+jsonput(jobj,"key1","mystring");
+jsonput(jobj,"key2",10);
+jsonput (jobj ,"key3",2.9);
+usersessionset("sessionkey1",jobj);
+usersessionset("sessionkey2","Hello");
+
+print "Send Line to queue Action after start "+ bs_id_c;
+ret = "";
+
+startTime = getcurrenttimeinmillis();
+level1 = "2";
+level2counter = 1;
+level3counter = 1;
+businessProcessName = "Send to Queue";
+suffix = "";
+levelVal  = 0;
+if(isNumber(globaldictget(businessProcessName))){
+	levelVal = atoi(globaldictget(businessProcessName));
+}
+sb = stringbuilder();
+
+
+startTime1 = getcurrenttimeinmillis();
+usersessionset("businessProcessName",businessProcessName);
+usersessionset("level2counter",string(level2counter));
+ret=ret+commerce.linesSentToQueue_c(); 
+print ret;
+endTime1 =  getcurrenttimeinmillis();
+if(levelVal   >= 2){
+	logtime(sbtostring(sbappend(sb,"L2~",level1,".",string(level2counter),"~",bs_id_c,"~",businessProcessName+suffix," ~ ","Lines Sent to Queue")), endTime1 - startTime1);
+}
+level2counter  = level2counter  + 1;
+sb = stringbuilder();
+
+startTime1 = getcurrenttimeinmillis();
+usersessionset("businessProcessName",businessProcessName);
+usersessionset("level2counter",string(level2counter));
+
+print "before quote Status "+bs_id_c;
+print quoteStatus_t;
+ret=ret+commerce.setQuoteStatus_ecpq("AddtoQueue");
+print "after quote Status "+bs_id_c;
+print quoteStatus_t;
+endTime1 =  getcurrenttimeinmillis();
+if(levelVal   >= 2){
+	logtime(sbtostring(sbappend(sb,"L2~",level1,".",string(level2counter),"~",bs_id_c,"~",businessProcessName+suffix," ~ ","Set Quote Status New")), endTime1 - startTime1);
+}
+level2counter  = level2counter  + 1;
+sb = stringbuilder();
+
+endTime = getcurrenttimeinmillis();
+if(levelVal >= 1){
+	logtime(sbtostring(sbappend(sb,"L1~",level1,"~",bs_id_c,"~",businessProcessName,suffix," - ","Send to Queue - After Formula")), endTime - startTime);
+}
+
+print "Monisha prints return sendlines to queue after";
+print ret;
+print "Send Line to queue Action After end "+ bs_id_c;
+return ret;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+ret = "";
+configItem = "Standard Color";
+
+
+lang = dict("string");
+fields = dict("string");
+put(fields, "$pumpType_PMP", pumpType_PMP);
+put(fields, "$configItem", configItem);
+put(fields, "createTimeUniqueString",createTimeUniqueString);
+
+queryResults = util.pumpConfigurationOptionsJSON(configItem, inputValuesForConfigurationTables, lang, fields);
+queryJSONArr = jsonarray(queryResults);
+
+valuesRet = jsonarraysize(queryJSONArr);
+if(valuesRet > 1 OR valuesRet == 0){
+	return "";
+}else{
+	resultsJSON = jsonarrayget(jsonarray(queryResults),0,"json");
+	ret = jsonget(resultsJSON, "code","string");
+}
+
+usersessionset("standardColorMotor_pl-" + createTimeUniqueString, ret);
+
+return ret;
+
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+ret = "";
+configItem = "Motor Material";
+
+lang = dict("string");
+fields = dict("string");
+put(fields, "$pumpType_PMP", pumpType_PMP);
+put(fields, "$configItem", configItem);
+
+queryResults = util.pumpConfigurationOptionsJSON(configItem, inputValuesForConfigurationTables, lang, fields);
+queryJSONArr = jsonarray(queryResults);
+
+valuesRet = jsonarraysize(queryJSONArr);
+if(valuesRet > 1 OR valuesRet == 0){
+	indices = range(valuesRet);
+	for index in indices{
+		row = jsonarrayget(jsonarray(queryResults),index,"json");
+		default = jsonget(row, "default","string");
+		if(default == "Y"){
+			ret = jsonget(row, "code","string");
+			break;
+		}
+	}
+	return ret;
+}else{
+	resultsJSON = jsonarrayget(jsonarray(queryResults),0,"json");
+	ret = jsonget(resultsJSON, "code","string");
+}
+
+usersessionset("motorMaterial_pl-" + createTimeUniqueString, ret);
+
+return ret;
+
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                                          
+															   36.usersessionget
+																	
+This method retrieves value for a given key from user session.
+
+
+Syntax:
+<ValueType> usersessionget(String key [,String valueType])
+
+Behaviour/Example:
+
+1. First parameter is a key of String datatype.
+
+2. Second parameter is optional and default value is String.
+
+3. Second parameter can be String or JSON.
+
+4. If the key is not found, null will be returned.
+
+Example:
+jobj=json();
+jsonput(jobj,"key1","mystring");
+jsonput(jobj,"key2",10);
+jsonput (jobj ,"key3",2.9);
+usersessionset("sessionkey1",jobj);
+usersessionset("sessionkey2","Hello");
+
+To get the value as string;
+valstr=usersessionget("sessionkey1","string");
+valstr1=usersessionget("sessionkey2","string");
+valstr2=usersessionget("sessionkey2");
+
+To get the value as JSON object;
+valstr=usersessionget("sessionkey1","json");
+
+system_result = false;
+autoUpdate =usersessionget("autoUpdateTriggered","string");
+if(not isnull(autoUpdate) and autoUpdate <> "" and autoUpdate <> "Global"){
+	usersessionremove("autoUpdateTriggered");
+	return true;
+}
+return system_result;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+print "MVP prints usersessionget_loadTDFromTransaction";print usersessionget("loadTDFromTransaction","string");
+if(usersessionget("loadTDFromTransaction","string")=="true")
+{
+	print "MVP prints usersessionremove_loadTDFromTransaction";print usersessionremove("loadTDFromTransaction");
+	return usersessionremove("loadTDFromTransaction");
+}
+return false;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+result="";
+val=usersessionget("supplyinglocationjson", "string");
+if(val <> "" AND NOT ISNULL(val)){
+	supplylocationdetails = json(val);
+	currentChoiceNumber = jsonget(supplylocationdetails,"currentChoiceNumber","string","");
+	result = currentChoiceNumber;
+}
+return result;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+ret = stringbuilder();
+ids = stringbuilder();
+sb = stringbuilder();
+level1 = "2";
+templevel2counter = usersessionget("level2counter");
+level2 = "4";
+if(templevel2counter <> ""){
+	level2 = templevel2counter;
+}
+level3counter = 1;
+tempbusinessProcessName = usersessionget("businessProcessName");
+businessProcessName = "Quick Add";
+if(tempbusinessProcessName <> ""){
+	businessProcessName = tempbusinessProcessName;
+}
+
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                              
+															  37.globaldictget
+																	   
+Returns value stored in the global cache against the given key. Returns null if the key is not found in the global cache.
+
+
+Syntax:
+String globaldictget(String key [, Boolean updateTimeToLive])
+
+Behaviour/Example:
+
+1.The first parameter is a key of String datatype.
+2.The second parameter is optional with default value as "false".
+3.When the updateTimeToLive parameter is set to true, the minimum time to live is re-calculated from the retrieved time.
+4.When the updateTimeToLive parameter is set to false, there is no change to the minimum time to live.
+5.This function is independent of user session.
+
+Example:
+//Set data in global cache as below
+globaldictset("globalkey1","some string1",100);
+globaldictset("globalkey2","some string2", 100, true);
+globaldictset("globalkey3","some string3");
+globaldictset("globalkey4","some string4", true);
+//To get the global cache value
+valstr=globaldictget("globalkey1",true);//If true then re-calculate minimum time to live
+print valstr;
+//Output: some string1
+valstr1=globaldictget("globalkey2",false);//No changes to minimum time to live
+print valstr1;
+//Output: some string2
+
+
+print "Send Line to queue Action Before starts "+ bs_id_c;
+startTime = getcurrenttimeinmillis();
+level1 = "1";
+level2counter = 1;
+level3counter = 1;
+businessProcessName = "Send to Queue";
+suffix = "";
+levelVal  = 0;
+ret = "";
+if(isNumber(globaldictget(businessProcessName))){
+	levelVal = atoi(globaldictget(businessProcessName));
+}
+
+sb = stringbuilder();
+
+startTime1 = getcurrenttimeinmillis();
+
+ret = ret + commerce.sendLinesToQueue_c();
+
+endTime1 =  getcurrenttimeinmillis();
+
+if(levelVal   >= 2){
+	logtime(sbtostring(sbappend(sb,"L2~",level1,".",string(level2counter),"~",bs_id_c,"~",businessProcessName+suffix," ~ ","Send Lines To Queue Commerce Lib")), endTime1 - startTime1);
+}
+level2counter  = level2counter  + 1;
+sb = stringbuilder();
+
+endTime = getcurrenttimeinmillis();
+if(levelVal >= 1){
+	logtime(sbtostring(sbappend(sb,"L1~",level1,"~",bs_id_c,"~",businessProcessName,suffix," - ","Send to Queue - Before Formula")), endTime - startTime);
+}
+print "Monisha prints BF-ret - sendLinesToQueue_c";
+print ret;
+print "Send Line to queue Action Before end "+ bs_id_c;
+return ret;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+print "Send Line to queue Action Before starts "+ bs_id_c;
+startTime = getcurrenttimeinmillis();
+level1 = "1";
+level2counter = 1;
+level3counter = 1;
+businessProcessName = "Send to Queue";
+suffix = "";
+levelVal  = 0;
+ret = "";
+if(isNumber(globaldictget(businessProcessName))){
+	levelVal = atoi(globaldictget(businessProcessName));
+}
+
+sb = stringbuilder();
+
+startTime1 = getcurrenttimeinmillis();
+
+ret = ret + commerce.sendLinesToQueue_c();
+
+endTime1 =  getcurrenttimeinmillis();
+
+if(levelVal   >= 2){
+	logtime(sbtostring(sbappend(sb,"L2~",level1,".",string(level2counter),"~",bs_id_c,"~",businessProcessName+suffix," ~ ","Send Lines To Queue Commerce Lib")), endTime1 - startTime1);
+}
+level2counter  = level2counter  + 1;
+sb = stringbuilder();
+
+endTime = getcurrenttimeinmillis();
+if(levelVal >= 1){
+	logtime(sbtostring(sbappend(sb,"L1~",level1,"~",bs_id_c,"~",businessProcessName,suffix," - ","Send to Queue - Before Formula")), endTime - startTime);
+}
+print "Monisha prints BF-ret - sendLinesToQueue_c";
+print ret;
+print "Send Line to queue Action Before end "+ bs_id_c;
+return ret;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+ret = stringbuilder();
+ids = stringbuilder();
+sb = stringbuilder();
+level1 = "2";
+templevel2counter = usersessionget("level2counter");
+level2 = "4";
+if(templevel2counter <> ""){
+	level2 = templevel2counter;
+}
+level3counter = 1;
+tempbusinessProcessName = usersessionget("businessProcessName");
+businessProcessName = "Quick Add";
+if(tempbusinessProcessName <> ""){
+	businessProcessName = tempbusinessProcessName;
+}
+suffix = "";
+levelVal  = 0;
+if(isNumber(globaldictget(businessProcessName))){
+	levelVal = atoi(globaldictget(businessProcessName));
+}
+
+
+startTime = getcurrenttimeinmillis();
+for line in transactionLine
+{
+	docNum = line._document_number;
+	if(line.lineStatus_ecpq_l== "pendingQueue")
+	{
+		sbappend(ids, docNum, "##");
+	}
+}
+endTime = getcurrenttimeinmillis();
+
+if(levelVal >= 3){
+		logtime(sbtostring(sbappend(sb,"L3~",level1,".",level2,".",string(level3counter),"~",bs_id_c,"~",businessProcessName+suffix," ~ ","Get Pending queue")), endTime - startTime);
+}
+level3counter  = level3counter  + 1;
+sb = stringbuilder();
+print "linesInQueue_c";
+print linesInQueue_c;
+sbappend(ret, "1~linesInQueue_c~", sbtostring(ids), "|");
+
+usersessionremove("businessProcessName");
+usersessionremove("level2counter");
+return sbtostring(ret);
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+businessProcessName = "BOM Filter";
+suffix = "";
+level1 = "1";
+level2counter = 1;
+levelVal  = 0;
+if(isNumber(globaldictget(businessProcessName))){
+	levelVal = atoi(globaldictget(businessProcessName));
+}
+sb = stringbuilder();
+startTime =getcurrenttimeinmillis();
+ret = "";
+
+
+finaltemp = replace(finalBOMResultString_PF,"!!!", "@^@");  
+if(find(finaltemp,"!!") <> -1)
+{
+ret = substring(finaltemp, 0, find(finaltemp,"!!"));
+}
+else{
+	ret = finaltemp;
+}
+ret = replace(ret,"@^@", "!!!");
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+startTime = getcurrenttimeinmillis();
+
+finalresultsString = "";
+
+results_SB = stringbuilder();
+businessProcessName = "BOM Filter";
+suffix = "";
+ 
+level1 = "10";
+level2counter = 1;
+levelVal  = 0;
+if(isNumber(globaldictget(businessProcessName))){
+	levelVal = atoi(globaldictget(businessProcessName));
+}
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+startTime =getcurrenttimeinmillis();
+level1 = "1";
+businessProcessName = "Quote Level HTML";
+suffix = "";
+levelVal  = 0;
+msg = "";
+if(isNumber(globaldictget(businessProcessName))){
+	levelVal = atoi(globaldictget(businessProcessName));
+}
+sb = stringbuilder();
+
+ret ="";
+if(sendLinesToQueueResponse_c <> "")
+{	msg = sendLinesToQueueResponse_c;	}
+if(revokeLinesResponseMsg_c <> "")
+{	msg = revokeLinesResponseMsg_c;		}
+
+
+if(forcedGetPriceFlag_t_c == "Yes" AND forcedGetPricePopUpMessage_c <> "" AND 1==2){
+	msg = forcedGetPricePopUpMessage_c;
+}
+
+if(msg <> ""){
+	ret = "<script>jQuery(document).ready(function(){\n"
+		+"console.log('Inside the ready function for addClass modal-popup for Queue Alerts');\n"
+		+"jQuery(\"#main-panel > div[id^='panel']\").has(\".commerceHeaderAlerts-popup\").addClass(\"modal-popup\");"
+		+"});\n"
+	     +"</script>";
+	ret = ret + "<span style=\"font-size: small;\"><strong>"+msg+"</strong></span>";
+
+}
+
+endTime = getcurrenttimeinmillis();
+if(levelVal >= 1){	
+	logtime(sbtostring(sbappend(sb,"L1~",level1,"~",bs_id_c,"~",businessProcessName,suffix," ~ ","Header Alerts HTML default function")), endTime - startTime);	
+}
+
+return ret;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                                   
+														     38.usersessionremove
+																   
+Removes key-value pair from the user session. This method returns true if key is removed, false otherwise.
+
+
+Syntax:
+Boolean usersessionremove(String key)
+
+Behaviour/Example:
+
+1. The "key" parameter is a key of String datatype.
+
+Example:
+//Set data in user session as below
+usersessionset("sessionkey1","value");
+//To remove the key/value pair using a key
+print usersessionremove("sessionkey1");
+//Output: true
+Note: The method would return false on trying to remove a key that does not exist in the user session.
+
+system_result = false;
+autoUpdate =usersessionget("autoUpdateTriggered","string");
+if(not isnull(autoUpdate) and autoUpdate <> "" and autoUpdate <> "Global"){
+	usersessionremove("autoUpdateTriggered");
+	return true;
+}
+return system_result;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+print "MVP prints usersessionget_loadTDFromTransaction";print usersessionget("loadTDFromTransaction","string");
+if(usersessionget("loadTDFromTransaction","string")=="true")
+{
+	print "MVP prints usersessionremove_loadTDFromTransaction";print usersessionremove("loadTDFromTransaction");
+	return usersessionremove("loadTDFromTransaction");
+}
+return false;
+
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                             
+															 39.globaldictremove()
+															  
+This function removes key-value pair from the global cache. It returns true when the key-value pair is removed. False will be returned otherwise.
+
+
+Syntax:
+Boolean globaldictremove(String key)
+
+Behaviour/Example:
+
+1. The "key" parameter is a key of String datatype.
+2. This function is independent of user session.
+
+Example:
+//Set data in global cache as below
+globaldictset("globalkey1","some string",100);
+globaldictset("globalkey1","some string",100,true);
+//To remove the key-value pair from global cache using a key
+print globaldictremove("globalkey1");
+//Output: true
+Note:The method would return false on trying to remove a key that does not exist in the global cache.
+
+
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                             
+															 40.throwerror()
+															 
+This function is used to throw business logic and system exceptions.
+
+
+Syntax:
+throwerror(String errorMessage[, Boolean isSystemError])
+
+Behaviour/Example:
+
+This function stops the execution of the BML script and displays an error message to the user. The error can be of type business logic or system error. In case of system error, a generic message will be displayed and the actual message will be logged to the error log file.
+Note: This function should not be used in config or commerce rule conditions as message will not be adequately displayed to the user.
+
+1. The first parameter is a customized error message that is printed exactly as entered by the user, regardless of the language character set used.
+2. The second parameter is optional with default value as false. If set to true then the error message will be treated as system error.
+
+Case 1:
+throwerror("This is a custom error!!");
+
+Message displayed to the user "This is a custom error!!"
+
+Case 2:
+throwerror("This is a system error!!",true);
+
+Message displayed to the user "An unknown error has occurred. Please contact system administrator."
+
+Error log contains the message "This is a system error!!".
+
+salesOrgdict = dict("string");
+QutoesJson = json();
+QutoesJsonarr = jsonarray();
+CPQPrice = 0.0;
+if(_system_current_step_var <> "presented"){
+	
+if(_system_selected_document_number == ""){
+	throwerror("\nPlease select one line to proceed with changing the source location.\n");
+}
+elif(find(_system_selected_document_number,"~") <> -1){
+	throwerror("\nPlease select one line to proceed with changing the source location.\n");
+	}
+}
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+str = "";
+if((isnull(fileAttachment_t) OR fileAttachment_t == "")){
+	throwerror("Missing proposal. Please generate Proposal Document before Publishing this Quote.");
+}
+if(_transaction_s_isPublished_t AND NOT(_transaction_s_isProposalLatest_t)){
+	throwerror("Proposal document is not up-to-date. Please generate Proposal Document before Publishing this Quote.");
+}
+return str + commerce._s_populateContactFullName();
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Product = productSearch_QuickAdd_t_c;
+ProductCode = "";
+if (_system_company_name <> _system_supplier_company_name){
+	recordsets = bmql("select PRODUCT_CODE from BU_ITEM_DETAILS where PARTNUMBER = $productSearch_QuickAdd_t_c" );
+	for each in recordsets{
+		ProductCode = get(each, "PRODUCT_CODE");
+	}
+	records = bmql("select PRODUCT_CODE from Dist_Parts_Rist where COMPANY_NAME = $distributorCompanyVarname_ecpq_t");
+	ProductCodeArray = string[];
+	for each in records{
+		append (ProductCodeArray , get(each, "PRODUCT_CODE"));
+	}
+	if(findinarray(ProductCodeArray, ProductCode) <>  -1){
+		throwerror("This" + product +"is invalid for this customer...");
+	}
+}
+return commerce.handleCustomQuickAdd_c("ADD_TO_LIG", "");
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+if (_system_selected_document_number == ""){
+	throwerror("Please select at least one line to apply Discount, Discount Reason and Discount Sub Reason");
+}
+return "";
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+selected = false;
+custPartSearch = json();
+jsonput(custPartSearch, "custPartSearch", customerPartNumSearchResult_ecpq_t);
+
+selectedVal = jsonpathgetmultiple(custPartSearch, "$..select_CustPartNum_ecpq_t");
+arrSize = range(jsonarraysize(selectedVal));
+for each in arrSize {
+	selection = jsonarrayget(selectedVal, each);
+	if(selection == "true"){
+		selected = true;
+		break;
+	}
+}
+
+if(selected == false){
+	throwerror("Please select a part and click on Add Customer Part Number.");
+}
+
+
+returnSB = stringbuilder();
+
+sbappend(returnSB, commerce.fetchBUItemDetailsData_ecpq("updateLineItem"));
+sbappend(returnSB, commerce.addLineAPI_ecpq_t()); 
+
+return sbtostring(returnSB);
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+if(_system_selected_document_number == ""){
+	throwerror("\nPlease select atleast one line to add Process.\n");
+}
+return "";
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+str = "";
+if((isnull(fileAttachment_t) OR fileAttachment_t == "")){
+	throwerror("Missing proposal. Please generate Proposal Document before Publishing this Quote.");
+}
+if(_transaction_s_isPublished_t AND NOT(_transaction_s_isProposalLatest_t)){
+	throwerror("Proposal document is not up-to-date. Please generate Proposal Document before Publishing this Quote.");
+}
+return str + commerce._s_populateContactFullName();
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+ret = "";
+if(customerNameSAP_q2o_ecpq_t<>"" OR tPI_SAP_q2o_ecpq_t<> "") {
+	ret = commerce.getCustomerDetailsFromSAP_STAR_ecpq();
+}
+else{
+	throwerror("Both Customer Name and TPI # cannot be blank for Search Customer Detail");
+}
+
+return ret;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                             
+															 41.getuuid()
+															 
+This function will generate a list of random unique IDs.
+
+
+Syntax:
+String[] getuuid(Integer count)
+
+Behaviour/Example:
+
+1. Parameter 'count' is of type Integer and it is the number of unique IDs to be generated.
+
+Example:
+getuuid(2); 
+output: [6bafc278-25fd-495f-8360-67bcfb8776b0, 65abced9-5c47-47c6-bf18-ab96fb73935f]
+
+if(pumpSetId_AP <> ""){
+	results=bmql("select _document_number,productSetId_l_c from commerce.transactionLine");
+	configInputsJSON=json();
+	for eachLine in results{	
+		docNum=get(eachLine,"_document_number");
+		productSetId=get(eachLine,"productSetId_l_c");
+		if(docNum == string(_system_config_document_number)){
+			if(pumpSetId_AP <> productSetId){
+				return productSetId;
+			}
+		}
+	}
+	return pumpSetId_AP;
+}else{
+	uuidArr=getuuid(1);
+	return uuidArr[0];
+}
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+authorization = "";
+userInfo = bmql("select username, password from Integrations where site = $_system_company_name and service_name = 'RESTAPI' ");
+for data in userInfo {
+	username = get(data, "username");
+	password = get(data, "password");
+	authorization = "Basic "+encodebase64(username+":"+password);
+}
+endPoint="https://"+_system_company_name+".bigmachines.com/rest/v16/config/actions/_bulkAddToTxn";
+
+headers = dict("string");
+put(headers, "Content-Type", "application/json");
+put(headers, "Accept", "application/json");
+put(headers , "Authorization", authorization);
+
+requestBody=json();
+jsonput(requestBody,"bsId",atoi(_system_buyside_id)); 
+jsonput(requestBody,"documentId",36873826);
+
+itemsJSONArr=jsonarray();
+
+uuidArr=getuuid(1);
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                            
+															42.convertbomtohier()
+															 
+This BML function converts Flattened BOM in to Hierarchical BOM.
+
+
+Syntax:
+Json convertbomtohier(Json bomJson)
+
+Behaviour/Example:
+
+1. First parameter is bomJson which is of Json type.
+
+Example:
+flatBomStr = "{\"partNumber\":\"part1\",\"quantity\":1,\"id\":\"Bom1\",\"parentId\":\"\",\"children\":[{\"partNumber\":\"part2\",\"quantity\":2,\"id\":\"Bom2\",\"parentId\":\"Bom1\"},{\"partNumber\":\"part3\",\"quantity\":3,\"id\":\"Bom3\",\"parentId\":\"Bom1\"},{\"partNumber\":\"part4\",\"quantity\":4,\"id\":\"Bom4\",\"parentId\":\"Bom2\"},{\"partNumber\":\"part5\",\"quantity\":5,\"id\":\"Bom5\",\"parentId\":\"Bom2\"}]}";
+flatBom = json(flatBomStr);
+hierBom = convertbomtohier(flatBom);
+print hierBom;
+Output :
+{"partNumber":"part1","quantity":1,"id":"Bom1","parentId":"","children":[{"partNumber":"part2","quantity":2,"id":"Bom2","parentId":"","children":[{"partNumber":"part4","quantity":4,"id":"Bom4","parentId":""},{"partNumber":"part5","quantity":5,"id":"Bom5","parentId":""}]},{"partNumber":"part3","quantity":3,"id":"Bom3","parentId":""}]}
+
+
+	if(Attr1Name <> ""){
+		if(containskey(mapDict,Attr1Name)){
+			
+			Attr1Valtocheck = get(mapDict,Attr1Name);
+			print mapDict;
+			print Attr1Valtocheck ;
+			if(Attr1Valtocheck == get(record,"Attr1Value")){
+				
+				if(Attr2Name == "" AND Attr3Name == "" AND Attr4Name == "" AND Attr5Name ==""AND Attr6Name == "" AND Attr7Name ==""){
+					
+					if(Parent1<>""){
+						jsonput(_bm_bom_instance, "variableName", Parent1);
+						jsonput(_bm_bom_instance, "partNumber", Parent1);
+						jsonput(_bm_bom_instance, "quantity", quantityVal);
+
+						
+						
+						if(Parent2<>"" AND Parent3<>"" AND Parent4<>""){
+							flatBomStr ="{\"partNumber\":\""+Parent1+"\",\"quantity\":1,\"id\":\""+Parent1+"\",\"parentId\":\"ABC\",\"children\":[{\"partNumber\":\""+Parent2+"\",\"quantity\":2,\"id\":\""+Parent2+"\",\"parentId\":\""+Parent1+"\"},{\"partNumber\":\""+Parent3+"\",\"quantity\":3,\"id\":\""+Parent3+"\",\"parentId\":\""+Parent2+"\"},{\"partNumber\":\""+Parent4+"\",\"quantity\":3,\"id\":\""+Parent4+"\",\"parentId\":\""+Parent3+"\"}]}";  
+							flatBomStr1 = json(flatBomStr);
+							hierBOM = convertbomtohier(flatBomStr1);
+							print flatBomStr ;
+							print "hierBOM-->";
+							print hierBOM;
+						}
+					}
+				}
+
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                                 
+
+																 43.convertbomtoflat()
+																  
+A Flat Bom flattens all its descendants, including children, grand-children, etc, and stores them as its direct children.
+
+1. First parameter is bomJson which is of Json type.
+
+Example:
+hierBomStr="{\"partNumber\":\"part1\",\"quantity\":1,\"id\":\"Bom1\",\"parentId\":\"\",\"children\":[{\"partNumber\":\"part2\",\"quantity\":2,\"id\":\"Bom2\",\"parentId\":\"\",\"children\":[{\"partNumber\":\"part4\",\"quantity\":4,\"id\":\"Bom4\",\"parentId\":\"\"},{\"partNumber\":\"part5\",\"quantity\":5,\"id\":\"Bom5\",\"parentId\":\"\"}]},{\"partNumber\":\"part3\",\"quantity\":3,\"id\":\"Bom3\",\"parentId\":\"\"}]}";
+hierBom = json(hierBomStr);
+flatBom = convertbomtoflat(hierBom);
+print flatBom;
+Output :
+{"partNumber":"part1","quantity":1,"id":"Bom1","parentId":"","children":[{"partNumber":"part2","quantity":2,"id":"Bom2","parentId":"Bom1"},{"partNumber":"part3","quantity":3,"id":"Bom3","parentId":"Bom1"},{"partNumber":"part4","quantity":4,"id":"Bom4","parentId":"Bom2"},{"partNumber":"part5","quantity":5,"id":"Bom5","parentId":"Bom2"}]}
+
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                                 
+																 44.getattachmentdata()
+																 
+This function retrieves file name, file content and MIME type of a given file attachment in a commerce context.
+
+
+Syntax:
+Dict<anytype> getattachmentdata(String attachmentId [,Boolean asBytes])
+
+Behaviour/Example:
+
+1. Returns anytype dictionary containing three keys "filename", "filecontent" and "mimetype".
+2. First parameter is the file attachment ID of type String.
+3. Second parameter is optional and is false by default.
+4. If asBytes is set to true, value of "filecontent" would be a bytearray.
+5. If asBytes is set to false, value of "filecontent" would be a Base64 encoded String.
+6. Error is thrown if the attachment ID passed is invalid.
+7. If there is no attachment, an empty anytype dictionary would be returned.
+
+Example:
+//consider 'maindocFileAttachment' as main document attachment attribute and 'subdocFileAttachment' as sub document attachment attribute
+mainattachment = getattachmentdata(maindocFileAttachment);
+print get(mainattachment ,"filename", "string"); // Prints the file name of main attachment attribute
+print get(mainattachment ,"filecontent", "string"); // Prints the file content of main attachment attribute as Base64 encoded String
+print get(mainattachment ,"mimetype", "string"); // Prints the mime type of main attachment attribute
+//To access the file attached to sub document attachment attribute
+for line in lineItems {
+  subdocattachment = getattachmentdata(line.subdocFileAttachment);
+}
+
+
+retVal = false;
+fileExtension = "";
+
+if(customerRFQ_ecpq_t <> "" AND NOT(isnull(customerRFQ_ecpq_t))) {
+	fileName = get(getattachmentdata(customerRFQ_ecpq_t), "filename", "string");
+	fileExtensionArr = split(fileName, ".");
+	fileExtension = fileExtensionArr[1];
+	print fileExtension;
+}
+
+if(selectCustomerRFQ_ecpq_t AND (customerRFQ_ecpq_t == "" OR fileExtension <> "pdf")) {
+	retVal = true;
+}
+
+return retVal;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retVal = false;
+fileExtension = "";
+
+if(customersSoftwareRequirementsForm_ecpq_t <> "" AND NOT(isnull(customersSoftwareRequirementsForm_ecpq_t))) {
+	fileName = get(getattachmentdata(customersSoftwareRequirementsForm_ecpq_t), "filename", "string");
+	fileExtensionArr = split(fileName, ".");
+	fileExtension = fileExtensionArr[1];
+	print fileExtension;
+}
+
+if(selectCustomersSoftwareRequirementsForm_ecpq_t AND (customersSoftwareRequirementsForm_ecpq_t == "" OR fileExtension <> "pdf")) {
+	retVal = true;
+}
+
+return retVal;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retVal = false;
+fileExtension = "";
+
+if(specialQualityRequirements_ecpq_t <> "" AND NOT(isnull(specialQualityRequirements_ecpq_t))) {
+	fileName = get(getattachmentdata(specialQualityRequirements_ecpq_t), "filename", "string");
+	fileExtensionArr = split(fileName, ".");
+	fileExtension = fileExtensionArr[1];
+	//print fileExtension;
+}
+
+if(selectSpecialQualityRequirements_ecpq_t AND (specialQualityRequirements_ecpq_t == "" OR fileExtension <> "pdf")) {
+	retVal = true;
+}
+
+return retVal;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retVal = false;
+fileExtension = "";
+
+if(marketingMaterial_ecpq_t <> "" AND NOT(isnull(marketingMaterial_ecpq_t))) {
+	fileName = get(getattachmentdata(marketingMaterial_ecpq_t), "filename", "string");
+	fileExtensionArr = split(fileName, ".");
+	fileExtension = fileExtensionArr[1];
+	//print fileExtension;
+}
+
+if(selectMarketingMaterial_ecpq_t AND (marketingMaterial_ecpq_t == "" OR fileExtension <> "pdf")) {
+	retVal = true;
+}
+
+return retVal;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retVal = false;
+fileExtension = "";
+
+if(passGateChecklist_ecpq_t <> "" AND NOT(isnull(passGateChecklist_ecpq_t))) {
+	fileName = get(getattachmentdata(passGateChecklist_ecpq_t), "filename", "string");
+	fileExtensionArr = split(fileName, ".");
+	fileExtension = fileExtensionArr[1];
+	print fileExtension;
+}
+
+if(selectPassGateChecklist_ecpq_t AND (passGateChecklist_ecpq_t == "" OR fileExtension <> "pdf")) {
+	retVal = true;
+}
+
+return retVal;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                              
+															  45.globaldictset()
+															  
+Adds or updates key-value pair to global cache.
+
+
+Syntax:
+String globaldictset(String key, String value[, Integer minTimeToLive [, Boolean isolate]])
+
+Behaviour/Example:
+
+1. The first parameter is the key which is of type String.
+2. The second parameter is the value which is of type String.
+3. The third parameter specifies the minimum time, in minutes, the key-value pair is guaranteed to exist in the global cache.
+4. minTimeToLive is optional and default value is 1440 minutes (1 day).
+5. minTimeToLive should be greater than 0 and less than or equal to 525600 minutes(365 days).
+6. The fourth parameter isolate which is of type Boolean.
+7. isolate parameter, if this has been set to true Transaction boundary will be isolated from other transaction.
+8. If key is null or empty, unique key will be generated and added to global cache.
+9. If key is already present, the provided value will be updated for the corresponding key.
+10. This BML function returns the key added to the global cache.
+11. This function is independent of user session.
+
+Example:
+storedkey = globaldictset("key1", "value1"); //mintimeToLive will be defaulted to 1440
+print storedkey;
+//Output: key1
+storedkey2 = globaldictset("", "value2", 1000); // This record will be removed by the next scheduled batch that runs after 1000 mins
+print storedkey2; // unique key will be generated and returned.
+storedkey3 = globaldictset("key3", "some value", true); // This record will be added in isolated transaction and mintimeToLive will default to 1440
+print storedkey3; // Output: key3
+storedkey4 = globaldictset("key4", "some value", 1000, true); // This record will be added in isolated transaction
+print storedkey4; // Output: key4
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                               46.addpartstotransaction()
+															   
+Adds Part Line Items to the Transaction.
+
+
+Syntax:
+JsonArray addpartstotransaction(JsonArray<Json> parts[, String priceBookVarName[, String[] resultAttributeArray[, String pricingTriggerPoint]]])
+
+Behaviour/Example:
+
+1. The first parameter is a JsonArray of Json objects.
+A Part Json object example:
+{
+"partNumber": "part1",
+"quantity": 1,
+"price": 3.50,
+"parentDocNumber": 2
+}
+
+"price" and "parentDocNumber" are both optional.
+
+2. The second(optional) parameter is a String value for setting the Transaction Price Book, if not already set.
+
+3. The third(optional) parameter is a String[] for providing document attributes in the result Json.
+
+Example:
+["_part_quantity", "_document_number", "_part_number", "_price_item_price_each", "myAttribute"]
+
+will result in a response similar to the following when adding 1 part:
+
+[{"_part_quantity":"1", "_document_number":"2", "_part_number":"part1", "_price_item_price_each":"3.50", "myAttribute":"my custom value"}]
+
+4. The fourth(optional) parameter is a String value to specify when the added line items should be priced: "beforeInsert", "afterInsert", "none". If the parameter is absent or empty, pricing is executed both before and after insertion of the line items.
+
+Other Examples:
+
+Example 1:
+resultArray = jsonarray(); 
+
+partObj = json(); 
+jsonput(partObj , "partNumber", "part1");
+jsonput(partObj , "quantity", 1);
+
+inputArray = jsonarray();
+jsonarrayappend(inputArray , partObj );
+
+resultArray = addpartstotransaction(inputArray, "_default_price_book");
+
+print(resultArray); 
+
+Example 2:
+resultArray = jsonarray();
+
+part1 = json();
+jsonput(part1 , "partNumber", "part1");
+jsonput(part1 , "quantity", 1);
+
+part2 = json();
+jsonput(part2 , "partNumber", "part2");
+jsonput(part2 , "quantity", 2);
+jsonput(part2 , "price", 4.50); 
+
+part3 = json();
+jsonput(part3 , "partNumber", "part3");
+jsonput(part3 , "quantity", 3);
+jsonput(part3 , "parentDocNumber", 2); 
+
+inputArray = jsonarray();
+jsonarrayappend(inputArray , part1 );
+jsonarrayappend(inputArray , part2 );
+jsonarrayappend(inputArray , part3 );
+
+resultAttributeArray = string[5];
+resultAttributeArray[0] = "_document_number";
+resultAttributeArray[1] = "_part_number";
+resultAttributeArray[2] = "_price_quantity";
+resultAttributeArray[3] = "_price_list_price_each";
+resultAttributeArray[4] = "_parent_doc_number";
+
+resultArray = addpartstotransaction(inputArray, resultAttributeArray);
+
+print(resultArray);
+
+Example 3: Similar to Example 1 and 2, but with pricing triggered after insertion of price item.
+resultArray = jsonarray(); 
+
+partObj = json();
+jsonput(partObj , "partNumber", "part1");
+jsonput(partObj , "quantity", 1);
+
+inputArray = jsonarray(); 
+jsonarrayappend(inputArray , partObj );
+
+resultAttributeArray = string[0]; 
+
+resultArray = addpartstotransaction(inputArray, "_default_price_book", resultAttributeArray, "afterInsert");
+
+
+sb=stringbuilder();
+inputPartsArr=jsonarray();
+for line in transactionLine{
+	if(line._part_number == "" AND line.lineInfoJSON_l_c <> ""){		
+		lineJSONArr=jsonarray(line.lineInfoJSON_l_c);
+		if(jsonarraysize(lineJSONArr) > 0){
+			loopSize=jsonarraysize(lineJSONArr);
+			loopArr=range(loopSize);			
+			for each in loopArr{
+				eachPartJSON=jsonarrayget(lineJSONArr,each,"json");				
+				jsonput(eachPartJSON,"parentDocNumber",line._document_number);
+				
+				sbappend(sb,line._document_number,"~lineInfoJSON_l_c~|");
+				
+				jsonarrayappend(inputPartsArr,eachPartJSON);	
+			}			
+		}
+	}
+}
+if(jsonarraysize(inputPartsArr) > 0){	
+	resultArray = addpartstotransaction(inputPartsArr, "_default_price_book");
+	print resultArray ;
+}
+return sbtostring(sb)
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+ret = "";
+
+resultArray = jsonarray(); 
+partObj = json();
+
+globalListPrice = 0.0;
+for line in transactionline{
+	globalListPrice = globalListPrice + (line.customerNetPrice_float_ecpq_l / line.customerListPriceMultiplier_l) ;
+	if(find(line._part_number, "TBA") == -1){
+		customerNetprice = customerNetprice + line.customerNetPrice_float_ecpq_l;
+	}
+	if(line._part_number == "TBA"){
+		customerNetprice = customerNetprice + line.emergencyFee_l_c + line.globalListPrice_float_ecpq_l ;
+	}
+ret = ret + line._document_number + "~" + "lTDays_c" + "~" + string(emergencyLeadTimeDays_c)+ "|";	
+}
+
+jsonput(partObj , "partNumber", "TBAFCDFEE2");
+jsonput(partObj , "partDescription_ecpq_l", "Additional Expedite Cost");
+jsonput(partObj , "quantity", 1);
+jsonput(partObj , "additinalExpediteCostValue_l_c", additinalExpediteCostValue_c);
+jsonput(partObj , "customerNetPrice_float_ecpq_l", additinalExpediteCostValue_c);
+jsonput(partObj , "emergencyFee_l_c", emergencyFeePercentage_c);
+jsonput(partObj , "lTDays_c", emergencyLeadTimeDays_c);
+jsonput(partObj , "comment_c", externalCommentsAtLine_c);
+jsonput(partObj , "globalListPrice_float_ecpq_l",globalListPrice );
+
+
+inputArray = jsonarray(); 
+jsonarrayappend(inputArray , partObj );
+
+resultAttributeArray = string[];
+
+print inputArray;
+
+resultArray = addpartstotransaction(inputArray, "_default_price_book", resultAttributeArray);
+
+print resultArray; 
+
+return ret;
+
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                           
+														   47.validatequoteforagreement()
+																
+Validates that all prerequisites are satisfied prior to the creation of an agreement.
+
+
+Syntax:
+String[] validatequoteforagreement()
+
+Behaviour/Example:
+
+returnvalue=dict("dict<string>");
+errors = validatequoteforagreement();
+for error in errors {
+  print(error);
+}
+return returnvalue;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                            
+															48.generatehmacmessage()
+															
+Converts the input message to a HMAC generated string using a secret key.
+
+
+Syntax:
+String generatehmacmessage(String inputmessage, String key [, String algorithm])
+
+Behaviour/Example:
+
+This function computes a Hash-based message authentication code (HMAC) from a cryptographic hash function using a secret key for given input message. A HMAC is a small set of data that helps authenticate the nature of message. It protects the integrity and the authenticity of the message.
+This function takes 3 arguments:
+1. inputmessage - string : Message that needs to be HMAC generated
+2. key - string : Secret Key
+3. algorithm - (optional) string : Cryptographic hash algorithm for HMAC generation
+Available algorithms:
+a. SHA256 (Default)
+b. SHA384
+c. SHA512
+d. SHA1
+e. MD5
+NOTE: This parameter is case-sensitive.
+
+Example:
+1. inputmessage = "This is an input example for HMAC authentication.";
+key = "cfthsnkjsavjiCe=";
+hmac = generatehmacmessage(inputmessage,key); //uses Default algorithm- SHA256
+print(hmac);
+//prints cec5cc9241a2529a0de2b1b4cb250738ef52ae5f8bf6db9034bd4dbf4e37bee6
+
+2. inputmessage = "This is an input example for HMAC authentication.";
+key = "cfthsnkjsavjiCe=";
+algo = "MD5";
+hmac = generatehmacmessage(inputmessage, key, algo);
+print(hmac);
+//prints eaf3702517fef48d3f114f32a3c3394b
+
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                               
+															   49.addtotransaction()
+															   
+Adds Models to the Transaction.
+
+
+Syntax:
+JsonArray addtotransaction(JsonArray<Json> items[, String priceBookVarName[, String[] resultAttributeArray[, String pricingTriggerPoint]]])
+
+Behaviour/Example:
+
+1. The first parameter is a JsonArray of Json objects.
+A Model Json object example:
+{
+"_model_variable_name": "model1",
+"_model_product_line_var_name": "productLine1",
+"_model_segment_var_name": "productFamily1",
+"_price_quantity": 1,
+"_price_unit_price_each": 3.50,
+"_config_attr_values":{
+"configTextAttr" : "hello world",
+"configNumericAttr" : 42,
+"configDateTimeAttr" : "2019-01-01 23:59:59"
+}
+}
+
+"_price_unit_price_each" and "_config_attr_values" both are optional.
+"_config_attr_values": This field will hold a JSON object that holds configuration attributes. It is used to set the values of Configurable attributes when Reconfigure action is performed on a model.
+
+2. The second(optional) parameter is a String value for setting the Transaction Price Book, if not already set.
+
+3. The second or third(optional) parameter is a String[] for providing document attributes in the result Json.
+Example:
+["_part_quantity", "_document_number", "_price_item_price_each", "myAttribute"]
+
+will result in a response similar to the following when adding a model:
+
+[{"_part_quantity":"1", "_document_number":"2", "_price_item_price_each":"3.50", "myAttribute":"my custom value"}]
+
+Other Examples:
+
+Example 1:
+resultArray = jsonarray(); // function return is json array
+
+modelObj = json(); // model data is json object
+jsonput(modelObj , "_model_variable_name", "model1");
+jsonput(modelObj , "_model_product_line_var_name", "productLine1");
+jsonput(modelObj , "_model_segment_var_name", "productFamily1");
+jsonput(modelObj , "_price_quantity", 1);
+
+inputArray = jsonarray(); // items to add should be added to json array
+jsonarrayappend(inputArray , modelObj );
+
+resultArray = addtotransaction(inputArray, "_default_price_book");
+
+print(resultArray);
+// prints: [{"_document_number":"2", "_price_quantity":"1", "_price_unit_price_each":"3.50", "_model_variable_name":"model1", "_model_product_line_var_name":"productLine1", "_model_segment_var_name":"productFamily1"}]
+
+Example 2:
+resultArray = jsonarray();
+
+model1 = json();
+jsonput(modelObj , "_model_variable_name", "model1");
+jsonput(modelObj , "_model_product_line_var_name", "productLine1");
+jsonput(modelObj , "_model_segment_var_name", "productFamily1");
+jsonput(modelObj , "_price_quantity", 1);
+
+model2 = json();
+jsonput(modelObj , "_model_variable_name", "model2");
+jsonput(modelObj , "_model_product_line_var_name", "productLine2");
+jsonput(modelObj , "_model_segment_var_name", "productFamily2");
+jsonput(modelObj , "_price_quantity", 2);
+jsonput(modelObj , "_price_unit_price_each", 4.50); // overrides price
+
+model3 = json();
+jsonput(modelObj , "_model_variable_name", "model3");
+jsonput(modelObj , "_model_product_line_var_name", "productLine3");
+jsonput(modelObj , "_model_segment_var_name", "productFamily3");
+jsonput(modelObj , "_price_quantity", 3);
+
+config = json(); //create a json for _config_attr_values field
+jsonput(config, "configTextAttr", "hello world");
+jsonput(config, "configNumericAttr", 42);
+
+jsonput(modelObj , "_config_attr_values", config);// add "_config_attr_values" json to model json
+
+inputArray = jsonarray();
+jsonarrayappend(inputArray , model1 );
+jsonarrayappend(inputArray , model2 );
+jsonarrayappend(inputArray , model3 );
+
+resultAttributeArray = string[4]; // defines the attributes to return
+resultAttributeArray[0] = "_document_number";
+resultAttributeArray[1] = "_model_variable_name";
+resultAttributeArray[2] = "_price_quantity";
+resultAttributeArray[3] = "myCommerceAttr";
+resultArray = addtotransaction(inputArray,"myPriceBookName", resultAttributeArray);
+
+print(resultArray);
+// prints: [
+// {"_document_number":"3", "_model_variable_name":"model1", "_price_quantity":"1", "_price_unit_price_each":"3.5", "myCommerceAttr":"Value1"},
+// {"_document_number":"4", "_model_variable_name":"model2", "_price_quantity":"2", "_price_unit_price_each":"4.5", "myCommerceAttr":"Value2"},
+// {"_document_number":"5", "_model_variable_name":"model3", "_price_quantity":"3", "_price_unit_price_each":"3.5", "myCommerceAttr":"Value3"}
+//]
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                             50.stringbuilder()
+															 
+Creates a StringBuilder object.
+
+
+Syntax:
+StringBuilder stringbuilder([String string[, String[] stringArray[, StringBuilder stringBuilder]]])
+
+Behaviour/Example:
+
+Parameters can be any combination of String, String[] and StringBuilder:
+Example:
+sb = stringbuilder("a", "b", "c");
+print(sb);
+Output:
+abc
+
+Example:
+xyz = string[]{"x", "y", "z"};
+sb = stringbuilder(xyz, "a", "b", "c");
+print(sb);
+Output:
+xyzabc
+
+
+returnSB = stringbuilder();
+sbappend(returnSB, commerce.searchForTPICustomer_ecpq());
+sbappend(returnSB, "1", "~eRPCustomerPopup_ecpq_t_c~"+""+"|");
+return sbtostring(returnSB);
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+sb=stringbuilder();
+for line in transactionLine{
+	if(find(line.originalLineInfo_l_c,"$$") <> -1){
+		originalLineInfoSplitted=split(line.originalLineInfo_l_c,"$$");
+		sbappend(sb,line._document_number,"~queueAssignedTo_l_c~",originalLineInfoSplitted[1],"|");
+	}
+}
+return sbtostring(sb);
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+sb = stringbuilder();
+erpDestination = "";
+resultSet  =  bmql("select ERP from BusinessUnit where SITE_CODE = $bookingSite1_t"); 
+for eachRecord in resultSet{
+	if(erpDestination == ""){
+		erpDestination = get(eachRecord, "ERP");
+	}
+	if (erpDestination<>"") {
+		break;
+	}
+}
+sbappend(sb, "1", "~quoteERPDestination_ecpq_t~",erpDestination, "|");
+return sbtostring(sb);
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retStr = stringbuilder();
+if(queueHistoryPopupFlag_t_c){
+    sbappend(retStr, "<script>jQuery(document).ready(function(){\n");
+    sbappend(retStr,"jQuery(\"#main-panel > div[id^='panel']\").has(\".commerceHeader-popup\").addClass(\"modal-popup\");");
+    sbappend(retStr,"});\n");
+    sbappend(retStr,"</script>");
+}
+
+sbappend(retStr, "<style>#queueHistoryArray_t_c .cpq-table-toolbar{display:none;}</style><div>");
+sbappend(retStr, "<span style='font-size: 1.5em; font-weight: bold;'>Queue History</span>");
+sbappend(retStr, "</div>");
+return sbtostring(retStr);
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+returnSB = stringbuilder();
+if (NOT(isnull(driveWorksUpdateJSON_t_c)) AND driveWorksUpdateJSON_t_c <>"") {
+driveWorksNotificationsText = "GA Drawings successfully attached in Trident";
+sbappend(returnSB, "1~driveWorksNotificationsText_t_c~", driveWorksNotificationsText, "|");
+
+}
+return sbtostring(returnSB);
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+sb=stringbuilder();
+inputPartsArr=jsonarray();
+for line in transactionLine{
+	if(line._part_number == "" AND line.lineInfoJSON_l_c <> ""){		
+		lineJSONArr=jsonarray(line.lineInfoJSON_l_c);
+		if(jsonarraysize(lineJSONArr) > 0){
+			loopSize=jsonarraysize(lineJSONArr);
+			loopArr=range(loopSize);			
+			for each in loopArr{
+				eachPartJSON=jsonarrayget(lineJSONArr,each,"json");				
+				jsonput(eachPartJSON,"parentDocNumber",line._document_number);
+				
+				sbappend(sb,line._document_number,"~lineInfoJSON_l_c~|");
+				
+				jsonarrayappend(inputPartsArr,eachPartJSON);	
+			}			
+		}
+	}
+}
+if(jsonarraysize(inputPartsArr) > 0){	
+	resultArray = addpartstotransaction(inputPartsArr, "_default_price_book");
+	print resultArray ;
+}
+return sbtostring(sb);
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retStr = stringbuilder();
+approverEmail = "";
+
+if (_system_supplier_company_name=="devflowserve" OR _system_supplier_company_name=="sitflowserve") {
+	approverEmail = testApprovalEmail_ecpq_t;
+	sbappend(retStr, approverEmail);
+}
+
+
+else {
+	arrSize = jsonarraysize(selectedApproversArray_eCPQ_t);
+	indices = range(arrSize);
+	count = 0;
+	for index in indices {
+		selectApprJSON = json();
+		selectApprJSON = jsonarrayget(selectedApproversArray_eCPQ_t, count, "json");
+		approverSelected = jsonget(selectApprJSON, "select_selectedApproversArray_eCPQ_t", "boolean");
+		if (approverSelected) {
+			approverEmail = jsonget(selectApprJSON, "approverEmail_selectedApproversArray_eCPQ_t", "string");
+			sbappend(retStr, approverEmail, ",");
+		}
+		count = count + 1;
+	}
+}
+
+return sbtostring(retStr);
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retStr = stringbuilder();
+approverEmail = "";
+
+if (_system_supplier_company_name=="devflowserve" OR _system_supplier_company_name=="sitflowserve") {
+	approverEmail = testApprovalEmail_ecpq_t;
+	sbappend(retStr, approverEmail);
+}
+
+
+else {
+	arrSize = jsonarraysize(selectedApproversArray_eCPQ_t);
+	indices = range(arrSize);
+	count = 0;
+	for index in indices {
+		selectApprJSON = json();
+		selectApprJSON = jsonarrayget(selectedApproversArray_eCPQ_t, count, "json");
+		approverSelected = jsonget(selectApprJSON, "select_selectedApproversArray_eCPQ_t", "boolean");
+		if (approverSelected) {
+			approverEmail = jsonget(selectApprJSON, "approverEmail_selectedApproversArray_eCPQ_t", "string");
+			sbappend(retStr, approverEmail, ",");
+		}
+		count = count + 1;
+	}
+}
+
+return sbtostring(retStr);
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                             
+															 51.sbappend()
+															
+Appends Strings, String[] and StringBuilders to a StringBuilder object.
+
+
+Syntax:
+StringBuilder sbappend(StringBuilder stringBuilder[String string[, String[] stringArray[, StringBuilder stringBuilder]]])
+
+Behaviour/Example:
+
+Parameters can be any combination of String, String[] and StringBuilder:
+Example:
+sb = stringbuilder();
+sbappend(sb, "a", "b", "c");
+print(sb);
+Output:
+abc
+
+Example:
+sb = stringbuilder();
+xyz = string[]{"x", "y", "z"};
+a123 = string[]{"1", "2", "3"};
+sbappend(sb, xyz, "a", "b", "c", a123);
+print(sb);
+Output:
+xyzabc123
+
+
+returnSB = stringbuilder();
+sbappend(returnSB, commerce.searchForTPICustomer_ecpq());
+sbappend(returnSB, "1", "~eRPCustomerPopup_ecpq_t_c~"+""+"|");
+return sbtostring(returnSB)
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+sb=stringbuilder();
+for line in transactionLine{
+	if(find(line.originalLineInfo_l_c,"$$") <> -1){
+		originalLineInfoSplitted=split(line.originalLineInfo_l_c,"$$");
+		sbappend(sb,line._document_number,"~queueAssignedTo_l_c~",originalLineInfoSplitted[1],"|");
+	}
+}
+return sbtostring(sb);
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+sb = stringbuilder();
+excludeKeys = string[]{"STEP_VAR_NAME"};
+if(customerDetailsJson_ecpq_t <> "" AND customerDetailsJson_ecpq_t <> "{}"){
+	custDetailsJson = json(customerDetailsJson_ecpq_t);
+	keysArr = jsonkeys(custDetailsJson);
+	for key in keysArr{
+		if(findinarray(excludeKeys, key) == -1){
+			val = jsonget(custDetailsJson, key, "string");
+			print val;
+			sbappend(sb , "1~", key, "~", val, "|");
+		}	
+	}
+
+}
+return sbtostring(sb);
+
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+msg = stringbuilder();
+
+sbappend(msg, "Hello");
+if (qTContactEmail_ecpq_t<>"") {
+	sbappend(msg, " ", qTContactEmail_ecpq_t);
+}
+sbappend(msg, ",\n\n");
+sbappend(msg, "Please find the attached Proposal document.");
+sbappend(msg, "\n\nThank you for your business!");
+sbappend(msg, "\n\n", _system_user_name);
+
+return sbtostring(msg);
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                               
+															   52.sbtostring()
+															   
+Returns the String value of a StringBuilder.
+
+
+Syntax:
+String sbtostring(StringBuilder stringBuilder)
+
+Behaviour/Example:
+
+Parameter must be a StringBuilder, returns a String.
+Example:
+sb = stringbuilder("1", "~", "myVarName", "~", "MyVarNames value." );
+return sbtostring(sb);
+Output:
+1~myVarName~MyVarNames value.
+
+returnSB = stringbuilder();
+sbappend(returnSB, commerce.searchForTPICustomer_ecpq());
+sbappend(returnSB, "1", "~eRPCustomerPopup_ecpq_t_c~"+""+"|");
+return sbtostring(returnSB);
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+sb=stringbuilder();
+for line in transactionLine{
+	if(find(line.originalLineInfo_l_c,"$$") <> -1){
+		originalLineInfoSplitted=split(line.originalLineInfo_l_c,"$$");
+		sbappend(sb,line._document_number,"~queueAssignedTo_l_c~",originalLineInfoSplitted[1],"|");
+	}
+}
+return sbtostring(sb);
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+sb = stringbuilder();
+erpDestination = "";
+resultSet  =  bmql("select ERP from BusinessUnit where SITE_CODE = $bookingSite1_t"); 
+for eachRecord in resultSet{
+	if(erpDestination == ""){
+		erpDestination = get(eachRecord, "ERP");
+	}
+	if (erpDestination<>"") {
+		break;
+	}
+}
+sbappend(sb, "1", "~quoteERPDestination_ecpq_t~",erpDestination, "|");
+return sbtostring(sb);
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+sb = stringbuilder();
+excludeKeys = string[]{"STEP_VAR_NAME"};
+if(customerDetailsJson_ecpq_t <> "" AND customerDetailsJson_ecpq_t <> "{}"){
+	custDetailsJson = json(customerDetailsJson_ecpq_t);
+	keysArr = jsonkeys(custDetailsJson);
+	for key in keysArr{
+		if(findinarray(excludeKeys, key) == -1){
+			val = jsonget(custDetailsJson, key, "string");
+			//print val;
+			sbappend(sb , "1~", key, "~", val, "|");
+		}	
+	}
+
+}
+return sbtostring(sb);
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+msg = stringbuilder();
+
+sbappend(msg, "Hello");
+if (qTContactEmail_ecpq_t<>"") {
+	sbappend(msg, " ", qTContactEmail_ecpq_t);
+}
+sbappend(msg, ",\n\n");
+sbappend(msg, "Please find the attached Proposal document.");
+sbappend(msg, "\n\nThank you for your business!");
+sbappend(msg, "\n\n", _system_user_name);
+
+return sbtostring(msg);
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+resultSB=stringbuilder();
+if(customerDataFromPumpQuoteForSealQueue_c<>"")
+{
+	customerDetails=json(customerDataFromPumpQuoteForSealQueue_c);
+	jsonDataKeys=jsonkeys(customerDetails);
+	for key in jsonDataKeys{
+		sbappend(resultSB , "1", "~"+key+"~" ,jsonget(customerDetails,key), "|");
+	}
+	sbappend(resultSB , "1", "~customerDataFromPumpQuoteForSealQueue_c~","|");
+}
+return sbtostring(resultSB);
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retStr = stringbuilder();
+approverEmail = "";
+
+if (_system_supplier_company_name=="devflowserve" OR _system_supplier_company_name=="sitflowserve") {
+	approverEmail = testApprovalEmail_ecpq_t;
+	sbappend(retStr, approverEmail);
+}
+
+else {
+	arrSize = jsonarraysize(selectedApproversArray_eCPQ_t);
+	indices = range(arrSize);
+	count = 0;
+	for index in indices {
+		selectApprJSON = json();
+		selectApprJSON = jsonarrayget(selectedApproversArray_eCPQ_t, count, "json");
+		approverSelected = jsonget(selectApprJSON, "select_selectedApproversArray_eCPQ_t", "boolean");
+		if (approverSelected) {
+			approverEmail = jsonget(selectApprJSON, "approverEmail_selectedApproversArray_eCPQ_t", "string");
+			sbappend(retStr, approverEmail, ",");
+		}
+		count = count + 1;
+	}
+}
+
+return sbtostring(retStr);
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+returnSB=stringbuilder();
+if(inputForUnitCost_t_c<>"")
+{
+    inputArray=split(inputForUnitCost_t_c,"%%");
+    docNum=inputArray[0];
+    oldVal=inputArray[2];
+    sbappend(returnSB,docNum,"~unitCost_Float_ecpq_l~",oldVal,"|");
+}
+sbappend(returnSB,"1~showUnitCostDialog_t_c~false|");
+sbappend(returnSB,"1~inputForUnitCost_t_c~|");
+sbappend(returnSB,"1~selectReasonForChange_t_c~|");
+sbappend(returnSB,"1~unitCostErrorMessageText_t_c~|");
+return sbtostring(returnSB);
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+returnSB = stringbuilder();
+if (NOT(isnull(driveWorksUpdateJSON_t_c)) AND driveWorksUpdateJSON_t_c <>"") {
+driveWorksNotificationsText = "GA Drawings successfully attached in Trident";
+sbappend(returnSB, "1~driveWorksNotificationsText_t_c~", driveWorksNotificationsText, "|");
+
+}
+return sbtostring(returnSB);
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                             
+															 53.getsystemattrvalues()
+															 
+Returns a String[] containing attribute values from a System Configuration.
+
+
+Syntax:
+String[] getsystemattrvalues(String jsonPath)
+
+Behaviour/Example:
+
+Parameters:
+1. String value that should be a JsonPath Expression.
+Returns a String[] containing the values of the specified JsonPath Expression.
+
+Additional Info:
+This function is intended to be used with System Configuration Implementations. If the JsonPath does not return an array of single values, an empty String[] will be returned.
+
+The function will also return empty values for any models that are yet to be configured (including the initial creation of the System) and paths that do not return values.
+The empty array should be handled accordingly.
+
+Example:
+modelValue = String[];
+modelValue = getsystemattrvalues("$.configAttributes.attributeVarname");
+
+
+Debugging:
+To use the debugger in config, the user must provide a valid transaction id and the document number of the root bom that is contained in the line items of the provided transaction id.
+The format for the Context Parameters is as follows: bsId=123456,documentNumber=2
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                             
+														54.getsystemmultipleattrvalues()
+															 
+Returns a Dictionary (key: String, value: String[]) containing attribute values from a System Configuration.
+
+
+Syntax:
+Dictionary<String[]> getsystemmultipleattrvalues(Dictionary<String>)
+
+Behaviour/Example:
+
+Parameters:
+1. Dictionary with String keys and String values. The values are expected to be JsonPath Expressions.
+Returns a Dictionary (key: String and value: String[]) *The key is the same string as the input Dictionary key.
+
+Additional Info:
+This function is intended to be used with System Configuration Implementations. If a JsonPath does not return an array of single values, that key-value pair
+will result in an empty array.
+
+The function will also return empty arrays for any models that are yet to be configured (including the initial creation of the System) and paths that do not return values.
+The empty arrays should be handled accordingly.
+
+Example:
+jsonPaths = dict("string");
+put(jsonPaths, "attributeVarname", "$.configAttributes.attributeVarname");
+put(jsonPaths, "childAttributeVarname", "$.children[*].configAttributes.childAttributeVarname");
+
+interModelValues = dict("string[]");
+interModelValues = getsystemmultipleattrvalues(jsonPaths);
+
+values = String[];
+values = get(interModelValues, "attributeVarname");
+
+
+Debugging:
+To use the debugger in config, the user must provide a valid transaction id and the document number of the root bom that is contained in the line items of the provided transaction id.
+The format for the Context Parameters is as follows: bsId=123456,documentNumber=2
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+                                                             55.getsystemdata()
+															 
+Returns a Json object containing the entire representation of the System Config Data.
+
+
+Syntax:
+Json getsystemdata()
+
+Behaviour/Example:
+
+Returns a Json object representing the entire System Config Data
+
+Additional Info:
+This function is intended to be used with System Configuration Implementations. If System Config Data does not exist, an empty Json is returned.
+
+The function will also return an empty Json for a System Configuration that has not been configured. The empty Json should
+be handled accordingly.
+
+Example:
+systemJson = json();
+systemJson = getsystemdata();
+
+
+Debugging:
+To use the debugger in config, the user must provide a valid transaction id and the document number of the root bom that is contained in the line items of the provided transaction id.
+The format for the Context Parameters is as follows: bsId=123456,documentNumber=2
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                            
+															56.importtransactiondata()
+																	 
+Imports the transaction data.
+
+
+Syntax:
+importtransactiondata(Long bsid)
+
+Behaviour/Example:
+
+Parameters:
+bsid
+Additional Info:
+This function imports the transaction data. If the transaction with the given bsid doesn't exists, then it throws an exception.
+
+Example: 
+
+importtransactiondata(12345); 
+
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                               
+															   57.setattributevalue() 
+
+This function sets the value of a Commerce attribute.
+
+
+Syntax:
+setattributevalue([Integer documentNumber, ] String Literal variableName, String(or Float, Integer, Date, Boolean) value)
+
+Behaviour/Example:
+
+Parameters:
+1. Optional Integer document number.
+2. Variable name of a main or sub document Commerce attribute, as a String Literal.
+3. Value to be set, as the correct type for that attribute.
+
+Additional Info:
+Sets the provided value to the named Commerce attribute, returning nothing. The type of the value should match the type of the Commerce attribute,
+with array sets being represented by json array reference ids created by the jsonarrayrefid function.
+
+The setattributevalue function can only be used in Advanced Default (main document), Advanced Default - Before Formulas (sub document),
+Advanced Default - After Formulas (sub document), Advanced Modify - Before Formulas, Advanced Modify - After Formulas, and Commerce Libraries.
+
+Attributes being set by this function will return the updated value in the remaining of the script. Values set in this way will persist as if they were
+returned as part of a bulk modification.
+
+Example:
+//Set the value of an array set containing a text field, and a single row, named arraySet.
+newRow = json();
+arraySet = jsonarray();
+jsonput(newRow, "textField", "example");
+jsonarrayappend(arraySet, newRow);
+setattributevalue(1, "arraySet", jsonarrayrefid(arraySet));
+
+
+emptyStr=util.sendQueueNotification(_system_buyside_id,"", "PROPOSAL", "", "", "", bookingSite1_t, "", queueComments_t_c, "", "");
+queueHistory=queueHistory_t_c+"@*_*@"+"PROPOSAL$*_*$$*_*$"+_system_user_name+"$*_*$Submitted$*_*$"+datetostr(getdate(),"MM/dd/yyyy",_system_user_time_zone)+"$*_*$"+queueComments_t_c;
+setattributevalue(1,"queueHistory_t_c",queueHistory);
+result="1~queueHistory_t_c~"+queueHistory+"|1~queueComments_t_c~|1~showProposalQueue_t_c~false|";
+result=result+"1~requiredProposalQueueApprovals_t_c~true|";
+result=result+"1~approvedFromProposalQueue_t_c~false|";
+result=result+"1~queueSubmittedDate_t_c~"+datetostr(getdate())+"|";
+result=result+"1~queueTypes_t_c~PROPOSAL|";
+result=result+commerce.populateQueueHistoryArraySet_c();
+for line in transactionLine{
+	result=result+line._document_number+"~rejectionComment_l_c~|";
+}
+return result;															   
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                                  
+													     58.getcoveragesupportdict()
+																   
+
+Returns a dictionary (key: String, value: String) that contains commerce coverage admin properties.
+
+
+Syntax:
+Dictionary getcoveragesupportdict()
+
+Behaviour/Example:
+
+1. Returns String dictionary containing six keys.
+2. "enableCoverageServiceQuoting" - return "Yes" or "No" - If enabled coverage services will allow users to sell relevant products that cover customer owned assets.
+3. "coverageOrderNumberMapping" - Attribute which records the order number attribute of the covered product.
+4. "coverageLineNumberMapping" - Attribute which records the line number attribute of the covered product.
+5. "uomMapping" - Attribute which records the "Unit of Measure" of the coverage service, which should be same as that of the covered product.
+6. "quantityMapping" - Attribute which records the 'Quantity' of the coverage service, which should be same as that of the covered product.
+7. "orderNumberMapping" - Attribute which is used to get the previous order numbers containing the product to be covered. Ensure that data column mapping is available for this attribute.
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                           
+														   59.configureabo()
+																 
+For ABO, configure data for new asset key
+
+
+Syntax:
+configureabo(Integer bsId [, configurationKey])
+
+Behaviour/Example:
+
+1. First parameter is a bsId which is of Integer datatype.
+2. Second parameter is optional. When configurationKey parameter is used, this could indicate reverse mapping.
+Example:
+bsId=18430319;
+configureabo(bsId);
+

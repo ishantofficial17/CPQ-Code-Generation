@@ -1,0 +1,4356 @@
+                                                                   
+														          JSON METHODS IN ORACLE CPQ		   
+																   
+																   
+                                                                      1.json() in json
+
+
+Creates a JSON object.
+
+
+Syntax:
+Json json([String jsonFormatStr])
+
+Behaviour/Example:
+
+1. Creates a JSON object from a given JSON formatted string.
+
+2. An empty JSON object is created if parameters are not provided.
+
+Example:
+
+jsonObj1 = json("{\"key1\":\"value1\"}");
+print jsonObj1;
+//Output: {"key1":"value1"}
+
+jsonObj2 = json();
+print jsonObj2;
+//Output: {}
+
+																		 
+
+docOrderJsonArray = jsonarray();
+count = 1;
+for eachDoc in documentTypeArr{
+	eachDocJosn = json();
+	jsonput(eachDocJosn,"order",string(count));
+	jsonput(eachDocJosn,"document",eachDoc);
+	jsonput(eachDocJosn,"print","");
+	jsonarrayappend(docOrderJsonArray,eachDocJosn);
+	count = count+1;
+}
+
+return jsonarraytostr(docOrderJsonArray);
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+salesOrgdict = dict("string");
+QutoesJson = json();
+QutoesJsonarr = jsonarray();
+CPQPrice = 0.0;
+if(_system_current_step_var <> "presented"){
+	
+if(_system_selected_document_number == ""){
+	throwerror("\nPlease select one line to proceed with changing the source location.\n");
+}
+elif(find(_system_selected_document_number,"~") <> -1){
+	throwerror("\nPlease select one line to proceed with changing the source location.\n");
+	}
+}
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+sb = stringbuilder();
+excludeKeys = string[]{"STEP_VAR_NAME"};
+if(customerDetailsJson_ecpq_t <> "" AND customerDetailsJson_ecpq_t <> "{}"){
+	custDetailsJson = json(customerDetailsJson_ecpq_t);
+	keysArr = jsonkeys(custDetailsJson);
+	for key in keysArr{
+		if(findinarray(excludeKeys, key) == -1){
+			val = jsonget(custDetailsJson, key, "string");
+			//print val;
+			sbappend(sb , "1~", key, "~", val, "|");
+		}	
+	}
+
+}
+return sbtostring(sb);
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+ret  = commerce.request3DModelsFromDriveWorks_POC_c("saveAndClose");
+if(NOT isnull(pumpTechnicalDocumentsArraySet_c)){
+	gaDrawing = jsonget(json(jsonarrayget(pumpTechnicalDocumentsArraySet_c,0)), "gADrawing_c");
+	
+	if(gaDrawing == "true")
+	{
+	  ret = commerce.request3DModelsFromDriveWorks_c("saveAndClose");
+	}
+}
+return ret + commerce.generatePumpTecDocs_c();
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+ret  = "";
+if(NOT isnull(pumpTechnicalDocumentsArraySet_c)){
+	gaDrawing = jsonget(json(jsonarrayget(pumpTechnicalDocumentsArraySet_c,0)), "gADrawing_c");
+	if(gaDrawing == "true")
+	{
+	  ret = commerce.populateGenerate3DModelArray_c("");
+	}
+}
+
+str=commerce.saveTechnicalDocument_c();
+return ret;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+result = "";
+if(sNInformation_c <> "" AND sNInformation_c <> "null" AND NOT ISNULL(sNInformation_c)){
+	jsonObj = json(sNInformation_c);
+	serialOEMVal = jsonget(jsonObj, "serialOEM");
+	result = serialOEMVal;	
+}
+return result;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+			                                                2.jsonget() in jsonget
+																	 
+
+Returns a JSON object value for a given key.
+
+
+Syntax:
+<ValueType> jsonget(Json jsonIdentifier, String key [, String valueType [, <ValueType> defaultValue]])
+
+Behaviour/Example:
+
+1. Returns the value from a JSON object for the given key.
+
+2. The valueType and defaultValue parameters are optional.
+
+3. The returned value is converted to a data type equal to the valueType parameter, which is String by default.
+
+4. The defaultValue parameter is returned if the given key is not available.
+
+5. null is returned if: the given key is not available AND valueType is String, JSON, or JSON array AND defaultValue is not provided.
+
+6. An error is thrown if:
+    (a) the returned value could not be converted to the data type of valueType.
+    (b) the defaultValue parameter's data type is not the same as valueType parameter.
+    (c) the given key is not available AND valueType is Integer, Float, or Boolean AND defaultValue is not provided.
+
+Example:
+
+str = "{\"key1\":\"mystring\",\"key2\": 10,\"key3\":2.9,\"key4\":[\"v1\",\"v2\"],\"key5\":true,\"key6\":{\"key7\":\"val7\",\"key8\":\"val8\"}}";
+jsonObj = json(str);
+
+/* Get string (two parameters) */
+valStr1 = jsonget(jsonObj,"key2");
+print valStr1;
+//Output: 10
+
+/* Get string (three parameters) */
+valStr2 = jsonget(jsonObj,"key1","string");
+print valStr2;
+//Output: mystring
+
+/* Get integer */
+valInt = jsonget(jsonObj,"key2","integer");
+print valInt;
+//Output: 10
+
+/* Get float */
+valFloat = jsonget(jsonObj,"key3","float");
+print valFloat;
+//Output: 2.9
+
+/* Get boolean */
+valBoolean = jsonget(jsonObj,"key5","boolean");
+print valBoolean;
+//Output: true
+
+/* Get jsonarray */
+valJsonArray = jsonget(jsonObj,"key4","jsonarray");
+print valJsonArray;
+//Output: ["v1","v2"]
+
+/* Get json */
+valJson = jsonget(jsonObj,"key6","json");
+print valJson;
+//Output: {"key7":"val7","key8":"val8"}
+
+/* Get default value */
+defaultVal1 = jsonget(jsonObj,"key10","string","defaultValue");
+print defaultVal1;
+//Output: defaultValue
+
+/* Get default value */
+defaultVal2 = jsonget(jsonObj,"key10","string");
+print defaultVal2;
+//Output: null
+
+/* Get default value */
+defaultVal3 = jsonget(jsonObj,"key10","integer");
+print defaultVal3;
+//An error is thrown because key10 is not found and the type is integer.
+
+																	
+sb = stringbuilder();
+excludeKeys = string[]{"STEP_VAR_NAME"};
+if(customerDetailsJson_ecpq_t <> "" AND customerDetailsJson_ecpq_t <> "{}"){
+	custDetailsJson = json(customerDetailsJson_ecpq_t);
+	keysArr = jsonkeys(custDetailsJson);
+	for key in keysArr{
+		if(findinarray(excludeKeys, key) == -1){
+			val = jsonget(custDetailsJson, key, "string");
+			print val;
+			sbappend(sb , "1~", key, "~", val, "|");
+		}	
+	}
+
+}
+return sbtostring(sb);
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+ret  = "";
+if(NOT isnull(pumpTechnicalDocumentsArraySet_c)){
+	gaDrawing = jsonget(json(jsonarrayget(pumpTechnicalDocumentsArraySet_c,0)), "gADrawing_c");
+	if(gaDrawing == "true")
+	{
+	  ret = commerce.populateGenerate3DModelArray_c("");
+	}
+}
+ret = commerce.populateGenerate3DModelArray_c("");
+str=commerce.saveTechnicalDocument_POC_Lib_c();
+return ret;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+ret  = "";
+if(NOT isnull(pumpTechnicalDocumentsArraySet_c)){
+	gaDrawing = jsonget(json(jsonarrayget(pumpTechnicalDocumentsArraySet_c,0)), "gADrawing_c");
+	if(gaDrawing == "true")
+	{
+	  ret = commerce.populateGenerate3DModelArray_c("");
+	}
+}
+
+str=commerce.saveTechnicalDocument_c();
+return ret;
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+result = "";
+if(sNInformation_c <> "" AND sNInformation_c <> "null" AND NOT ISNULL(sNInformation_c)){
+	jsonObj = json(sNInformation_c);
+	serialOEMVal = jsonget(jsonObj, "serialOEM");
+	result = serialOEMVal;	
+}
+return result;
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+size =jsonarraysize(fileIntegrationSummary_array_t);
+if(size  > 0)
+{
+   arr = range(size);
+   for a in arr{
+      nexus = jsonget(json(jsonarrayget(fileIntegrationSummary_array_t,a)), "sendToNexus_fileIntSumArr_t");
+      if(nexus == "true")
+      {
+          drt = jsonget(json(jsonarrayget(fileIntegrationSummary_array_t,a)), "dRT_fileIntSumArr_t");
+          if(isnull(drt) OR drt == "")
+          {
+            return false;
+ 
+          }
+      }
+   }
+}
+return true;
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retArr = string[];
+ltJSON = json();
+leadTimeJSON  = json(leadTimeFromSAPJSON);
+i = 0;
+for each in bom_LHMCooler{
+	ltdays    = jsonget(leadTimeJSON,each,"string");
+	if(NOT(ISNULL(ltdays))){
+		retArr[i] = ltdays;
+	}else{
+		retArr[i] = "Not Available";
+		}
+	
+	i = i + 1;
+}
+return retArr;
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+if(CONVERSION_HISTORY == "")
+{
+	return true;
+}
+elif(CONVERSION_HISTORY <> "" and not isnull(CONVERSION_HISTORY))
+{
+	inputJson = json(CONVERSION_HISTORY);
+	prevCharacteristics = jsonget(inputJson, "CHARACTERISTICS");
+	prevBodyStyle = jsonget(inputJson, "BODY_STYLE");
+	prevPresRating = jsonget(inputJson, "PRESSURE_RATING");
+	prevBalanceType = jsonget(inputJson, "BALANCE_TYPE");
+}
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+                                                              3.jsonput() In Dictionary
+																		
+
+Inserts or updates a key-value entry in a JSON object and returns the inserted/updated value.
+
+
+Syntax:
+<ValueType> jsonput(Json jsonIdentifier, String key, <ValueType> value)
+
+Behaviour/Example:
+
+1. Inserts a new key-value entry into a JSON object.
+
+2. If the given key already exists in the JSON object, its corresponding value will be updated to the given value.
+
+3. The inserted/updated value is returned.
+Example:
+
+jsonObj = json();
+
+putStrVal = jsonput(jsonObj,"key1","mystring");
+print putStrVal;
+//Output: mystring
+
+putIntVal = jsonput(jsonObj,"key2",10);
+print putIntVal;
+//Output: 10
+
+putFloatVal = jsonput(jsonObj,"key3",2.9);
+print putFloatVal;
+//Output: 2.9
+
+jsonArrObj = jsonarray("[\"v1\",\"v2\"]");
+putArrVal = jsonput(jsonObj,"key4",jsonArrObj);
+print putArrVal;
+//Output: ["v1","v2"]
+
+putBooleanVal = jsonput(jsonObj,"key5",true);
+print putBooleanVal;
+//Output: true
+
+putNullVal = jsonput(jsonObj,"key6",jsonnull());
+print putNullVal;
+//Output: null
+
+jsonStr = jsontostr(jsonObj);
+print jsonStr;
+//Output: {"key1":"mystring","key2":10,"key3":2.9,"key4":["v1","v2"],"key5":true,"key6":null}
+
+
+ret = "";
+inputJSON = json();
+if(pricingSource_t_c == "CMS"){
+	jsonput(inputJSON,"action", "Submit Order");
+	jsonput(inputJSON,"actionDate", orderSubmitDate_ecpq_t);
+		
+	ret = ret + commerce.updateHPTable_c(jsontostr(inputJSON));
+}
+test = util.populateAssocSealQuoteArrayset(relatedPumpQuote_c);
+return ret;
+
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+returnSB = stringbuilder();
+
+tsJSON = json();
+jsonput(tsJSON, "rows", technicalSurvey_array_c);
+		
+for line in transactionLine {
+	if (line.copiedFromUniqueKey_ts_l_c<>"") { // Technical Survey row was just copied and associate line items were cloned
+		docNum = line._document_number;
+		tsPath = "$..rows[?(@.uniqueKey_ts_c=='" + line.customerAssetUniqueKey_l_c + "')]";
+		tsRow = jsonpathgetsingle(tsJSON, tsPath, "json");
+		if (line.technicalSurveyProduct_l_c=="CONFIGURE_SEAL") {
+			jsonput(tsRow, "sealDocNum_ts_c", docNum);
+		}
+		elif (line.technicalSurveyProduct_l_c=="SYSTEM_INBOARD") {
+			jsonput(tsRow, "inboardSystemDocNum_ts_c", docNum);
+		}
+		elif (line.technicalSurveyProduct_l_c=="SYSTEM_OUTBOARD") {
+			jsonput(tsRow, "outboardSystemDocNum_c", docNum);
+		}
+		elif (line.technicalSurveyProduct_l_c=="SYSTEM_QUENCH") {
+			jsonput(tsRow, "quenchSystemDocNum_ts_c", docNum);
+		}
+		
+		sbappend(returnSB, docNum, "~copiedFromUniqueKey_ts_l_c~|");
+		sbappend(returnSB, docNum, "~technicalSurveyStatus_l_c~savedToAsset|");
+	}
+}
+
+tsArray = jsonget(tsJSON, "rows", "jsonarray");
+sbappend(returnSB, "1~technicalSurvey_array_c~", jsonarrayrefid(tsArray), "|");
+		
+return sbtostring(returnSB);
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+EnduserJson = json();
+jsonput(EnduserJson , "EnduserTPI",eUTPI_ecpq_t);
+jsonput(EnduserJson , "EndusercustName",EUcustomerName_ecpq_t);
+jsonput(EnduserJson , "EndusercustAdd",eUAddress_ecpq_t);
+jsonput(EnduserJson , "Endusercity",eUCity_ecpq_t);
+jsonput(EnduserJson , "Enduserstate",eUState_ecpq_t);
+jsonput(EnduserJson , "Endusercustzipcode",eUZipcode_ecpq_t);
+jsonput(EnduserJson , "Endusercustcountry",eUCountry_ecpq_t);
+return jsontostr(EnduserJson);
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+ShipToJson = json();
+
+jsonput(ShipToJson , "ShipTocustName",sTCustomerName_ecpq_t);
+jsonput(ShipToJson , "ShipTocustAdd",sTCustomerAddress_ecpq_t);
+jsonput(ShipToJson , "ShipTocity",sTCity_ecpq_t);
+jsonput(ShipToJson , "ShipTostate",sTState_ecpq_t);
+jsonput(ShipToJson , "ShipTocustzipcode",sTZipcode_ecpq_t);
+jsonput(ShipToJson , "ShipTocustcountry",sTCountry_ecpq_t);
+jsonput(ShipToJson , "ShipTocontactName",sTContactName_ecpq_t);
+jsonput(ShipToJson , "ShipTocontactEmail",sTContactEmail_ecpq_t);
+jsonput(ShipToJson , "ShipToCCEMAIL",sTContactCCEmail_ecpq_t);
+
+return jsontostr(ShipToJson);
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+childrenJSONArr=jsonget(_bm_bom_instance,"children","jsonarray",jsonarray());
+
+childJSON=json();
+jsonput(childJSON,"partNumber","ACCESORY");
+jsonput(childJSON,"quantity","2");
+jsonput(childJSON,"isModel","false");
+jsonput(childJSON,"explodedQuantity","2");
+jsonput(childJSON,"variableName","PUMPSET>ACCESORY");
+jsonput(childJSON,"modelPath","");
+jsonput(childJSON,"sequenceIndex","0");
+jsonput(childJSON,"conditionIndex","0");
+
+definitionJSON = json();
+jsonput(definitionJSON ,"Optional","");
+jsonput(definitionJSON ,"ModelPath","");
+jsonput(definitionJSON ,"ItemType","Standard Item");
+jsonput(definitionJSON ,"includedInBasePrice","");
+jsonput(definitionJSON ,"ItemId","PUMPSET>ACCESORY");
+jsonput(definitionJSON ,"SequenceNum",4);
+
+jsonput(childJSON,"definition",definitionJSON );
+
+grandChildrenJSONArr=jsonarray();
+jsonput(childJSON,"children",grandChildrenJSONArr);
+
+jsonarrayappend(childrenJSONArr, childJSON);
+
+return _bm_bom_instance;
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+returnStr = "";
+partsPricePayload = json();
+
+jsonput(partsPricePayload,"tool","COVER PLATE");
+jsonput(partsPricePayload,"uom",unitOfMeasure_PL);
+jsonput(partsPricePayload,"maxDiameter",string(maxDiameterOD_PL));
+jsonput(partsPricePayload,"length",string(enterLength_PL));
+jsonput(partsPricePayload,"material",plateMaterial_PL);
+jsonput(partsPricePayload,"typeOfCastWork",typeOfCastingWorkUp_PL);
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+inputjson = json();
+InputJsoninArray = json();
+InputArrayJson = jsonarray();
+jsonput(inputjson, "SourceSystem", "TRIDENTSEALS");
+jsonput(inputjson, "TargetSystem", "WNCL");
+i = 0;
+for eachBom in bOMNo_ESPIR{
+jsonput(InputJsoninArray, "AssemblyPartNumber", eachBom);
+jsonput(InputJsoninArray, "NumberOfUnits", noofunits_inputarr[i]);
+if(find(sEARCHWITH_eSPIR,"SalesOrder#") <> -1 AND jobno_inputarr[i] <> "" AND jobno_inputarr[i] <> "-" AND NOT ISNULL(jobno_inputarr[i]) AND jobno_inputarr[i] <> "null"){
+	jsonput(InputJsoninArray, "SalesOrder", jobno_inputarr[i]);
+	jsonput(InputJsoninArray, "CPQSalesOrderLineItemKey", eachBom+"%$%"+jobno_inputarr[i]);
+}else{
+	jsonput(InputJsoninArray, "SalesOrder", "");
+	jsonput(InputJsoninArray, "CPQSalesOrderLineItemKey", eachBom);
+}
+
+jsonarrayappend(InputArrayJson, InputJsoninArray);
+i = i + 1;
+}
+jsonput(inputjson, "SPIRInput", InputArrayJson);
+
+return jsontostr(inputjson);
+
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                                        
+																    4.jsonKeys() in json
+
+Retrieves first-level keys from a JSON object and returns them in a string array.
+
+
+Syntax:
+String[] jsonkeys(Json jsonIdentifier [, Boolean ignoreNullValues])
+
+Behaviour/Example:
+
+1. Retrieves the first-level keys from a JSON object and returns them in a string array.
+
+2. The ignoreNullValues parameter is optional and its default value is false.
+
+3. Null value keys are ignored if the ignoreNullValues parameter is true.
+
+Example:
+
+str = "{\"key1\":\"mystring\",\"key2\":10,\"key3\":2.9,\"key4\":[\"v1\",\"v2\"],\"key5\":null}";
+jsonObj = json(str);
+
+strArr1 = jsonkeys(jsonObj);
+print strArr1;
+//Output: [key1,key2,key3,key4,key5]
+
+strArr2 = jsonkeys(jsonObj,true);
+print strArr2;
+//Output: [key1,key2,key3,key4]
+
+											
+	
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+if (_standard_abo_enabled == false) {
+    return returnVal;
+}
+
+abocontext = util._ORCL_ABO.abo_loadContext(_system_process_name);
+abocontext = commerce._s_ABO_loadDefaultContext(_system_process_name, _system_site_url);
+
+businessTimeZone=jsonget(abocontext, "businessTimeZone", "string"); 
+
+if(sizeofarray(jsonKeys(abocontext)) == 0) { 
+   return returnVal;
+}
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+returnVal = "";
+
+if (_standard_abo_enabled == false) {
+    return returnVal;
+}
+
+abocontext = util._ORCL_ABO.abo_loadContext(_system_process_name);
+abocontext = commerce._s_ABO_loadDefaultContext(_system_process_name, _system_site_url);
+
+businessTimeZone=jsonget(abocontext, "businessTimeZone", "string"); 
+
+if(sizeofarray(jsonKeys(abocontext)) == 0) { 
+   return returnVal;
+}
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                                       5.jsontostr() in json
+																	   
+																	   
+Converts a JSON object into a JSON formatted string.
+
+
+Syntax:
+String jsontostr(Json jsonIdentifier)
+
+Behaviour/Example:
+
+1. Converts a JSON object into a JSON formatted string.
+
+Example:
+
+str = "{\"key1\":\"mystring\",\"key2\":10,\"key3\":2.9,\"key4\":[\"v1\",\"v2\"],\"key5\":true}";
+jsonObj = json(str);
+
+jsonStr = jsontostr(jsonObj);
+print jsonStr;
+//Output: {"key1":"mystring","key2":10,"key3":2.9,"key4":["v1","v2"],"key5":true}
+
+																			
+returnSB = stringbuilder();
+dualUse_json = jsonget(inputJson,"dualUse_json","json",json());
+queueTypes = jsonget(inputJson,"queueTypes_c","string","");
+modelDocNum = jsonget(inputJson,"modelDocNum","string","");
+parentDocumentNumber = jsonget(inputJson,"parentDocumentNumber","string","");
+operatingModelLine = jsonget(inputJson,"operatingModel_l_c","string","");
+documentNumber = jsonget(inputJson,"_document_number","string","");
+SourceofLine_eCPQ_l = jsonget(inputJson,"SourceofLine_eCPQ_l","string","");
+partNumber_ecpq_l = jsonget(inputJson,"partNumber_ecpq_l","string","");
+
+if(jsontostr(dualUse_json) <> "{}" and jsontostr(dualUse_json) <> "" AND modelDocNum <> "") {
+	if(jsonpathcheck(dualUse_json, modelDocNum)) {
+		json_data = jsonget(dualUse_json, modelDocNum, "json");
+}
+}			
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+returnValue = stringbuilder();
+headers = dict("string");
+jsonObj = json();
+put(headers, "Content-Type", "application/json");
+inputVal = json();
+jsonput(inputVal, "cacheInstanceId", "-1");
+jsonput(inputVal, "fileId", 340419344);
+uRL = "https://devflowserve.bigmachines.com/rest/v17/commerceDocumentsECPQTransaction/340091142/actions/importLineItems_ecpq_t";
+responseVal = urldata(uRL, "POST", headers, jsontostr(inputVal), 5000);
+if(get(responseVal, "Status-Code") == "500"){
+	errValueJson = json(get(responseVal, "Error-Message")); 
+	errValue = jsonget(errValueJson, "o:errorDetails");
+	errValueJArr = jsonarray(errValue);
+	arrSize = jsonarraysize(errValueJArr);
+	jsonRange = range(arrSize);
+	
+	for eachValue in jsonRange{
+		jsonObj = jsonarrayget(errValueJArr, eachValue, "json");
+		sbappend(returnValue, jsonget(jsonObj, "title"), "\n");
+		
+	}
+	throwerror(sbtostring(returnValue));
+}
+return sbtostring(returnValue);
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+url = "https://" + _system_supplier_company_name+ ".bigmachines.com/rest/v18/commerceDocumentsECPQTransaction/" + _system_buyside_id + "/actions/_print_document";
+
+headers = dict("string");
+put(headers, "Content-Type", "application/json");
+
+payloadJson = json();
+jsonput(payloadJson, "actionVariableName", actionVariableName);
+jsonput(payloadJson, "saveToQuote", true);
+jsonput(payloadJson, "updateQuoteWithAttachment", true);
+
+response = urldatabypost(URL, jsontostr(payloadJson), "ERROR", headers, true);
+if (startswith(response, "ERROR")) {
+	return response;
+}
+return "SUCCESS";
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+URL = "https://" + _system_supplier_company_name+ ".bigmachines.com/rest/v14/commerceDocumentsECPQTransaction/" + _system_buyside_id+ "/actions/_print_document";
+	headers = dict("string");
+	put(headers, "Content-Type", "application/json");
+	payloadJson = json();
+	jsonput(payloadJson, "actionVariableName", "printScopeOfSupply_c");
+	jsonput(payloadJson, "saveToQuote", True);
+	jsonput(payloadJson, "updateQuoteWithAttachment", True);
+	response = urldatabypost(URL, jsontostr(payloadJson), "ERROR", headers, true);
+	print response;
+	
+	
+}	
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+if(addionalInfoArrayDataETO_PF == ""){
+	return "";
+}else{
+	returnJs = json();
+	index = 0;
+	for each in attributeName_ETO_PF{
+		if(each <> ""){
+			jsonput(returnJs,each,value_ETO_PF[index]);			
+		}
+		index = index + 1;
+	}
+	return jsontostr(returnJs);
+}
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+result = "";
+
+resultjs = json();
+for eachmanf in ManufactrurName_ETO{
+	if(eachmanf <> ""){
+		manfDetailsJson = jsonarray();
+		eachdetailjson = json();
+		jsonput(eachdetailjson,"Type","Motor");
+		jsonput(eachdetailjson,"Attribute","Custom ETO Price");
+		jsonput(eachdetailjson,"Price",price_ETO[0]);
+		jsonput(eachdetailjson,"ExchangeRate",string(exchangeRateUSDQuote_PF));
+		jsonput(eachdetailjson,"Source","MOTOR ETO Price");
+		jsonput(eachdetailjson,"EffectiveDate","12/31/2025");
+		jsonput(eachdetailjson,"ProductCode",supplierCode_commercialdata_PF);
+		jsonput(eachdetailjson,"LeadTime",deliveryTime_ETO[0]);
+		jsonput(eachdetailjson,"Cost",0.0);	
+		jsonarrayappend(manfDetailsJson,eachdetailjson);
+		jsonput(resultjs,eachmanf,manfDetailsJson);
+		result = jsontostr(resultjs);
+	}
+}
+
+return result;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+inputJson = json();
+jsonput(inputJson,"modelVarName", _bm_model_variable_name);
+jsonput(inputJson,"PROJECT_STANDARD", PROJECT_STANDARD);
+jsonput(inputJson,"ORIGIN_SITE", ORIGIN_SITE);
+return util.vlv_GetValidAttrValuesForConfig(jsontostr(inputJson));
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+resultJson = json();
+
+if(QUENCH_LINE_MATERIAL == "OTHER_QUENCH_LINE_MATERIAL"){
+	jsonput(resultJson,"Quench Line Material","QUENCH_LINE_MATERIAL");
+}
+if(DRAIN_FLANGE_EXECUTION == "OTHER_DRAIN_FLANGE_EXECUTION"){
+	jsonput(resultJson,"Drain Flange Execution","DRAIN_FLANGE_EXECUTION");
+}
+if(DRAIN_BLIND_FLANGE_INCLUDED == "OTHER_DRAIN_BLIND_FLANGE"){
+	jsonput(resultJson,"Drain Blind Flange Included","DRAIN_BLIND_FLANGE_INCLUDED");
+}
+if(DRAIN_VALVE_EXECUTION == "OTHER_DRAIN_VALVE_EXECUTION"){
+	jsonput(resultJson,"Drain Valve Execution","DRAIN_VALVE_EXECUTION");
+}
+
+return jsontostr(resultJson);
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+                                                                    6.isjsonnull() in json
+																	
+Checks for null values in a JSON or JSON array object and returns a boolean value.
+
+
+Syntax:
+Boolean isjsonnull(Json jsonIdentifier, String key (or JsonArray jsonArrayIdentifier, Integer index))
+
+Behaviour/Example:
+
+1. Checks for null values in a JSON or JSON array object.
+
+2. true is returned if a null value is found.
+
+3. false is returned if a null value is not found.
+
+Example:
+
+str1 = "{\"key1\":null,\"key2\":\"str\",\"key3\":90}";
+jsonObj = json(str1);
+
+valBoolean1 = isjsonnull(jsonObj,"key1");
+print valBoolean1;
+//Output: true
+
+str2 = "[null,false,45,\"str\"]";
+jsonArrObj = jsonarray(str2);
+valBoolean2 = isjsonnull(jsonArrObj,0);
+print valBoolean2;
+//Output: true
+
+returnSB = stringbuilder();
+inputs = json();
+	
+	if (NOT isjsonnull(Items,0)){
+		jsonput(inputs, "SourceSystemName", "CPQTRIDENT");
+		jsonput(inputs, "TargetSystemName", quoteERPDestination_ecpq_t);
+		jsonput(inputs, "items", Items);
+		inputstr = jsontostr(inputs);
+		restPayload = json(inputstr);
+		
+		sbappend(returnSB, util.eRPInventoryCheck_ECPQ("Commerce", quoteERPDestination_ecpq_t, jsontostr(restPayload ), bookingSite_t, "UpdateLTorInv"));
+	}	
+	
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retArr = string[];
+
+if(pumpSearchString == "" OR pumpSearchString == "{}"){
+    retArr[0] = "";
+    return retArr;
+}
+
+pumpSizeArrSetJSON = json(pumpSearchString);
+arrRowsJSON    = jsonget(pumpSizeArrSetJSON, "PumpSizeArrayData", "jsonarray", jsonarray());
+startIdx      = jsonget(pumpSizeArrSetJSON, "fromIndex", "integer", 0);
+toIdx         = jsonget(pumpSizeArrSetJSON, "toIndex", "integer", 0);
+rangeOfIdxArr = range(toIdx - startIdx + 1);
+totalNoOfRecords = jsonget(sealSystemsArrSetJSON , "totalNoOfRecords", "integer", 0);
+rangeOfIdxArr = range(totalNoOfRecords);
+i = startIdx;
+for each in rangeOfIdxArr{
+	rowJ  = jsonarrayget(arrRowsJSON, i, "json");
+	hm_jsarray = jsonget(rowJ, "hydraulicMessages","jsonarray");
+	if(jsonarraysize(hm_jsarray)>0){
+		hm_jsarray_rg = range(jsonarraysize(hm_jsarray));
+		hmcodearr=string[];
+		for eachhm in hm_jsarray_rg {
+			tempjson=json(jsonarrayget(hm_jsarray,eachhm));	
+			append(hmcodearr,jsonget(tempjson,"description"));
+		}
+		append(retArr,join(hmcodearr,"~"));
+	}
+	if(isjsonnull(rowJ, "rejectreasons")){
+		str1 = jsonget(rowJ, "rejectreasons", "string", "");
+		append(retArr,"");
+	}
+	
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+dictLineDict = dict("dict<string>");
+	if (containskey(responseDict, "Message-Body")) {
+		msgBodyJSON = json(get(responseDict, "Message-Body"));
+		msgBodyJSONKeys = jsonkeys(msgBodyJSON);
+		
+		 Get quote attr values
+		sourceQTSAPId 		= jsonget(msgBodyJSON, "quoteToSAPID_ecpq_t", "string", "");
+		sourceEUSAPId 		= jsonget(msgBodyJSON, "endUserSAPID_ecpq_t", "string", "");
+		sourceExpireDateStr	= jsonget(msgBodyJSON, "expirationDate_ecpq_t", "string", "");
+		
+		 Handle menu attrs
+		menuAttrJSON = json();
+		sourceIncoTerms = "";
+		if (findinarray(msgBodyJSONKeys, "incoterms_ecpq_t") > -1 AND NOT(isjsonnull(msgBodyJSON, "incoterms_ecpq_t"))) {
+			menuAttrJSON 		= jsonget(msgBodyJSON, "incoterms_ecpq_t", "json", json());
+			sourceIncoTerms 	= jsonget(menuAttrJSON, "value", "string", "");
+		}
+		menuAttrJSON = json();
+		sourcePayTerms = "";
+		if (findinarray(msgBodyJSONKeys, "paymentTerms_q2o_ecpq_t") > -1 AND NOT(isjsonnull(msgBodyJSON, "paymentTerms_q2o_ecpq_t"))) {
+			menuAttrJSON 		= jsonget(msgBodyJSON, "paymentTerms_q2o_ecpq_t", "json", json());
+			sourcePayTerms 		= jsonget(menuAttrJSON, "value", "string", "");
+		}
+		menuAttrJSON = json();
+		sourceCurrency = "";
+		if (findinarray(msgBodyJSONKeys, "quoteCurrency_ecpq_t") > -1 AND NOT(isjsonnull(msgBodyJSON, "quoteCurrency_ecpq_t"))) {
+			menuAttrJSON 		= jsonget(msgBodyJSON, "quoteCurrency_ecpq_t", "json", json());
+			sourceCurrency 		= jsonget(menuAttrJSON, "value", "string", "");
+		}
+		menuAttrJSON = json();
+		sourceQuoteStatus = "";
+		if (findinarray(msgBodyJSONKeys, "quoteStatus_t") > -1 AND NOT(isjsonnull(msgBodyJSON, "quoteStatus_t"))) {
+			menuAttrJSON 		= jsonget(msgBodyJSON, "quoteStatus_t", "json", json());
+			sourceQuoteStatus 	= jsonget(menuAttrJSON, "value", "string", "");
+		}	
+		
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                               7.jsonremove() in json
+															   
+Removes the first-level key-value entry from a JSON object for the given key and returns a boolean value.
+
+
+Syntax:
+Boolean jsonremove(Json jsonIdentifier, String key)
+
+Behaviour/Example:
+
+1. Removes the first-level key-value entry from a JSON object for the given key.
+
+2. true is returned if the key-value entry is successfully removed.
+
+3. false is returned if the given key is not found.
+
+Example:
+
+str = "{\"a\":1,\"b\":\"test\"}";
+jsonObj = json(str);
+
+remVal = jsonremove(jsonObj,"a");
+print remVal;
+//Output: true
+
+print jsonObj;
+//Output: {"b":"test"}
+															 
+SEPhone = "";
+SEPhoneFormatted = "";
+retStrng=stringbuilder();
+seEngResult = jsonArray();
+tempSEJSON = json();
+optionJson = json(); 
+SEEngarraySize = jsonarraysize(salesEngineerDetails_eCPQ_t);
+
+if(SEEngarraySize >0){
+	seEngResult = salesEngineerDetails_eCPQ_t ;
+	jsonput(tempSEJSON,"seDetails",seEngResult );
+}
+indices = range(SEEngarraySize);
+for index in indices {
+
+		seRow = jsonarrayget(salesEngineerDetails_eCPQ_t , index, "json");
+		print seRow;
+		if(jsonget(seRow, "sESignature_Array_ecpq_t", "boolean") == true)
+		{
+			
+			SEPhone   = jsonget(seRow, "sEPhone_Array_ecpq_t", "string");	
+			if(NOT isnull(SEPhone)){
+			
+			
+			
+			    SEPhonefirst  = substring(SEPhone,0,3);  
+			    SEPhoneMid  = substring(SEPhone,3,6); 
+			    SEPhoneLast = substring(SEPhone,6,10);
+			    SEPhoneFormatted = "("+SEPhonefirst+")-"+SEPhoneMid+"-"+SEPhoneLast ;
+			   jsonremove(seRow ,"sEPhone_Array_ecpq_t");
+			   jsonput(tempSEJSON,"sEPhone_Array_ecpq_t",SEPhoneFormatted);
+			   jsonarrayappend(seEngResult ,optionJson);
+			   
+			   print tempSEJSON;
+			}
+		}
+
+}
+
+print seEngResult ;
+return  "";
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+curPageNumber    = 1;
+previousPage  =0;
+retStr  = "";
+isPageChanged = false;
+retStr  ="";
+jsonObj =json();
+tempJson =json();
+tempJsonKeys =string[];
+valBOMJson =json();
+
+if(bOMSearchFXSelectedJson <>"" ){
+	tempJson = json(bOMSearchFXSelectedJson) ;
+	tempJsonKeys = jsonkeys(tempJson);
+}
+
+
+    i = 0;
+    for each in selectBomSearchResArr_PF{//login to check multiple selection
+        if(each  ){
+          
+           if(findinarray(tempJsonKeys ,arrayKeyBomSearchResArr_PF[i]) ==-1){
+           	jsonput(valBOMJson , "RefNo", refNumberBomSearchResArr_PF[i]);
+    		jsonput(valBOMJson , "PartNo", partNumberBomSearchResArr_PF[i]);
+    		jsonput(valBOMJson , "desc", descriptionDispBomSearchResArr_PF[i]);
+    		jsonput(valBOMJson , "RSP", rSP_BomSearchResArr_PF [i]);
+    		jsonput(valBOMJson , "qtyBomSearchF", qtyBomSearchResArr_PF[i]);	
+		jsonput(valBOMJson , "sitePartNumber",sitePartNumber_BomSearchResArr_PF[i]);
+		jsonput(valBOMJson , "SourceLocation",siteBomSearchResArr_PF[i]);
+    		jsonput(valBOMJson , "SerialNumber" , serialNumber_BomSearchResArr_PF[i]); 
+
+
+           	jsonput(tempJson ,arrayKeyBomSearchResArr_PF[i],valBOMJson);
+
+           }
+           
+        
+        }elif(findinarray(tempJsonKeys ,arrayKeyBomSearchResArr_PF[i]) >-1){
+           	
+           	jsonremove(tempJson , arrayKeyBomSearchResArr_PF[i]);
+
+          }
+         i = i + 1;
+    }
+    
+jsonObj =tempJson ;
+retStr = jsontostr(jsonObj);
+print "return result";
+
+return retStr  ;
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+result=selectPumpSizeFromPumpSizeResults_PF;
+count=findinarray(select_selectedpumpsize_PF,true);
+if(count<>-1)
+{
+	sizeJson=json(selectPumpSizeFromPumpSizeResults_PF);
+	i=0;
+	for select in select_selectedpumpsize_PF{
+		if(select)
+		{
+			key=uniqueKey_selectedpumpsize_PF[i];
+			check=jsonremove(sizeJson,"$$"+key+"$$");
+		}
+		i=i+1;
+	}
+	return jsontostr(sizeJson);
+	
+}
+return result;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+partsCartJsonObj=json();
+if(partsCartJsonStr_PF<>""){
+	partsCartJsonObj=json(partsCartJsonStr_PF);
+	i=0;
+	for each in select_CartArr_PF{
+		if(each){
+			key=product_CartArr_PF[i]+"$$"+stockLocation_CartArr_PF[i]+"$$"+sourceLocation_CartArr_PF[i];
+			jsonremove(partsCartJsonObj,key);
+		}
+		i=i+1;
+	}
+}
+return jsontostr(partsCartJsonObj);
+
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+jsonObj = json();
+
+if(bOMAndERPPlaceholderJSON <> ""){
+    jsonObj = json(bOMAndERPPlaceholderJSON);
+}
+
+keysArr = jsonkeys(jsonObj);
+
+i = 0;
+
+for each in keysArr{
+  jPath = "$..[?(@.phRowKey == '" +each+"')]";
+  rowJSON = jsonpathgetsingle(jsonObj, jPath, "json", json());
+  
+if (quantity_PHErpArr[i] > 1)
+    { 
+      quantity = quantity_PHErpArr[i];
+      jsonput(rowJSON, "quantity", quantity);
+      jsonpathset(jsonObj, jPath, rowJSON);
+    }
+    i = i + 1;
+}
+
+i = 0;
+for each in select_PHErpArr{
+    key = pHArrayRowJKey__PHErpArr[i];
+    if(each){
+        jsonremove(jsonObj, key); 
+    }
+
+    i = i + 1;
+}
+
+return jsontostr(jsonObj);
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+v_sequenceNumber = sequenceNumber;
+chargeJson = json();
+jsonput(chargeJson,"oRCL_listPrice", get(lineDict, "listPrice_l", "float"));
+if(isnull(jsonget(chargeJson, "oRCL_listPrice"))){
+	jsonremove(chargeJson,"oRCL_listPrice");
+}
+v_priceType_l = get(lineDict, "priceType_l", "string");
+if(v_priceType_l == "Recurring" OR v_priceType_l == "Usage") {                            
+	jsonput(chargeJson, "_s_oRCL_chargeDefIntegrationId", "QP_RECURRING_SALE_PRICE");
+} else {          
+        jsonput(chargeJson, "_s_oRCL_chargeDefIntegrationId", "QP_SALE_PRICE");
+}
+jsonput(chargeJson, "_s_oRCL_chargeType", "ORA_SALE");
+          
+jsonput(chargeJson,"oRCL_listAmount", get(lineDict, "listAmount_l", "float"));
+if(isnull(jsonget(chargeJson, "oRCL_listAmount"))){
+	jsonremove(chargeJson,"oRCL_listAmount");
+} 
+jsonput(chargeJson,"oRCL_netPrice", get(lineDict, "netPrice_l", "float"));
+if(isnull(jsonget(chargeJson, "oRCL_netPrice"))){
+	jsonremove(chargeJson,"oRCL_netPrice");
+} 
+jsonput(chargeJson,"oRCL_netAmount", get(lineDict, "netAmount_l", "float"));
+if(isnull(jsonget(chargeJson, "oRCL_netAmount"))){
+	jsonremove(chargeJson,"oRCL_netAmount");
+}
+v_sequenceNumber = v_sequenceNumber + 1;  
+jsonput(chargeJson, "oRCL_chargeSequenceNumber", v_sequenceNumber);
+jsonput(chargeJson, "oRCL_applyTo", "Price"); 
+jsonput(chargeJson, "oRCL_primaryCharge", true);
+jsonput(chargeJson,"_s_oRCL_customDiscountType", get(lineDict, "customDiscountType_l", "string"));
+if(isnull(jsonget(chargeJson, "_s_oRCL_customDiscountType"))){
+	jsonremove(chargeJson,"_s_oRCL_customDiscountType");
+} 
+jsonput(chargeJson,"oRCL_customDiscountAmount", get(lineDict, "customDiscountValue_l", "float"));
+if(isnull(jsonget(chargeJson, "oRCL_customDiscountAmount"))){
+	jsonremove(chargeJson,"oRCL_customDiscountAmount");
+} 
+jsonput(chargeJson,"oRCL_discountAmount", get(lineDict, "discountAmount_l", "float"));
+if(isnull(jsonget(chargeJson, "oRCL_discountAmount"))){
+        jsonremove(chargeJson,"oRCL_discountAmount");
+}
+jsonput(chargeJson,"_s_oRCL_priceType", get(lineDict, "priceType_l", "string"));
+if(isnull(jsonget(chargeJson, "_s_oRCL_priceType"))){
+        jsonremove(chargeJson,"_s_oRCL_priceType");
+}
+
+jsonput(chargeJson,"_s_oRCL_pricePeriod", get(lineDict, "pricePeriod_l", "string"));
+if(isnull(jsonget(chargeJson, "_s_oRCL_pricePeriod"))){
+        jsonremove(chargeJson,"_s_oRCL_pricePeriod");
+}
+jsonput(chargeJson,"_s_oRCL_priceUOM", get(lineDict, "requestedUnitOfMeasure_l", "string"));
+if(isnull(jsonget(chargeJson, "_s_oRCL_priceUOM"))){
+        jsonremove(chargeJson,"_s_oRCL_priceUOM");
+}
+jsonput(chargeJson,"oRCL_contractNetValue", get(lineDict, "contractValue_l", "float"));
+if(isnull(jsonget(chargeJson, "oRCL_contractNetValue"))){
+        jsonremove(chargeJson,"oRCL_contractNetValue");
+} 
+jsonput(chargeJson,"oRCL_contractListValue", get(lineDict, "contractListValue_l", "float"));
+if(isnull(jsonget(chargeJson, "oRCL_contractListValue"))){
+        jsonremove(chargeJson,"oRCL_contractListValue");
+} 
+jsonput(chargeJson,"oRCL_contractDiscountAmount", get(lineDict, "contractDiscount_l", "float"));
+if(isnull(jsonget(chargeJson, "oRCL_contractDiscountAmount"))){
+        jsonremove(chargeJson,"oRCL_contractDiscountAmount");
+} 
+jsonput(chargeJson,"_s_oRCL_unitProratedOrderDiscount", get(lineDict, "_s_unitProratedOrderDiscount_l", "float"));
+if(isnull(jsonget(chargeJson, "_s_oRCL_unitProratedOrderDiscount"))){
+        jsonremove(chargeJson,"_s_oRCL_unitProratedOrderDiscount");
+}
+jsonput(chargeJson,"_s_oRCL_totalProratedOrderDiscount", get(lineDict, "_s_totalProratedOrderDiscount_l", "float"));
+if(isnull(jsonget(chargeJson, "_s_oRCL_unitProratedOrderDiscount"))){
+        jsonremove(chargeJson,"_s_oRCL_unitProratedOrderDiscount");
+}
+if(isTaxPresent == "true"){
+	jsonput(chargeJson,"_s_oRCL_taxPrice", get(lineDict, "_tax_taxPrice_l", "float"));
+        if(isnull(jsonget(chargeJson, "_s_oRCL_taxPrice"))){
+        	jsonremove(chargeJson,"_s_oRCL_taxPrice");
+        }
+        jsonput(chargeJson,"_s_oRCL_taxAmount", get(lineDict, "_tax_taxAmount_l", "float"));
+        if(isnull(jsonget(chargeJson, "_s_oRCL_taxAmount"))){
+                jsonremove(chargeJson,"_s_oRCL_taxAmount");
+        }
+        jsonput(chargeJson,"_s_oRCL_TotalPrice", get(lineDict, "_tax_totalPrice_l", "float"));
+        if(isnull(jsonget(chargeJson, "_s_oRCL_TotalPrice"))){
+        	jsonremove(chargeJson,"_s_oRCL_TotalPrice");
+        }
+        jsonput(chargeJson,"_s_oRCL_totalAmount", get(lineDict, "_tax_totalAmount_l", "float"));
+        if(isnull(jsonget(chargeJson, "_s_oRCL_totalAmount"))){
+                jsonremove(chargeJson,"_s_oRCL_totalAmount");
+        }
+        jsonput(chargeJson,"_s_oRCL_totalPriceExcludingTax", get(lineDict, "_tax_totalPriceMinusTax_l", "float"));
+        if(isnull(jsonget(chargeJson, "_s_oRCL_totalPriceExcludingTax"))){
+                jsonremove(chargeJson,"_s_oRCL_totalPriceExcludingTax");
+        }
+        jsonput(chargeJson,"_s_oRCL_totalAmountExcludingTax", get(lineDict, "_tax_totalAmountMinusTax_l", "float"));
+        if(isnull(jsonget(chargeJson, "_s_oRCL_totalAmountExcludingTax"))){
+               jsonremove(chargeJson,"_s_oRCL_totalAmountExcludingTax");
+        }
+}
+return chargeJson;
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+                                                                     8.jsoncopy() in json
+																	 
+Creates a copy of a JSON object.
+
+
+Syntax:
+Json jsoncopy(Json jsonIdentifier)
+
+Behaviour/Example:
+
+1. Creates a copy of a JSON object.
+
+2. All child nodes of the JSON object are copied and a similar hierarchy is created.
+
+3. Any changes made to the original JSON object will not impact the copied JSON object.
+
+Example:
+
+str = "{\"key1\":null,\"key2\":\"str\",\"key3\":90}";
+jsonObj = json(str);
+
+copyObj = jsoncopy(jsonObj);
+print copyObj;
+//Output: {"key1":null,"key2":"str","key3":90}
+
+jsonremove(jsonObj,"key1");
+print jsonObj;
+//Output: {"key2":"str","key3":90}
+
+print copyObj;
+//Output: {"key1":null,"key2":"str","key3":90}
+																
+jsonObj = json(integrationProcessedResult);
+resultJson = jsoncopy(jsonObj);
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+if (VALVES_UI_CONTROL_JSON <> "") 
+{
+    sb = stringbuilder();
+    temjs = json(VALVES_UI_CONTROL_JSON);
+    error Messages
+    errormessages = jsonget(temjs, "ERRORS", "json");
+    jskeys = jsonkeys(errormessages);
+    if (sizeofarray(jskeys) > 0) 
+	{
+        sbappend(sb, "<div class='oj-messaging-inline-container' aria-live='polite'><div class='oj-message oj-message-error errorTridentLegend'><span class='oj-component-icon oj-message-status-icon oj-message-error-icon' title='Error' role='img'></span><span class='oj-message-content'><div class='oj-message-summary'>");
+        for each in jskeys 
+		{
+            sbappend(sb, jsonget(errormessages, each) + "<br>");
+        }
+        sbappend(sb, "</div></span></div></div><br><br>");
+    }
+    
+    WARNINGS = jsoncopy(jsonget(temjs, "WARNINGS", "json"));
+}
+
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+jsonArr1= util.filterJSONArrayV2(attr, val, opr, jsonArr, param, jsontostr(dataTypeJson));
+
+
+            indRange = range( jsonarraysize(jsonArr1));
+            for recc in indRange {
+                eachJSON =jsonarrayget(jsonArr1, recc,"json");
+                partNumberKey= jsonget(eachJSON,"partNumber");
+                LTOutStock            = jsonget(LTOutOfStockJson, partNumberKey, "string");
+                LTInStock             = jsonget(LTInStockJson, partNumberKey, "string");
+                invAvailability       = jsonget(InvAvailJson, partNumberKey, "string");
+                invAvailabilityOnHand = jsonget(InvAvailOnHandJson, partNumberKey, "string");
+
+                erpjson =jsoncopy(eachJSON );
+                if(isnull(LTInStock) AND isnull(invAvailability) AND isnull(LTOutStock)){
+                    jsonput(erpjson ,"instockLT","-");
+                    jsonput(erpjson ,"invAvail","-");
+                    jsonput(erpjson ,"outOfStockLT","-");
+                }else{
+                    jsonput(erpjson ,"instockLT",LTInStock);
+                    jsonput(erpjson ,"invAvail",invAvailability);
+                    jsonput(erpjson ,"outOfStockLT",LTOutStock);
+                }
+
+                jsonarrayappend(erpjsonarry , erpjson );
+            }      
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+inputJson = json(inputJsonStr);
+
+if (inputJsonStr <> "") {
+	inputJson = json(inputJsonStr);
+	Fk = json();
+	expansionFactor = json();
+	xtVal = json();
+	xRatio = json();
+	flowRate = json();
+	gCVJson = json();
+	
+	ConditionAndSuitableValveSize = json();
+	ChokeDrop = json();
+	Choked = json();
+	RequiredCv = json();
+	RequiredCvCopy = jsoncopy(jsonpathgetsingle(inputJson, "$.SIZING_GRID_JSON.GRID_DATA_INPUTS.CAPACITY_COND","json"));			
+	
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+inputJson = json(inputJsonStr);
+if(inputJsonStr <> "")
+{
+	inputJson = json(inputJsonStr);
+	FfJson = json();
+	trimsForMaxSize = json();
+	dtTempBodySize = json();
+	ansiTrimValues = string[];
+	allRanksChecked = json();
+	isTrimFound = false;
+	
+	if
+	(
+		jsonpathcheck(inputJson, "$.ValveSizesToCheck")
+		and jsonpathcheck(inputJson, "$.SIZING_GRID_JSON.Cv_Table")
+		and jsonpathcheck(inputJson, "$.SIZING_GRID_JSON.GRID_DATA_INPUTS.P1")
+		and jsonpathcheck(inputJson, "$.SIZING_GRID_JSON.GRID_DATA_INPUTS.P2")
+		and jsonpathcheck(inputJson, "$.ConditionAndSuitableValveSize")
+		and jsonpathcheck(inputJson, "$.SIZING_GRID_JSON.TrimSizing")
+		and jsonpathcheck(inputJson, "$.ValveAndLargestTrim")
+	)
+	{
+		CAPACITY_COND = jsonpathgetsingle(inputJson, "$.SIZING_GRID_JSON.GRID_DATA_INPUTS.CAPACITY_COND", "json");
+		ExistCondition = jsonget(inputJson, "ExistCondition", "json");
+		ConditionAndSuitableValveSize = jsonget(inputJson, "ConditionAndSuitableValveSize", "json");
+		GasTurbulantCvConditions = jsonget(inputJson, "GasTurbulantCvConditions", "json");
+
+		OtherGasConditions = jsonget(inputJson, "OtherGasConditions", "json");
+		DensityJson = jsonget(inputJson, "Density", "json");
+		Viscosity = jsonget(inputJson, "Viscosity", "json");
+
+		FluidState = jsonget(inputJson, "FluidState", "json");
+		VaporPressure = jsonget(inputJson, "VaporPressurePsia", "json");
+		Pc = jsonget(inputJson, "PC_PSIA", "float");
+		TrimSizing = jsonpathgetsingle(inputJson, "$.SIZING_GRID_JSON.TrimSizing", "boolean", false);
+		CP_VDMA = jsonget(inputJson, "CP_VDMA", "json");
+		conditions = jsonkeys(ExistCondition);
+		GasConditions =  jsonget(inputJson, "GasConditions", "json");
+		RequiredCvCopy = jsoncopy(jsonpathgetsingle(inputJson, "$.SIZING_GRID_JSON.GRID_DATA_INPUTS.CAPACITY_COND","json"));
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                                  
+															  9.jsonarray() in json
+															  
+Creates a JSON array object.
+
+
+Syntax:
+JsonArray jsonarray([String jsonArrStr])
+
+Behaviour/Example:
+
+1. Creates a JSON array object from a given JSON array formatted string.
+
+2. An empty JSON array object is created if parameters are not provided
+
+Example:
+
+str = "[1,\"val1\",{\"key1\":10,\"key2\":\"val2\"}]";
+jsonArrObj1 = jsonarray(str);
+print jsonArrObj1;
+//Output: [1,"val1",{"key1":10,"key2":"val2"}]
+
+jsonArrobj2 = jsonarray();
+print jsonArrObj2;
+//Output: []
+
+docOrderJsonArray = jsonarray();
+count = 1;
+for eachDoc in documentTypeArr{
+	eachDocJosn = json();
+	jsonput(eachDocJosn,"order",string(count));
+	jsonput(eachDocJosn,"document",eachDoc);
+	jsonput(eachDocJosn,"print","");
+	jsonarrayappend(docOrderJsonArray,eachDocJosn);
+	count = count+1;
+}
+
+return jsonarraytostr(docOrderJsonArray);
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+returnSB = stringbuilder();
+
+sbappend(returnSB, "1~transactionNum_mq_t_c~|");
+sbappend(returnSB, "1~selectAllForMerge_t_c~false|");
+sbappend(returnSB, "1~disposition_mq_c~|");
+sbappend(returnSB, "1~dispositionReason_mq_c~|");
+sbappend(returnSB, "1~dispositionSubReason_mq_c~|");
+sbappend(returnSB, "1~mergeQuoteLines_array_c~", jsonarrayrefid(jsonarray()), "|");
+
+return sbtostring(returnSB);
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+result=stringbuilder();
+returnJSONArr=jsonarray();
+oldQuoteLIGSize = jsonarraysize(importTechDataArrSet_c);
+oldQuoteLIGIndices = range(oldQuoteLIGSize);
+if (oldQuoteLIGSize > 0) {
+	for index in oldQuoteLIGIndices {
+		lineItemRow = json();
+		jsonput(lineItemRow, "select_importTechDataArrSet_t_c", false);
+		jsonarrayappend(returnJSONArr, lineItemRow);
+
+	}
+	sbappend(result,"1~importTechDataArrSet_c~",jsonarraytostr(returnJSONArr));
+}
+return sbtostring(result);
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+authorization = "";
+
+userInfo = bmql("select username, password from Integrations where site = $_system_company_name and service_name = 'RESTAPI' ");
+for data in userInfo {
+	username = get(data, "username");
+	password = get(data, "password");
+	authorization = "Basic "+encodebase64(username+":"+password);
+}
+endPoint="https://"+_system_company_name+".bigmachines.com/rest/v16/eCPQ/actions/_new_transaction";
+https://sitename.oracle.com/rest/v18/commerceDocumentsOraclecpqoTransaction/actions/_new_transaction
+headers = dict("string");
+put(headers, "Content-Type", "application/json");
+put(headers, "Accept", "application/json");
+put(headers , "Authorization", authorization);
+
+itemsJSONArr=jsonarray();
+requestBody=json();
+responseDict = urldatabypost(endPoint, jsontostr(requestBody), "ERROR", headers, true);
+print responseDict;	
+
+
+return "";
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retStr = "";
+arraysize = 1;
+indexrange = range(arraysize);
+resultJson = json();
+salesorderres = jsonarray();
+addspirresponseJson = json();
+for i in indexrange{
+
+	jsonput(resultJson, "serial_EIS_BVersion_c", "");
+	jsonput(resultJson, "bOM_EIS_BVersion_c", "");
+        jsonput(resultJson, "versionNumber_EIS_BVersion_c", "");
+        jsonarrayappend(salesorderres, resultJson);
+
+
+}
+
+retStr = commerce.aDDSPIRCOMMERCE_c("searchSO", "", "", "", "", "");
+retstr = retstr +"1~eISBOMVersions_c~"+jsonarrayrefid(salesorderres)+"|";
+retstr = retstr + "1~eISBOMVersion_SPIR_c~";
+return retStr;
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+resultSB = stringbuilder();
+result = jsonarray();
+
+recordSet = bmql("delete from CustomerFavorites Where UserLogin = $_system_user_login");
+for eachRecord in recordSet {
+	deletion_count_integer = get(eachRecord, "records_deleted");
+}
+sbappend(resultSB, "1", "~customerSearchAddToFavourites_c~", jsonarrayrefid(result), "|");
+return sbtostring(resultSB);
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+childrenJSONArr=jsonget(_bm_bom_instance,"children","jsonarray",jsonarray());
+
+childJSON=json();
+jsonput(childJSON,"partNumber","ACCESORY");
+jsonput(childJSON,"quantity","2");
+jsonput(childJSON,"isModel","false");
+jsonput(childJSON,"explodedQuantity","2");
+jsonput(childJSON,"variableName","PUMPSET>ACCESORY");
+jsonput(childJSON,"modelPath","");
+jsonput(childJSON,"sequenceIndex","0");
+jsonput(childJSON,"conditionIndex","0");
+
+definitionJSON = json();
+jsonput(definitionJSON ,"Optional","");
+jsonput(definitionJSON ,"ModelPath","");
+jsonput(definitionJSON ,"ItemType","Standard Item");
+jsonput(definitionJSON ,"includedInBasePrice","");
+jsonput(definitionJSON ,"ItemId","PUMPSET>ACCESORY");
+jsonput(definitionJSON ,"SequenceNum",4);
+
+jsonput(childJSON,"definition",definitionJSON );
+
+grandChildrenJSONArr=jsonarray();
+jsonput(childJSON,"children",grandChildrenJSONArr);
+
+jsonarrayappend(childrenJSONArr, childJSON);
+
+return _bm_bom_instance;
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                              10.jsonarrayappend() in json
+															  
+Appends a value to the end of a JSON array.
+
+
+Syntax:
+<ValueType> jsonarrayappend(JsonArray jsonarrayIdentifier, <ValueType> value)
+
+Behaviour/Example:
+
+1. Appends a given value to the end of a JSON array.
+
+2. The appended value is returned.
+
+Example:
+
+jsonArrObj = jsonarray();
+
+appIntVal = jsonarrayappend(jsonArrObj,1);
+print appIntVal;
+//Output: 1
+
+appStrVal = jsonarrayappend(jsonArrObj,"str");
+print appStrVal;
+//Output: str
+
+print jsonArrObj;
+//Output: [1,"str"]
+															  
+resultJSONArr = jsonarray();
+resultJSONObj = json();
+recordSet = bmql("SELECT * FROM SAPPricingAttributes ORDER BY OrderNum");
+for record in recordSet {
+			type = get(record, "Type");
+			name = get(record, "Name");
+jsonput(resultJSONObj, "type_pricingElements_ecpq_l", type);
+jsonput(resultJSONObj, "name_pricingElements_ecpq_l", name);
+
+jsonarrayappend(resultJSONArr, resultJSONObj)
+}
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+codeDescriptionDict=dict("string");
+results=bmql("select Code,Description from FieldExchangeCode");
+for eachRec in results{
+	put(codeDescriptionDict,get(eachRec,"Code"),get(eachRec,"Description"));
+}
+loopJSONArr=jsonarray();
+highestArrSize=0;
+for line in transactionLine{
+	if(line._parent_doc_number <> ""){
+		data = getconfigattrvalue(line._parent_doc_number,"pumpDetailsFromHydraulicEngine_PF");
+		if((NOT isnull(data)) AND data <> "null" AND data <> "" AND find(data,"configurationInfo") <> -1){			
+			dataJSON=json(data);
+			fecsJSONArr=jsonpathgetsingle(dataJSON,"$..fecs","jsonarray",jsonarray());
+			arrSize=jsonarraysize(fecsJSONArr);
+			if(arrSize>highestArrSize){
+				highestArrSize=arrSize;
+			}
+			jsonarrayappend(loopJSONArr,fecsJSONArr);
+		}		
+	}
+}
+arrSize=jsonarraysize(loopJSONArr);
+
+return "";
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+returnSB = stringbuilder();
+if (input<>"returnBSID") {
+	sbappend(returnSB, "https://", _system_supplier_company_name, ".bigmachines.com/commerce/transaction/eCPQ/");
+}
+
+debug = true;
+newBSID = "";
+
+baseURL = "https://" + _system_supplier_company_name + ".bigmachines.com/rest/v18";
+copyURL = baseURL + "/commerceDocumentsECPQTransaction/" + _system_buyside_id + "/actions/_copy_transaction";
+
+headers = dict("string");
+put(headers, "Content-Type", "application/json");
+
+fields = jsonarray();
+jsonarrayappend(fields, "transactionID_t");
+
+lineFields = jsonarray();
+jsonarrayappend(lineFields, "_document_number");
+jsonarrayappend(lineFields, "_parent_doc_number");
+
+queryDef = json();
+jsonput(queryDef, "fields", lineFields);
+
+childDef = json();
+jsonput(childDef, "name", "transactionLine");
+jsonput(childDef, "queryDef", queryDef);
+
+childDefArr = jsonarray();
+jsonarrayappend(childDefArr, childDef);
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+sb=stringbuilder();
+inputPartsArr=jsonarray();
+for line in transactionLine{
+	if(line._part_number == "" AND line.lineInfoJSON_l_c <> ""){		
+		lineJSONArr=jsonarray(line.lineInfoJSON_l_c);
+		if(jsonarraysize(lineJSONArr) > 0){
+			loopSize=jsonarraysize(lineJSONArr);
+			loopArr=range(loopSize);			
+			for each in loopArr{
+				eachPartJSON=jsonarrayget(lineJSONArr,each,"json");				
+				jsonput(eachPartJSON,"parentDocNumber",line._document_number);
+				
+				sbappend(sb,line._document_number,"~lineInfoJSON_l_c~|");
+				
+				jsonarrayappend(inputPartsArr,eachPartJSON);	
+			}			
+		}
+	}
+}
+if(jsonarraysize(inputPartsArr) > 0){	
+	resultArray = addpartstotransaction(inputPartsArr, "_default_price_book");
+	print resultArray ;
+}
+return sbtostring(sb);
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+req = json();
+
+jsonput(req,"flow",util.convertUnit("VF", "USgpm", "USgpm", flow, Sgravity));
+jsonput(req,"head",head);
+jsonput(req,"frequency",frequency);
+
+selectedProductLines = jsonarray();
+productLineSelection = json();
+for item in prodline{
+	jsonput(productLineSelection,"productLineCode",item);
+	jsonarrayappend(selectedProductLines,productLineSelection);
+}
+jsonput(req,"selectedProductLineInfos",selectedProductLines);
+
+
+
+request = jsontostr(req);
+return request;
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+jsonArraSize = jsonarraysize(jsonArrObj);
+iterator = string[jsonArraSize];
+retJsonArr = jsonarray();
+i = 0;
+for each in iterator {
+    jsonObj = jsonarrayget(jsonArrObj, i, "json");
+    attribute = jsonget(FilterJsonObj, "attribute");
+    value = jsonget(FilterJsonObj, "value","string");
+    operator = jsonget(FilterJsonObj, "operator");
+    attrVal = jsonget(jsonObj, attribute,"string");
+    if (isnumber(value) and isnumber(attrVal)) {
+        if (operator == "=") {
+            if (atof(attrVal) == atof(value)) {
+                jsonarrayappend(retJsonArr, jsonObj);
+            }
+        }
+        if (operator == "<") {
+            if (atof(attrVal) < atof(value)) {
+                jsonarrayappend(retJsonArr, jsonObj);
+            }
+        }
+        if (operator == ">") {
+            if (atof(attrVal) > atof(value)) {
+                jsonarrayappend(retJsonArr, jsonObj);
+            }
+        }
+    } else {
+        if (operator == "=") {
+            if (attrVal == value) {
+                jsonarrayappend(retJsonArr, jsonObj);
+            }
+        }
+        if (operator == "<") {
+            if (attrVal < value) {
+                jsonarrayappend(retJsonArr, jsonObj);
+            }
+        }
+        if (operator == ">") {
+            if (attrVal > value) {
+                jsonarrayappend(retJsonArr, jsonObj);
+            }
+        }
+    }
+    i = i + 1;
+}
+return retJsonArr;
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+result=json();
+print "Check for classification "+classificationDescription_dimension;
+dimensionData=bmql("select * from DIMENSION_TECHNICAL where Classification=$classificationDescription_dimension");
+print dimensionData;
+jsonArrayData=jsonarray();
+image="";
+i=0;
+for record in dimensionData{
+    jsonData=json();
+    jsonput(jsonData,"DisplayName",get(record,"DisplayName"));
+    jsonput(jsonData,"AttrVariableName",get(record,"AttrVariableName"));
+    jsonput(jsonData,"UOMVariableName",get(record,"UOMVariableName"));
+    image=get(record,"Image");
+    jsonarrayappend(jsonArrayData,jsonData);
+    i=i+1;
+}
+
+jsonput(result,"total",i);
+jsonput(result,"image",image);
+jsonput(result,"data",jsonArrayData);
+
+return jsontostr(result);
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+childrenJSONArr=jsonget(_bm_bom_instance,"children","jsonarray",jsonarray());
+
+childJSON=json();
+jsonput(childJSON,"partNumber","ACCESORY");
+jsonput(childJSON,"quantity","2");
+jsonput(childJSON,"isModel","false");
+jsonput(childJSON,"explodedQuantity","2");
+jsonput(childJSON,"variableName","PUMPSET>ACCESORY");
+jsonput(childJSON,"modelPath","");
+jsonput(childJSON,"sequenceIndex","0");
+jsonput(childJSON,"conditionIndex","0");
+
+definitionJSON = json();
+jsonput(definitionJSON ,"Optional","");
+jsonput(definitionJSON ,"ModelPath","");
+jsonput(definitionJSON ,"ItemType","Standard Item");
+jsonput(definitionJSON ,"includedInBasePrice","");
+jsonput(definitionJSON ,"ItemId","PUMPSET>ACCESORY");
+jsonput(definitionJSON ,"SequenceNum",4);
+
+jsonput(childJSON,"definition",definitionJSON );
+
+grandChildrenJSONArr=jsonarray();
+jsonput(childJSON,"children",grandChildrenJSONArr);
+
+jsonarrayappend(childrenJSONArr, childJSON);
+
+return _bm_bom_instance;
+
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+                                                              11.jsonarrayget() in json
+															  
+Returns a JSON array object value at a given index.
+
+
+Syntax:
+<ValueType> jsonarrayget(JsonArray jsonArrayIdentifier, Integer index [, String valueType])
+
+Behaviour/Example:
+
+1. Returns the value from a JSON array object at a given index.
+
+2. The valueType parameter is optional.
+
+3. The returned value is converted to a data type equal to the valueType parameter, which is String by default.
+
+4. An error is thrown if:
+    (a) the given index is not available.
+    (b) the returned value could not be converted to the data type of valueType.
+
+Example:
+
+str = "[\"mystring\",10,2.9,[\"v1\",\"v2\"],true,{\"key7\":\"val7\",\"key8\":\"val8\"}]";
+jsonArrObj = jsonarray(str);
+
+/* Get string (two parameters) */
+valStr1 = jsonarrayget(jsonArrObj,0);
+print valStr1;
+//Output: mystring
+
+/* Get string (three parameters) */
+valStr2 = jsonarrayget(jsonArrObj,0,"string");
+print valStr2;
+//Output: mystring
+
+/* Get integer */
+valInt = jsonarrayget(jsonArrObj,1,"integer");
+print valInt;
+//Output: 10
+
+/* Get float */
+valFloat = jsonarrayget(jsonArrObj,2,"float");
+print valfloat;
+//Output: 2.9
+
+/* Get boolean */
+valBool = jsonarrayget(jsonArrObj,4,"boolean");
+print valBool;
+//Output: true
+
+/* Get jsonarray */
+valJsonArr = jsonarrayget(jsonArrObj,3,"jsonarray");
+print valJsonArr;
+//Output: ["v1","v2"]
+
+/* Get json */
+valJson = jsonarrayget(jsonArrObj,5,"json");
+print valJson;
+//Output: {"key7":"val7","key8":"val8"}
+															  
+//check existing data if there are already pre-existing customer default
+customerDataRecordset = bmql("select SAPID,SalesOrg,DefaultCustomer from CustomerFavorites where UserLogin=$_system_user_login");
+defaultCustExist = false;
+sapid = "";
+salesOrg = "";
+for rec in customerDataRecordset{
+	defCust = get(rec,"DefaultCustomer");
+	if(NOT ISNULL(defCust) AND defCust <> "" AND upper(defCust) == "TRUE"){
+		defaultCustExist = true;
+		sapid = get(rec,"SAPID");
+		salesOrg = get(rec,"SalesOrg");
+		break;
+	}
+}
+if(defaultCustExist){
+	uncheckTabData = bmql("modify CustomerFavorites set DefaultCustomer = 'FALSE' where SAPID=$sapid AND SalesOrg=$salesOrg AND UserLogin=$_system_user_login");
+}
+updateData = (customerSearchAddToFavourites_c);
+index = range(jsonarraysize(updateData));
+for i in index{
+	currJson = jsonarrayget(updateData, i,"json");
+	if(jsonget(currJson,"defaultCustomerCustResult_ecpq_c","boolean") == true){
+		sapid = jsonget(currJson,"sAPCustResult_ecpq_c","string");
+		salesOrg = jsonget(currJson,"salesOrgCustResult_ecpq_c","string");
+		checkTabData = bmql("modify CustomerFavorites set DefaultCustomer = 'TRUE' where SAPID=$sapid AND SalesOrg=$salesOrg AND UserLogin=$_system_user_login")
+		break;
+	}
+}
+return "";
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+ret  = "";
+if(NOT isnull(pumpTechnicalDocumentsArraySet_c)){
+	gaDrawing = jsonget(json(jsonarrayget(pumpTechnicalDocumentsArraySet_c,0)), "gADrawing_c");
+	if(gaDrawing == "true")
+	{
+	  ret = commerce.populateGenerate3DModelArray_c("");
+	}
+}
+ret = commerce.populateGenerate3DModelArray_c("");
+str=commerce.saveTechnicalDocument_POC_Lib_c();
+return ret;
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+ret  = commerce.request3DModelsFromDriveWorks_POC_c("saveAndClose");
+if(NOT isnull(pumpTechnicalDocumentsArraySet_c)){
+	gaDrawing = jsonget(json(jsonarrayget(pumpTechnicalDocumentsArraySet_c,0)), "gADrawing_c");
+	
+	if(gaDrawing == "true")
+	{
+	  ret = commerce.request3DModelsFromDriveWorks_c("saveAndClose");
+	}
+}
+return ret + commerce.generatePumpTecDocs_c();
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+returnSB = stringbuilder();
+isQueueReasonFound = false;
+queueReviewReasonsSize = jsonarraysize(queueReviewReasons_t_c);
+queueReviewDict = dict("integer");
+if (queueReviewReasonsSize > 0) {
+	indices = range(queueReviewReasonsSize);
+	for index in indices {
+		arrRow = json();
+		arrRow = jsonarrayget(queueReviewReasons_t_c, index, "json");
+		orderRowNum = jsonget(arrRow, "orderRowNumber_qrr_c", "integer", 0);
+		reason = jsonget(arrRow, "reason_qrr_c", "string", "");
+		queueDictKey = string(orderRowNum) + reason;
+		put(queueReviewDict, queueDictKey, index);
+	}
+}
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+ret  = "";
+if(NOT isnull(pumpTechnicalDocumentsArraySet_c)){
+	gaDrawing = jsonget(json(jsonarrayget(pumpTechnicalDocumentsArraySet_c,0)), "gADrawing_c");
+	if(gaDrawing == "true")
+	{
+	  ret = commerce.populateGenerate3DModelArray_c("");
+	}
+}
+
+str=commerce.saveTechnicalDocument_c();
+return ret;
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+size =jsonarraysize(fileIntegrationSummary_array_t);
+if(size  > 0)
+{
+   arr = range(size);
+   for a in arr{
+      nexus = jsonget(json(jsonarrayget(fileIntegrationSummary_array_t,a)), "sendToNexus_fileIntSumArr_t");
+      if(nexus == "true")
+      {
+          drt = jsonget(json(jsonarrayget(fileIntegrationSummary_array_t,a)), "dRT_fileIntSumArr_t");
+          if(isnull(drt) OR drt == "")
+          {
+            return false;
+ 
+          }
+      }
+   }
+}
+return true;
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+bomFinalInstance = json();
+ischildren = jsonpathcheck(_bm_bom_instance,"$..children"); 
+if(ischildren)
+{
+children = jsonget(_bm_bom_instance, "children", "jsonarray"); 
+if(jsonarraysize(children)>0){
+bom1 = jsonarrayget(children, 0);
+print bom1 ;
+jsonpathremove(_bm_bom_instance, "$..children"); 
+print _bm_bom_instance ;
+valuePartNumber = jsonget(json(bom1) ,"partNumber");
+valueQty = jsonget(json(bom1) ,"quantity");
+valueVariableName = jsonget(json(bom1) ,"variableName");
+valueDef = jsonget(json(bom1) ,"definition");
+valSeq = jsonget(json(bom1) ,"SequenceNum");
+jsonput(_bm_bom_instance ,"partNumber",valuePartNumber ); 
+jsonput(_bm_bom_instance ,"quantity",valueQty ); 
+jsonput(_bm_bom_instance ,"variableName",valueVariableName ); 
+jsonput(_bm_bom_instance ,"definition",valueDef );
+jsonput(_bm_bom_instance ,"isModel",true); 
+jsonput(_bm_bom_instance ,"explodedQuantity",valueQty ); 
+jsonput(_bm_bom_instance ,"sequenceIndex",0); 
+jsonput(_bm_bom_instance ,"conditionIndex",0);
+jsonput(_bm_bom_instance ,"category","Sales"); 
+jsonput(_bm_bom_instance ,"currencyCode","USD");   
+}
+}
+return _bm_bom_instance ;
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                               12.jsonarrayremove in json
+
+Removes an object from a JSON array object at the given index and returns the size of the updated array object.
+
+
+Syntax:
+Integer jsonarrayremove(JsonArray jsonArrayIdentifier, Integer index)
+
+Behaviour/Example:
+
+1. Removes an object from a JSON array object at the given index.
+
+2. The size of the array object after the object is removed is returned.
+
+3. An error is thrown if the given index is not available.
+
+Example:
+
+str = "[1,\"2\",{\"key1\":10,\"key2\":\"val\"}]";
+jsonArrObj = jsonarray(str);
+
+remVal = jsonarrayremove(jsonArrObj,2);
+print remVal;
+//Output: 2
+
+print jsonArrObj;
+//Output: [1,"2"]
+															   
+jsonObj = json();
+
+if(NOT ISNULL(certificationsselected_array_ecpq_t))
+{
+	arraySize = jsonarraysize(certificationsselected_array_ecpq_t);
+	jsonIndices = Integer[arraySize];
+	if(arraySize > 0)
+	{
+		count = 0;
+		for index in jsonIndices{
+			certJSONobj = json();
+			certJSONobj = jsonarrayget(certificationsselected_array_ecpq_t, count, "json");
+			selectedcert = jsonget(certJSONobj, "select_certs2_ecpq_t", "Boolean");
+			if(selectedcert)
+			{
+				jsonarrayremove(certificationsselected_array_ecpq_t, count);
+			}
+			else 
+			{
+				count = count + 1;
+			}
+		}
+	}
+}
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+emptyArr = jsonarray();
+sb = stringbuilder();
+recordSet = bmql("select VariableName from RemoveFileAttachment");
+for r in recordSet{
+	variable = get(r, "VariableName");
+	sbappend(sb, "1~" + variable + "~|");
+}
+arraySize = jsonarraysize(fileIntegrationSummary_array_t);
+loopArr = range(arraySize);
+for i in loopArr{
+	jsonarrayremove(fileIntegrationSummary_array_t, 0);
+}
+sbappend(sb, "1~fileIntegrationSummary_array_t~" + jsonarrayrefid(fileIntegrationSummary_array_t));
+
+
+return sbtostring(sb);
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+if(inputfor == "DeleteSpir"){
+
+siteName = _system_supplier_company_name;
+transactionID = _system_buyside_id;
+
+getDelspirresponseJson = json();
+linesToDeleteJson = json();
+DeletDocNum = string[];
+SparePartArrSize= jsonarraysize(sPIRDETAIL_c);
+rangeIndex  = range(SparePartArrSize);	
+modelsToBeDeletedJsonArr = jsonarray();
+
+i=0;
+indexdict = dict("string");
+jsonObj = json();
+
+if(NOT ISNULL(sPIRDETAIL_c))
+{
+	arraySize = jsonarraysize(sPIRDETAIL_c);
+	jsonIndices = Integer[arraySize];
+	if(arraySize > 0)
+	{
+		count = 0;
+		for index in jsonIndices{
+			SPIRJSONobj = json();
+			SPIRJSONobj = jsonarrayget(sPIRDETAIL_c, count, "json");
+			selectedcert = jsonget(SPIRJSONobj , "select_result2_c", "Boolean");
+			
+			if(selectedcert){
+				if(jsonget(SPIRJSONobj , "spirdocNo_c", "string") <> "" AND NOT isnull(jsonget(SPIRJSONobj , "spirdocNo_c", "string")) AND lower(jsonget(SPIRJSONobj , "spirdocNo_c", "string")) <> "null"){			
+					docstodelete = "transactionLine/" + jsonget(SPIRJSONobj , "spirdocNo_c", "string"); 
+					jsonarrayappend(modelsToBeDeletedJsonArr, docstodelete);						
+				}					
+				jsonarrayremove(sPIRDETAIL_c, count);
+			}
+			else 
+			{
+				count = count + 1;
+			}
+		}
+	}
+}
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+resultSB = stringbuilder();
+result = jsonarray();
+indexArray = range(customerSearchAddToFavouritesArrayControl_c);
+for index in indexArray{
+	retJson = jsonarrayget(customerSearchAddToFavourites_c, index, "json");
+    
+    if(jsonpathcheck(retJson , "$..selectCustResult_ecpq_c")){
+        sel = jsonget(retJson,"selectCustResult_ecpq_c","string"); 
+        
+        if(sel == "true"){ 
+			sapID = jsonget(retJson , "sAPCustResult_ecpq_c", "string");
+			salesOrg = jsonget(retJson , "salesOrgCustResult_ecpq_c", "string");	
+			
+			jsonarrayremove(customerSearchAddToFavourites_c,index); //removing the row from arrayset
+			sbappend(resultSB, "1~removeFromFavoritesPopup_ecpq_c~true|"); // Added by Dheeraj for BL # 44305
+			recordSet = bmql("delete from CustomerFavorites where SAPID = $sapID AND SalesOrg = $salesOrg AND UserLogin = $_system_user_login"); //removing the record from data table
+			for eachRecord in recordSet{
+				deletion_count_integer = get(eachRecord, "records_deleted");
+			}
+			break;
+		}
+	}
+}
+sbappend(resultSB, "1", "~customerSearchAddToFavourites_c~", jsonarraytostr(customerSearchAddToFavourites_c), "|");
+
+return sbtostring(resultSB);
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+retStr = "";
+siteName = _system_supplier_company_name;
+transactionID = _system_buyside_id;
+print sPIRDETAIL_c;
+
+docarray = string[];
+modelsToBeDeletedJsonArr = jsonarray();
+linesToDeleteJson = json();
+selectedTPI = "";
+updateBOMJSON = json();
+
+BOMresultarr = jsonarray();
+k=0;
+
+
+if(NOT ISNULL(eSIPR_c))
+{
+	arraySize = jsonarraysize(eSIPR_c);
+	jsonIndices = Integer[arraySize];
+	if(arraySize > 0)
+	{
+		count = 0;
+		for index in jsonIndices{
+			certJSONobj = json();
+			certJSONobj = jsonarrayget(eSIPR_c, count, "json");
+			selectedcert = jsonget(certJSONobj, "select_ESIPR_c", "Boolean");
+			if(selectedcert)
+			{
+				jsonarrayremove(eSIPR_c, count);
+			}
+			else 
+			{
+				count = count + 1;
+			}
+		}
+	}
+}
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                       
+													                 13.jsonarraysize in json
+
+Returns the size of a JSON array.
+
+
+Syntax:
+Integer jsonarraysize(JsonArray jsonarrayIdentifier)
+
+Behaviour/Example:
+
+1. Returns the size of a JSON array.
+
+Example:
+
+jsonArrObj1 = jsonarray();
+
+arraySize1 = jsonarraysize(jsonArrObj1);
+print arraySize1;
+//Output: 0
+
+str = "[1,\"2\",{\"key1\":10,\"key2\":\"val\"}]";
+jsonArrObj2 = jsonarray(str);
+
+arraySize2 = jsonarraysize(jsonArrObj2);
+print arraySize2;
+//Output: 3
+
+													  
+result = stringbuilder();
+
+sb = stringbuilder();
+
+approvalMasterJSON = json();
+if(approvalMasterString_t <> ""){
+	approvalMasterJSON = json(approvalMasterString_t);
+}
+
+eachLineJSON = jsonpathgetsingle(approvalMasterJSON,"$.REVISION#--" + string(approval_revision_submit_t),"json");
+
+eachLineArr = jsonkeys(eachLineJSON);
+
+for each in eachLineArr{
+
+	reasonJSON = jsonget(eachLineJSON,each,"json");
+	discountJSONArr = jsonget(reasonJSON,"pricingdiscountapproval","jsonarray");
+	
+	if(NOT(ISNULL(discountJSONArr))){
+		indices = range(jsonarraysize(discountJSONArr));
+		for eachIndex in indices{
+			eachApproverJSON = jsonarrayget(discountJSONArr,eachIndex,"json");
+			eachApproverLogin = jsonget(eachApproverJSON,"USER_ID","string");
+			eachApproverType = jsonget(eachApproverJSON,"ApprovalType","string");
+			approvalDetails = "1~"+ eachApproverLogin + "~" + _system_company_name;
+			if((eachApproverType == "Pricing_level2" OR eachApproverType == "Markup_level2") and find(sbtostring(result),approvalDetails)==-1){
+				sbappend(result,"1~",eachApproverLogin,"~",_system_company_name,"|");
+			}
+		}
+	}
+}
+
+resultStr = sbtostring(result);
+resultStr = substring(resultStr,0,len(resultStr)-1);
+
+return resultStr;
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+customerDataRecordset = bmql("select SAPID,SalesOrg,DefaultCustomer from CustomerFavorites where UserLogin=$_system_user_login");
+defaultCustExist = false;
+sapid = "";
+salesOrg = "";
+for rec in customerDataRecordset{
+	defCust = get(rec,"DefaultCustomer");
+	if(NOT ISNULL(defCust) AND defCust <> "" AND upper(defCust) == "TRUE"){
+		defaultCustExist = true;
+		sapid = get(rec,"SAPID");
+		salesOrg = get(rec,"SalesOrg");
+		break;
+	}
+}
+if(defaultCustExist){
+	uncheckTabData = bmql("modify CustomerFavorites set DefaultCustomer = 'FALSE' where SAPID=$sapid AND SalesOrg=$salesOrg AND UserLogin=$_system_user_login");
+}
+updateData = (customerSearchAddToFavourites_c);
+index = range(jsonarraysize(updateData));
+for i in index{
+	currJson = jsonarrayget(updateData, i,"json");
+	if(jsonget(currJson,"defaultCustomerCustResult_ecpq_c","boolean") == true){
+		sapid = jsonget(currJson,"sAPCustResult_ecpq_c","string");
+		salesOrg = jsonget(currJson,"salesOrgCustResult_ecpq_c","string");
+		checkTabData = bmql("modify CustomerFavorites set DefaultCustomer = 'TRUE' where SAPID=$sapid AND SalesOrg=$salesOrg AND UserLogin=$_system_user_login");
+		break;
+	}
+}
+return "";
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+returnSB = stringbuilder();
+resultJsonarray = jsonarray();
+getprice = "0.0";
+selectedDoc = _system_selected_document_number;
+QHArrSize= jsonarraysize(priceIncreaseArray_P11_QH_c);
+		indices = range(QHArrSize);
+		i =0;		
+	for index in indices {
+		
+		P11QHrow= jsonarrayget(priceIncreaseArray_P11_QH_c, index, "json");		
+		print P11QHrow;
+		if( NOT isnull(jsonget(P11QHrow, "select_P11_QH_c", "string")) AND jsonget(P11QHrow, "select_P11_QH_c", "string") <> "null"  )
+		{	
+			if(jsonget(P11QHrow, "select_P11_QH_c", "boolean") == true){
+				//selectedserial  = jsonget(searchSOrow, "serial_SOarr_c", "string");
+				
+				getprice = jsonget(P11QHrow, "listPriceAfterPriceIncrease_P11_QH_c", "string");
+				
+				break;
+			}
+			
+		}
+		jsonarrayappend(resultJsonarray , searchSOrow);  
+		i = i+1;
+	}
+print getprice ;
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+if(pOFileAttachment_t_c<>"")
+{
+	if(jsonarraysize(associatedSealQuotes_array_t_c)>0)
+	{
+		//test=commerce.associateSealQuoteUpdates_c("save");
+		poSync=false;
+		index=range(jsonarraysize(associatedSealQuotes_array_t_c));
+		for i in index{
+			row=jsonarrayget(associatedSealQuotes_array_t_c,i,"json");
+			select=jsonget(row,"select_sealQuoteArry_c","boolean");
+			transactionID=jsonget(row,"transactionId_sealQuoteArry_c","string");
+			if(select AND transactionID<>"")
+			{
+				posync=true;
+				fileDetails=getattachmentdata(pOFileAttachment_t_c);
+				response=util.saveAttachmentsToTransaction("1","purchaseOrder_attachment_ecpq_t", get(fileDetails,"filename","string"), get(fileDetails,"filecontent","string"), transactionID);
+			}
+		}
+	}
+}
+else
+{
+	throwerror("Please select file to upload to seal quotes");
+}
+return "";
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+returnSB = stringbuilder();
+isQueueReasonFound = false;
+queueReviewReasonsSize = jsonarraysize(queueReviewReasons_t_c);
+queueReviewDict = dict("integer");
+if (queueReviewReasonsSize > 0) {
+	indices = range(queueReviewReasonsSize);
+	for index in indices {
+		arrRow = json();
+		arrRow = jsonarrayget(queueReviewReasons_t_c, index, "json");
+		orderRowNum = jsonget(arrRow, "orderRowNumber_qrr_c", "integer", 0);
+		reason = jsonget(arrRow, "reason_qrr_c", "string", "");
+		queueDictKey = string(orderRowNum) + reason;
+		put(queueReviewDict, queueDictKey, index);
+	}
+}
+queueDictKeyArr = keys(queueReviewDict);
+
+isOrderSubmitInProcess = false;
+associatedOrderSize = jsonarraysize(associatedERPOrders_array_c);
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+if (reviewPriceChangesPopupFlag_c) {
+	updateCustNetPriceFound = false;
+	arrSize = jsonarraysize(reviewPriceChanges_array_c); 
+	if (arrSize > 0) {
+		indices = range(arrSize);
+		for index in indices {
+			arrRow = json();
+			arrRow = jsonarrayget(reviewPriceChanges_array_c, index, "json");
+			updateCustNetPrice = jsonget(arrRow, "updateCustNetPrice_rpc_c", "boolean", false);
+			if (updateCustNetPrice) {
+				updateCustNetPriceFound = true;
+				break;
+			}
+		}
+	}
+	if (updateCustNetPriceFound) {
+		return false; // unhide
+	}
+}
+
+return true;
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+size =jsonarraysize(fileIntegrationSummary_array_t);
+if(size  > 0)
+{
+   arr = range(size);
+   for a in arr{
+      nexus = jsonget(json(jsonarrayget(fileIntegrationSummary_array_t,a)), "sendToNexus_fileIntSumArr_t");
+      if(nexus == "true")
+      {
+          drt = jsonget(json(jsonarrayget(fileIntegrationSummary_array_t,a)), "dRT_fileIntSumArr_t");
+          if(isnull(drt) OR drt == "")
+          {
+            return false;
+ 
+          }
+      }
+   }
+}
+return true;
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retStr = stringbuilder();
+approverEmail = "";
+
+if (_system_supplier_company_name=="devflowserve" OR _system_supplier_company_name=="sitflowserve") {
+	approverEmail = testApprovalEmail_ecpq_t;
+	sbappend(retStr, approverEmail);
+}
+
+else {
+	arrSize = jsonarraysize(selectedApproversArray_eCPQ_t);
+	indices = range(arrSize);
+	count = 0;
+	for index in indices {
+		selectApprJSON = json();
+		selectApprJSON = jsonarrayget(selectedApproversArray_eCPQ_t, count, "json");
+		approverSelected = jsonget(selectApprJSON, "select_selectedApproversArray_eCPQ_t", "boolean");
+		if (approverSelected) {
+			approverEmail = jsonget(selectApprJSON, "approverEmail_selectedApproversArray_eCPQ_t", "string");
+			sbappend(retStr, approverEmail, ",");
+		}
+		count = count + 1;
+	}
+}
+
+return sbtostring(retStr);
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+ret = string[];
+ret2 = string[];
+if (CP_couplingString == "[]"){
+	ret2[0]="-";
+	return ret2;
+}else{
+	ConfigurationJson = jsonarray(CP_couplingString);
+	arraySize = range(jsonarraysize(ConfigurationJson));
+	countno = jsonarraysize(ConfigurationJson);
+	
+	print countno;
+	for each in arraySize{
+		localJson = jsonarrayget(ConfigurationJson, each);
+		localJsonObj = json(localJson);
+		//print localJsonObj;
+		ret1 = jsonget(localJsonObj,"OperationModel");
+		
+		append(ret,ret1);
+	
+	}
+print ret;
+}
+return ret;
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+return util.genericFunctionforSAPIntegration_ECPQ("ESPIR", inputJson2_ESPIR, "");
+company=util.mySupplierCompany_util();
+jsondata = "";
+url="https://"+lower(company)+".bigmachines.com/bmfsweb/"+lower(company)+"/image/BOM_Structure.txt";
+urlData=urldata(url,"GET");
+attributeArray=string[];
+if(containskey(urlData,"Message-Body"))
+{
+    jsondata=get(urlData,"Message-Body");
+    jsonDataFromFile=jsonarray(jsonData);
+    jsonLength=jsonarraysize(jsonDataFromFile);
+    index=range(jsonLength);
+    for i in index{
+        data=json(jsonarrayget(jsonDataFromFile,i));
+        keys=jsonkeys(data);
+        if(findinarray(keys,"type")<>-1)
+        {
+        	type=jsonget(data,"type");
+        	if(type=="Float" OR type=="Integer")
+            	{
+            		append(attributeArray,jsonget(data,"id"));
+            	}
+        }
+    }
+}
+result = json(jsondata);
+return result;
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                                  14.jsonpathremove in json
+
+Removes the value(s)/object(s) corresponding to a given JSON path from a JSON object and returns a boolean value.
+
+
+Syntax:
+Boolean jsonpathremove(Json jsonIdentifier, String jsonPath)
+
+Behaviour/Example:
+
+1. Removes the value(s)/object(s) from a JSON object corresponding to a given JSON path.
+
+2. true is returned if the node(s) corresponding to the given path is successfully removed.
+
+3. false is returned if a node corresponding to the given path could not be found.
+
+4. If there are multiple JSON path nodes corresponding to the given path, all corresponding nodes are removed.
+
+5. An exception is thrown if the JSON path syntax is not correct.
+
+6. Because this function supports object references, caution is recommended while removing objects (JSON, JSON array).
+
+Example:
+
+str = "{\"key1\":null,\"key2\":\"str\",\"key3\":90}";
+jsonObj = json(str);
+
+remVal1 = jsonpathremove(jsonObj,"$..key1");
+print remVal1;
+//Output: true
+
+print jsonObj;
+//Output: {"key2":"str","key3":90}
+
+remVal2 = jsonpathremove(jsonObj,"$..key999");
+print remVal2;
+//Output: false
+
+print jsonObj;
+//Output: {"key2":"str","key3":90}
+
+
+result=stringbuilder();
+authorization = "";
+baseUrl="https://"+ _system_company_name +".bigmachines.com/rest/v16/commerceDocumentsECPQTransaction";
+userInfo = bmql("select username, password from Integrations where site = $_system_company_name and service_name = 'RESTAPI' ");
+for data in userInfo {
+	username = get(data, "username");
+	password = get(data, "password");
+	authorization = "Basic "+ encodebase64(username+":"+password);
+}
+headers = dict("string");
+put(headers, "Content-Type", "application/json");
+put(headers, "Accept", "application/json");
+put(headers, "Authorization", authorization);
+URL=baseUrl + "/"+relatedPumpQuote_c+"/transactionLine?q={sealReferenceQuote_l_c:'"+_system_buyside_id+"'}&fields=lineNumber_ecpq_l,pumpDescriptionOnSeal_l_c";
+transactionLineList = urldata(URL, "GET", headers);
+print transactionLineList ;
+pumpLineList=jsonarray();	
+if ((containskey(transactionLineList, "Message-Body"))){			
+	partsArr=jsonarray();
+	lineResponseJson = json(get(transactionLineList, "Message-Body"));
+	print lineResponseJson;	
+	jsonpathremove(lineResponseJson, "$..links");			
+	transactionLineDocNumArray = jsonpathgetmultiple(lineResponseJson, ".items[?(@.lineNumber_ecpq_l)]");
+	transactionLineDocNumArraySize = jsonarraysize(transactionLineDocNumArray);               
+	transactionLineCountArr = range(transactionLineDocNumArraySize);
+	
+	
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+bomFinalInstance = json();
+ischildren = jsonpathcheck(_bm_bom_instance,"$..children"); 
+if(ischildren)
+{
+children = jsonget(_bm_bom_instance, "children", "jsonarray"); 
+if(jsonarraysize(children)>0){
+bom1 = jsonarrayget(children, 0);
+print bom1 ;
+jsonpathremove(_bm_bom_instance, "$..children"); 
+
+valuePartNumber = jsonget(json(bom1) ,"partNumber");
+valueQty = jsonget(json(bom1) ,"quantity");
+valueVariableName = jsonget(json(bom1) ,"variableName");
+valueDef = jsonget(json(bom1) ,"definition");
+valSeq = jsonget(json(bom1) ,"SequenceNum");
+jsonput(_bm_bom_instance ,"partNumber",valuePartNumber ); 
+jsonput(_bm_bom_instance ,"quantity",valueQty ); 
+jsonput(_bm_bom_instance ,"variableName",valueVariableName ); 
+jsonput(_bm_bom_instance ,"definition",valueDef );
+jsonput(_bm_bom_instance ,"isModel",true); 
+jsonput(_bm_bom_instance ,"explodedQuantity",valueQty ); 
+jsonput(_bm_bom_instance ,"sequenceIndex",0); 
+jsonput(_bm_bom_instance ,"conditionIndex",0);
+jsonput(_bm_bom_instance ,"category","Sales"); 
+jsonput(_bm_bom_instance ,"currencyCode","USD");   
+}
+}
+return _bm_bom_instance ;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+if(operation=="refreshAttachments")
+{
+	headers = dict("string");
+	put(headers, "Content-Type", "application/json");
+	put(headers, "Accept", "application/json");
+	relatedSealQuotesDetails=jsonarray();
+	sealsQuotesLists=range(jsonarraysize(associatedSealQuotes_array_t_c));
+	for quote in sealsQuotesLists{
+		quoteDetails=jsonarrayget(associatedSealQuotes_array_t_c,quote,"json");
+		quoteNumber=jsonget(quoteDetails,"transactionId_sealQuoteArry_c");
+		URL=baseUrl + "/"+quoteNumber+"?fields=purchaseOrder_attachment_ecpq_t";
+		quoteResponse=urldata(URL, "GET", headers);
+		if ((containskey(quoteResponse, "Message-Body"))) {
+			responseJson = json(get(quoteResponse, "Message-Body"));	
+			jsonpathremove(responseJson, "$..links");
+			print responseJson;
+			if(jsonpathcheck(responseJson, "$.purchaseOrder_attachment_ecpq_t.fileName"))
+			{
+				fileName=jsonpathgetsingle(responseJson, "$.purchaseOrder_attachment_ecpq_t.fileName");
+				if(isnull(fileName))
+				{
+					fileName="";
+				}
+				jsonput(quoteDetails,"pOFileAttachment_sealQuoteArry_c",jsonpathgetsingle(responseJson, "$.purchaseOrder_attachment_ecpq_t.fileName"));
+				jsonarrayappend(relatedSealQuotesDetails,quoteDetails);
+				
+				
+			}
+		}
+	}
+	}
+	
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+documents = json();
+jsonput(documents, "mergeAndSplitOrdersFlag_t_c", "true");
+
+if (transactionType=="ORDER") {
+	jsonput(documents, "transactionType_c", "Order");
+	
+	seDetailsJSON = json();
+	jsonput(seDetailsJSON, "items", salesEngineerDetails_eCPQ_t);
+	jsonpathremove(seDetailsJSON,"$.._row_number"); 
+	jsonput(documents, "salesEngineerDetails_eCPQ_t", seDetailsJSON);
+	jsonput(documents, "quoteDisposition_ecpq_t", quoteDisposition_ecpq_t);
+	jsonput(documents, "quoteDispositionReason_ecpq_t", quoteDispositionReason_ecpq_t);
+	jsonput(documents, "quoteDispositionSubReason_ecpq_t", quoteDispositionSubReason_ecpq_t);
+	jsonput(documents, "rFPReceiveDate_ecpq_t", rFPReceiveDate_ecpq_t); // TS added 2/23/26 for BL 52579
+	jsonput(documents, "quoteDueDate_c", quoteDueDate_c); // TS added 2/23/26 for BL 52579
+	
+	actionURL = baseURL + "/commerceDocumentsECPQTransaction/" + newBSID + "/actions/initializeOrderTransaction_c";
+}
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+baseUrl="https://"+ _system_company_name +".bigmachines.com/rest/v16/commerceDocumentsECPQTransaction";
+userInfo = bmql("select username, password from Integrations where site = $_system_company_name and service_name = 'RESTAPI' ");
+for data in userInfo {
+	username = get(data, "username");
+	password = get(data, "password");
+	authorization = "Basic "+ encodebase64(username+":"+password);
+}
+headers = dict("string");
+put(headers, "Content-Type", "application/json");
+put(headers, "Accept", "application/json");
+put(headers, "Authorization", authorization);
+if(createdByQueue_c AND relatedPumpQuote_c<>"")
+{
+	URL=baseUrl + "/"+relatedPumpQuote_c+"?fields=_step_var_name";
+	quoteResponse=urldata(URL, "GET", headers);
+    	
+	if ((containskey(quoteResponse, "Message-Body"))) {
+		responseJson = json(get(quoteResponse, "Message-Body"));	
+		jsonpathremove(responseJson, "$..links");
+		print responseJson;
+		if(jsonpathcheck(responseJson, "$._step_var_name"))
+		{
+			pumpQuoteStatus=jsonpathgetsingle(responseJson,"$._step_var_name");
+			if(pumpQuoteStatus<>"presented")
+			{
+				print pumpQuoteStatus;
+				throwerror("Related Pump quote "+relatedPumpQuote_c+" is not presented to customer so you can not submit this quote for order");
+			}
+		}
+	}
+}
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+                                                                   15.jsonpathgetsingle() in json
+															  
+Returns the value corresponding to a given JSON path from a JSON object.
+
+
+Syntax:
+<ValueType> jsonpathgetsingle(Json jsonIdentifier, String jsonPath [, String valueType [, <ValueType> defaultValue]])
+
+Behaviour/Example:
+
+1. Returns the value from a JSON object corresponding to a given JSON path.
+
+2. The valueType and defaultValue parameters are optional.
+
+3. The returned value is converted to a data type equal to the valueType parameter, which is String by default.
+
+4. The defaultValue parameter is returned if the given JSON path is not found.
+
+5. null is returned if: the given JSON path is not found AND valueType is String, JSON, or JSON array AND defaultValue is not provided.
+
+6. An error is thrown if:
+    (a) there are multiple values corresponding to the given JSON path.
+    (a) the returned value could not be converted to the data type of valueType.
+    (b) the defaultValue parameter's data type is not the same as valueType parameter.
+    (c) the given JSON path is not found AND valueType is Integer, Float, or Boolean AND defaultValue is not provided.
+
+Example:
+
+str = "{\"store\":{\"book\":[{\"category\":\"reference\",\"author\":\"Nigel Rees\"},{\"category\":\"fiction\",\"author\":\"Evelyn Waugh\"}]},\"expensive\":10}";
+jsonObj = json(str);
+
+catArray = jsonpathgetsingle(jsonObj,"$.store.book[0]");
+print catArray;
+//Output: {"category":"reference","author":"Nigel Rees"}
+
+expenseInt = jsonpathgetsingle(jsonObj,"$.expensive","integer");
+print expenseInt;
+//Output: 10
+
+expenseStr = jsonpathgetsingle(jsonObj,"$.expensive","string");
+print expenseStr;
+//Output: 10
+
+title = jsonpathgetsingle(jsonObj,"$.store.book[0].title","string");
+print title;
+//Output: null
+
+price = jsonpathgetsingle(jsonObj,"$.store.book[0].price","float");
+print price;
+//An error is thrown because the JSON path is not found and valueType is float.
+
+firstBook = jsonpathgetsingle(jsonObj,"$.store.book[0]","json");
+print firstBook;
+//Output: {"category":"reference","author":"Nigel Rees"}
+
+defaultVal1 = jsonpathgetsingle(jsonObj,"$.store.book[100]","json",json());
+print defaultVal1;
+//Output: {}
+
+defaultVal2 = jsonpathgetsingle(jsonObj,"$.store.book[0].location","string","unknown");
+print defaultVal2;
+//Output: unknown
+
+
+															  
+
+if (NOT(qtyOutboardAPIPlanPerPump_ts_t_c > 0)) {
+	return true;
+}
+
+
+tsJSON = json();
+jsonput(tsJSON, "rows", technicalSurvey_array_c);
+reconfigDocNum = jsonpathgetsingle(tsJSON, "$.rows[?(@.select_ts_c==true)].outboardSystemDocNum_c", "string");
+if (NOT(isnull(reconfigDocNum)) AND reconfigDocNum<>"" AND isnumber(reconfigDocNum)) {
+	return true;
+}
+
+
+return false;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+tsJSON = json();
+jsonput(tsJSON, "rows", technicalSurvey_array_c);
+reconfigDocNum = jsonpathgetsingle(tsJSON, "$.rows[?(@.select_ts_c==true)].quenchSystemDocNum_ts_c", "string");
+
+if (NOT(isnull(reconfigDocNum)) AND reconfigDocNum<>"" AND isnumber(reconfigDocNum)) {
+	return commerce.configureModelRouting_c("RECONFIG_QUENCH_SYSTEM", reconfigDocNum);
+}
+
+return "https://" + _system_supplier_company_name + ".bigmachines.com/commerce/transaction/eCPQ/" + _system_buyside_id;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+if (NOT(qtyQuenchOrAtmosphericAPIPlanPerPump_ts_t_c > 0)) {
+	return true;
+}
+ 
+
+tsJSON = json();
+jsonput(tsJSON, "rows", technicalSurvey_array_c);
+reconfigDocNum = jsonpathgetsingle(tsJSON, "$.rows[?(@.select_ts_c==true)].quenchSystemDocNum_ts_c", "string");
+if (isnull(reconfigDocNum) OR reconfigDocNum=="" OR NOT(isnumber(reconfigDocNum))) {
+	return true;
+}
+
+return false;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+sb = stringbuilder();
+approvalDetailsJson = json();
+
+if(approvalMasterString_t <> ""){
+	approvalDetailsJson = json(approvalMasterString_t);
+	approvalDetailsJsonRevision = jsonpathgetsingle(approvalDetailsJson,"$.REVISION#--" + string(approval_revision_submit_t),"string");
+	if(Not(isnull(approvalDetailsJsonRevision))){
+		if(find(approvalDetailsJsonRevision,"autosapapproval") > -1){
+			return true;
+		}
+	}
+			
+}
+return false;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+result = stringbuilder();
+
+approvalMasterJSON = json();
+if(approvalMasterString_t <> ""){
+	approvalMasterJSON = json(approvalMasterString_t);
+}
+
+eachLineJSON = jsonpathgetsingle(approvalMasterJSON,"$.REVISION#--" + string(approval_revision_submit_t),"json");
+
+eachLineArr = jsonkeys(eachLineJSON);
+
+reasonJSON = jsonget(eachLineJSON,"1","json");
+discountJSONArr = jsonget(reasonJSON,"autosapapproval","jsonarray");
+	if(NOT(ISNULL(discountJSONArr)) ){
+		indices = range(jsonarraysize(discountJSONArr));
+		
+		for Index in indices{
+			eachApproverJSON = jsonarrayget(discountJSONArr,Index,"json");
+			eachApproverLogin = jsonget(eachApproverJSON,"USER_ID","string");
+			sbappend(result,"1~",eachApproverLogin,"~",_system_company_name);
+		}
+	}
+return sbtostring(result);
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+if( (_action_calculateSizingParams == true OR triggerCalculateAction == true) AND (TRIM_SIZE_AUTO_LOCK == false))
+{
+	inputJson = json(VALVES_UI_CONTROL_JSON);
+	if((jsonpathgetsingle(inputJson, "$.SELECTED_FLUIDS_DETAILS.FLUID1.FluidDB", "string", "") == "STANDARD"
+	   or jsonpathgetsingle(inputJson, "$.SELECTED_FLUIDS_DETAILS.FLUID1.FluidDB", "string", "") == "CUSTOM")
+	   and jsonpathgetsingle(inputJson, "$.IsErrorPresent", "boolean", true) == false
+	)
+	{
+		return true;
+	}
+}
+return false;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+if(VALVE_SIZE == "Other")
+{
+	
+	if(SELECTED_FLUIDS_DETAILS <> "" and not isnull(SELECTED_FLUIDS_DETAILS))
+	{
+		inputJson = json(SELECTED_FLUIDS_DETAILS);
+		if(jsonpathcheck(inputJson,"$.FLUID1.State"))
+		{
+		
+			fluidState = jsonpathgetsingle(inputJson, "$.FLUID1.State", "string","");
+			if(upper(fluidState) == "GAS")
+			{
+				return false;
+			}
+		}
+	}
+}
+return true;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+codeDescriptionDict=dict("string");
+results=bmql("select Code,Description from FieldExchangeCode");
+for eachRec in results{
+	put(codeDescriptionDict,get(eachRec,"Code"),get(eachRec,"Description"));
+}
+loopJSONArr=jsonarray();
+highestArrSize=0;
+for line in transactionLine{
+	if(line._parent_doc_number <> ""){
+		data = getconfigattrvalue(line._parent_doc_number,"pumpDetailsFromHydraulicEngine_PF");
+		if((NOT isnull(data)) AND data <> "null" AND data <> "" AND find(data,"configurationInfo") <> -1){			
+			dataJSON=json(data);
+			fecsJSONArr=jsonpathgetsingle(dataJSON,"$..fecs","jsonarray",jsonarray());
+			arrSize=jsonarraysize(fecsJSONArr);
+			if(arrSize>highestArrSize){
+				highestArrSize=arrSize;
+			}
+			jsonarrayappend(loopJSONArr,fecsJSONArr);
+		}		
+	}
+}
+arrSize=jsonarraysize(loopJSONArr);
+
+return "";
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+ret = "";
+hydSelectionJSON = jsonarray();
+rawData = json();
+
+if(pumpDetailsFromHydraulicEngine_PF <> ""){
+	rawData = json(pumpDetailsFromHydraulicEngine_PF);
+	hydSelectionJSON = jsonpathgetsingle(json(pumpDetailsFromHydraulicEngine_PF), "$..entry","jsonarray");
+	ret = jsonpathgetsingle(json(pumpDetailsFromHydraulicEngine_PF), "$..entry[?(@.key == 'mounting')].value","string");
+
+}
+
+indices = range(jsonarraysize(hydSelectionJSON));
+for index in indices{
+	eachLineJSON = jsonarrayget(hydSelectionJSON,index,"json");
+	key = jsonget(eachLineJSON,"key","string");
+	if(key == "mounting"){
+		ret = jsonget(eachLineJSON,"value","string");
+		break;
+	}
+}
+
+return ret;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+inputJson = json(inputJsonStr);
+fluidDb = jsonpathgetsingle(inputJson,"$.SELECTED_FLUIDS_DETAILS.FLUID1.FluidDB","string","");
+if(upper(trim(fluidDb)) == "NIST")
+{
+	
+	inputJson = util.vlv_CalculateSgCorrectionNIST(inputJsonStr);
+}
+else
+{
+	inputJson = util.vlv_CalcSgCorrectionStd(inputJsonStr);
+}
+return inputJson;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+                                                            16.jsonarraycopy() in json
+																		
+Creates a copy of a JSON array object.
+
+
+Syntax:
+JsonArray jsonarraycopy(JsonArray jsonArrayIdentifier)
+
+Behaviour/Example:
+
+1. Creates a copy of a JSON array object.
+
+2. All objects in the array are copied and a similar hierarchy is created.
+
+3. Any changes made to the original JSON array object will not impact the copied JSON array object.
+
+Example:
+
+str = "[\"string\",1,2.3,{\"key1\":\"val1\"},[1,2,3],true,false]";
+jsonArrObj = jsonarray(str);
+
+copyObj = jsonarraycopy(jsonArrObj);
+print copyObj;
+//Output: ["string",1,2.3,{"key1":"val1"},[1,2,3],true,false]
+
+jsonarrayappend(jsonArrObj,"simple");
+jsonarrayremove(jsonArrObj,0);
+print jsonArrObj;
+//Output: [1,2.3,{"key1":"val1"},[1,2,3],true,false,"simple"]
+
+print copyObj;
+//Output: ["string",1,2.3,{"key1":"val1"},[1,2,3],true,false]
+			
+			
+searchType = "ClassList";
+classType = "200";
+language = "EN";
+pump = "X";
+All = "Y";
+classList = json();
+restPayload = json();
+classListjsonarray =jsonarray();
+newjsonarr = jsonarray();
+resultArr = jsonarray();
+totalNoOfRecords = 0;
+    jsonput(classList, "SearchType", searchType);
+    jsonput(classList, "ClassType", classType);
+    jsonput(classList, "Language", language);   
+    jsonput(classList, "All", all);
+    jsonput(classList, "Pump", pump);  
+    jsonput(restPayload, "Class", classList);
+
+    integrationInfo = dict("string");
+
+    //Integration Payload
+    integrationInfo = util.getIntegrationServerInfo_v1("GetSAPP11AttributeClassesList");
+    serviceURL = get(integrationInfo, "server_url");
+    userName = get(integrationInfo, "username");
+    password = get(integrationInfo, "password");
+    header = dict("string");
+    encodecredential = encodebase64(userName + ":" + password);
+    authStr = "Basic " + encodecredential;
+    put(header, "Authorization", authStr);
+    put(header, "Accept", "application/json");
+    put(header, "Content-Type", "application/json");
+    print integrationInfo;
+    print restPayload;
+    response = urldatabypost(serviceURL, jsontostr(restPayload), "ERROR", header, true);
+    if (find(response, "ERROR") == -1 OR find(response, "Error") == -1) {
+        responsePayload = json(response);
+        classListjsonarray = jsonget(responsePayload, "ClassList", "jsonarray");
+        totalNoOfRecords = jsonarraysize(classListjsonarray);
+	copyJsonarr = jsonarraycopy(classListjsonarray);
+	//newjsonarr =jsonarray();
+   	rageidx = range(totalNoOfRecords);
+	i = 0;
+	//“-pump” or “-pumpset”
+	for each in rageidx{
+		rowJ = jsonarrayget(copyJsonarr, i, "json");
+		desc =jsonget(rowJ, "Description", "string");
+		if(find (desc, "-pump") <> -1 OR find (desc, "-pumpset") <> -1){
+			jsonarrayappend(newjsonarr, rowJ);
+							
+		}
+		i = i + 1;
+        //totalNoOfRecords = jsonarraysize(classListjsonarray);
+            }
+        crit = json();
+	crit= json("{\"field\":\"ClassNumber\",\"order\":\"asc\", \"type\":\"string\"}");
+	critArray = jsonarray();
+	jsonarrayappend(critArray, crit);
+	resultArr = util.sortJSONArray(newjsonarr, critArray);
+         }
+        
+return jsonarraytostr(resultArr);
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+if(sealSizeUnit_OuterSeal <> prevSSOuter AND prevSSOuter <> ""){
+    sealSizeUnitOuterChanged = true;
+}
+print vaporPreUnitChanged;
+if (tempUnitChanged OR preUnitChanged OR vaporPreUnitChanged OR boreSizeUnitChanged OR boxDepthUnitChanged OR firstObsUnitChanged OR dbcUnitChanged OR studDiaUnitChanged OR shaftDiaUnitChanged) {
+    searchJSONarr = jsonget(json(searchResultJSONOBJ), "arrayData", "jsonarray");
+} elif(mS24DataJSONObj <> "") {
+    searchJSONarr = jsonarray(mS24DataJSONObj);
+}
+
+print searchJSONarr;
+
+totalNoOfRecords = jsonarraysize(searchJSONarr);
+copyJsonarr = jsonarraycopy(searchJSONarr);
+newjsonarr =jsonarray();
+
+if(removeIfBOMIsBlank){
+   rageidx = range(totalNoOfRecords);
+   i = 0;
+   j = 0;
+	for each in rageidx{
+		rowJ = jsonarrayget(copyJsonarr, i, "json");
+		if(sortBy == "BOM"){
+			if(jsonget(rowJ, "bom", "string") <> ""){
+				jsonarrayappend(newjsonarr, rowJ);				
+			}
+		}elif(sortBy == "jobNum"){	
+			if(jsonget(rowJ, "bom", "string") <> ""){
+				jsonarrayappend(newjsonarr, rowJ);				
+		        }
+		}elif(sortBy == "SealDwg"){	
+			if(jsonget(rowJ, "drawingNum", "string") <> ""){
+				jsonarrayappend(newjsonarr, rowJ);				
+		        }			
+		        }
+		}elif(sortBy == "pippingPlan"){	
+			if(jsonget(rowJ, "plan", "string") <> ""){
+				jsonarrayappend(newjsonarr, rowJ);				
+		        }
+		}elif(sortBy == "productFluid"){	
+			if(jsonget(rowJ, "prodFluid", "string") <> ""){
+				jsonarrayappend(newjsonarr, rowJ);				
+		        }
+		}
+			
+		i = i + 1;  
+           }
+           totalNoOfRecords = jsonarraysize(newjsonarr);
+           searchJSONarr = jsonarraycopy(newjsonarr);
+   
+print newjsonarr;	
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+result = json();
+resultjson = jsonarray();
+SelectedBOM = "";
+BOMarray = string[];
+rowJ = json();
+BOMfound = 0;
+if(jsonpathcheck(json(integrationProcessedResult), "$.SparePartInfo[0].PartNumber")){
+
+	n = 0;
+	for selected in select_result1{
+	print "AM here for ";
+	print  selected ;
+	print "#####################";
+		if(selected){
+		SelectedBOM = bOMArray_result1[n];
+		print "bOMArray_result1[n]";
+		print bOMArray_result1[n];
+		break;
+		}
+		n = n + 1;
+	}
+	print "SelectedBOM ";
+	print SelectedBOM ;
+	if(selectedBOMJson<> "") {
+	    selectionJSON = json(selectedBOMJson);
+	    SelectedBOM = jsonget(selectionJSON, "selectedBOM", "string", "");
+	 }
+	for eachbom in bOMArray_result1{
+		if(SelectedBOM == eachbom){
+		ResultJSONarr = jsonget(json(integrationProcessedResult), "SparePartInfo", "jsonarray");
+		copyJsonarr = jsonarraycopy(ResultJSONarr);
+		newjsonarr =jsonarray();
+		totalNoOfRecords = jsonarraysize(copyJsonarr);
+		arrayrange = range(totalNoOfRecords);
+		
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+erpjsonarry  =jsonarray();
+
+for rec in srcSystemArr{
+    param = string[];
+    attr = string[];
+    val = string[];
+    opr = string[];
+     erpJsonArr = jsonArr;
+    jsonArr1 = jsonarraycopy(jsonArr);
+    attr[0] = "sourceSystem";
+    val[0] = rec;//"8200";//bookingSite_PS;
+    opr[0] = "=";
+    dataTypeJson = json();
+    jsonput(dataTypeJson, "siteCode", "string");
+    jsonput(dataTypeJson, "itemDescription", "string");
+  
+    jsonArr1= util.filterJSONArrayV2(attr, val, opr, jsonArr, param, jsontostr(dataTypeJson));
+
+    LineItem = json();
+    Items = jsonarray();
+    input = json();
+    inputstr  = "";
+    indRange = range( jsonarraysize(jsonArr1));
+    PlantNumber ="";
+    siteCode ="";
+    for recc in indRange {
+        eachJSON =jsonarrayget(jsonArr1, recc,"json");
+        LineID = jsonget(eachJSON,"slNo");
+        partNumber= jsonget(eachJSON,"partNumber");
+        PlantNumber= jsonget(eachJSON,"shipFrom");
+        siteCode= jsonget(eachJSON,"siteCode2");
+
+        jsonput(LineItem, "LineID", jsonget(eachJSON,"slNo"));
+        jsonput(LineItem, "MaterialNumber", jsonget(eachJSON,"partNumber"));
+        jsonput(LineItem, "PlantNumber", jsonget(eachJSON,"shipFrom"));
+        jsonarrayappend(Items, LineItem);
+        jsonput(input, "items", Items);
+        inputstr = jsontostr(input);
+              
+    }
+    
+    if(debug){
+        print "Input payload";
+        print "rec: "+rec;
+        print "inputstr: "+inputstr;
+        print "siteCode: "+siteCode;
+    }
+    getLTDaysReturnStr = util.eRPInventoryCheck_ECPQ("Config", rec, inputstr,siteCode, "UPDATELTAVAILFETCHBOM");
+    if(debug){
+        print "getLTDaysReturnStr";
+        print getLTDaysReturnStr;
+    }
+    if(getLTDaysReturnStr == "1~changeSourceLocationMessage_ecpq_t~noSourceLocFound|" OR getLTDaysReturnStr == "1~changeSourceLocationMessage_ecpq_t~sapConnectionFailed|") {
+        getLTDaysReturnStr = "{}###{}###{}###{}";
+    }
+    if(getLTDaysReturnStr <> "{}" AND getLTDaysReturnStr <> "" AND NOT isnull(getLTDaysReturnStr)) {
+        responseSections = split(getLTDaysReturnStr, "###");
+           if(sizeofarray(responseSections) == 4) {
+               LTOutOfStockJson   = json(responseSections[0]);  
+               LTInStockJson      = json(responseSections[1]);  
+               InvAvailJson       = json(responseSections[2]);  
+               InvAvailOnHandJson = json(responseSections[3]);  
+        
+        
+            indRange = range( jsonarraysize(jsonArr1));
+            for recc in indRange {
+                eachJSON =jsonarrayget(jsonArr1, recc,"json");
+                partNumberKey= jsonget(eachJSON,"partNumber");
+                LTOutStock            = jsonget(LTOutOfStockJson, partNumberKey, "string");
+                LTInStock             = jsonget(LTInStockJson, partNumberKey, "string");
+                invAvailability       = jsonget(InvAvailJson, partNumberKey, "string");
+                invAvailabilityOnHand = jsonget(InvAvailOnHandJson, partNumberKey, "string");
+
+                erpjson =jsoncopy(eachJSON );
+                if(isnull(LTInStock) AND isnull(invAvailability) AND isnull(LTOutStock)){
+                    jsonput(erpjson ,"instockLT","-");
+                    jsonput(erpjson ,"invAvail","-");
+                    jsonput(erpjson ,"outOfStockLT","-");
+                }else{
+                    jsonput(erpjson ,"instockLT",LTInStock);
+                    jsonput(erpjson ,"invAvail",invAvailability);
+                    jsonput(erpjson ,"outOfStockLT",LTOutStock);
+                }
+
+                jsonarrayappend(erpjsonarry , erpjson );
+            }        
+        }      
+    }    
+}
+
+if(debug){
+    print "erpjsonarry ";
+    print erpjsonarry ;
+}
+
+if(hdrBookingSite <>"" AND bookingSite_PS==""){
+    param = string[];
+    attr = string[];
+    val = string[];
+    opr = string[];
+    jsonArr1 = jsonarraycopy(erpjsonarry);
+    jsonArr2 = jsonarraycopy(erpjsonarry);
+    attr[0] = "siteCode2";
+    val[0] = hdrBookingSite;//"8200";//bookingSite_PS;
+    opr[0] = "=";
+    dataTypeJson = json();
+    jsonput(dataTypeJson, "siteCode", "string");
+    jsonput(dataTypeJson, "itemDescription", "string");
+
+    jsonArr1= util.filterJSONArrayV2(attr, val, opr, erpjsonarry, param, jsontostr(dataTypeJson));
+	
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+                                                                17.jsonpathcheck() in json
+																		   
+Checks if a JSON path is found in a JSON object and returns a boolean value.
+
+
+Syntax:
+Boolean jsonpathcheck(Json jsonIdentifier, String jsonPath)
+
+Behaviour/Example:
+
+1. Checks if a JSON path is found in a JSON object.
+
+2. true is returned if the JSON path is found.
+
+3. false is returned if the JSON path is not found or if the JSON object is null.
+
+4. An error is thrown if the JSON path is invalid.
+
+Example:
+
+str = "{\"store\":{\"book\":[{\"category\":\"reference\",\"author\":\"Nigel Rees\"},{\"category\":\"fiction\",\"author\":\"Evelyn Waugh\"}]},\"expensive\":10}";
+jsonObj = json(str);
+
+isCatFound = jsonpathcheck(jsonObj,"$.store.book[0].category");
+print isCatFound;
+//Output: true
+
+isExpFound = jsonpathcheck(jsonObj,"$..expensive");
+print isExpFound;
+//Output: true
+
+isPriceFound = jsonpathcheck(jsonObj,"$..price");
+print isPriceFound;
+//Output: false
+
+jsonpathcheck(jsonObj,"...");
+//An error is thrown because the JSON path is invalid.
+
+
+											 
+returnSB = stringbuilder();
+dualUse_json = jsonget(inputJson,"dualUse_json","json",json());
+queueTypes = jsonget(inputJson,"queueTypes_c","string","");
+modelDocNum = jsonget(inputJson,"modelDocNum","string","");
+parentDocumentNumber = jsonget(inputJson,"parentDocumentNumber","string","");
+operatingModelLine = jsonget(inputJson,"operatingModel_l_c","string","");
+documentNumber = jsonget(inputJson,"_document_number","string","");
+SourceofLine_eCPQ_l = jsonget(inputJson,"SourceofLine_eCPQ_l","string","");
+partNumber_ecpq_l = jsonget(inputJson,"partNumber_ecpq_l","string","");
+
+if(jsontostr(dualUse_json) <> "{}" and jsontostr(dualUse_json) <> "" AND modelDocNum <> "") {
+	if(jsonpathcheck(dualUse_json, modelDocNum)) {
+		json_data = jsonget(dualUse_json, modelDocNum, "json");
+}
+}		
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+inputJson = json(inputJsonStr);
+if(inputJsonStr <> "")
+{
+	inputJson = json(inputJsonStr);
+	FfJson = json();
+	trimsForMaxSize = json();
+	dtTempBodySize = json();
+	ansiTrimValues = string[];
+	allRanksChecked = json();
+	isTrimFound = false;
+	
+	if
+	(
+		jsonpathcheck(inputJson, "$.ValveSizesToCheck")
+		and jsonpathcheck(inputJson, "$.SIZING_GRID_JSON.Cv_Table")
+		and jsonpathcheck(inputJson, "$.SIZING_GRID_JSON.GRID_DATA_INPUTS.P1")
+		and jsonpathcheck(inputJson, "$.SIZING_GRID_JSON.GRID_DATA_INPUTS.P2")
+		and jsonpathcheck(inputJson, "$.ConditionAndSuitableValveSize")
+		and jsonpathcheck(inputJson, "$.SIZING_GRID_JSON.TrimSizing")
+		and jsonpathcheck(inputJson, "$.ValveAndLargestTrim")
+	)
+	
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+bomFinalInstance = json();
+ischildren = jsonpathcheck(_bm_bom_instance,"$..children"); 
+if(ischildren)
+{
+children = jsonget(_bm_bom_instance, "children", "jsonarray"); 
+if(jsonarraysize(children)>0){
+bom1 = jsonarrayget(children, 0);
+
+print bom1 ;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+resultSB = stringbuilder();
+result = jsonarray();
+indexArray = range(customerSearchAddToFavouritesArrayControl_c);
+for index in indexArray{
+	retJson = jsonarrayget(customerSearchAddToFavourites_c, index, "json");
+    
+    if(jsonpathcheck(retJson , "$..selectCustResult_ecpq_c")){
+        sel = jsonget(retJson,"selectCustResult_ecpq_c","string"); 
+		
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+if(VALVE_SIZE == "Other")
+{
+	//print("hi");
+	if(SELECTED_FLUIDS_DETAILS <> "" and not isnull(SELECTED_FLUIDS_DETAILS))
+	{
+		inputJson = json(SELECTED_FLUIDS_DETAILS);
+		if(jsonpathcheck(inputJson,"$.FLUID1.State"))
+		{
+			//print("hi");
+			fluidState = jsonpathgetsingle(inputJson, "$.FLUID1.State", "string","");
+			if(upper(fluidState) == "GAS")
+			{
+				return false;
+			}
+		}
+	}
+}
+return true;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+result = json();
+resultjson = jsonarray();
+SelectedBOM = "";
+BOMarray = string[];
+rowJ = json();
+BOMfound = 0;
+if(jsonpathcheck(json(integrationProcessedResult), "$.SparePartInfo[0].PartNumber")){
+
+	n = 0;
+	for selected in select_result1{
+	print "AM here for ";
+	print  selected ;
+	print "#####################";
+		if(selected){
+		SelectedBOM = bOMArray_result1[n];
+		print "bOMArray_result1[n]";
+		print bOMArray_result1[n];
+		break;
+		}
+		n = n + 1;
+	}
+	
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+	
+result = "";
+previousDiscountCode = "";
+retStrBuilder = stringbuilder();
+for line in transactionLine {
+	if(storeLineAttributesValues_c <> ""){
+		linesInfo = jsonget(json(storeLineAttributesValues_c), "Lines", "json");
+		if(jsonpathcheck(linesInfo, "$..discountCode_c")){	
+			if(NOT(isnull(jsonget(linesInfo,line._document_number,"json")))){	
+				indiviudalLineJson = jsonget(linesInfo,line._document_number,"json");
+				previousDiscountCode = jsonget(indiviudalLineJson, "discountCode_c", "string");
+			}
+			sbappend(retStrBuilder, line._document_number,"~discountCode_c~",previousDiscountCode, "|");
+		}
+	}
+}
+sbappend(retStrBuilder, "1~discountCodePopupHeaderFlag_c~","false", "|");
+return sbtostring(retStrBuilder);
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+result = "";
+if(changeSrcLocationHTMLText_ecpq_t_c <> "" and (not isnull(changeSrcLocationHTMLText_ecpq_t_c)))
+{
+	inputJson = json(changeSrcLocationHTMLText_ecpq_t_c);
+	if(jsonpathcheck(inputJson, "$.HeadingHTML"))
+	{
+		result = jsonget(inputJson, "HeadingHTML");
+	}
+}
+return result;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+responseJson = json(fetchFullBOMJSON_FB_Seals);
+if(jsonpathcheck(responseJson,"$.Items") AND cartpopupflag_BOM_Seals == "fetchbom"){
+    return true;
+}
+return false;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+inputJson = json(DYN_SIZ_AND_TRIM);
+if(jsonpathcheck(inputJson,"$.ANSI_SIZES") and jsonpathcheck(inputJson,"$.dtTempBodySize") and PROJECT_STANDARD == "ANSI")
+{
+	return true;
+}
+if(jsonpathcheck(inputJson,"$.DIN_SIZES") and jsonpathcheck(inputJson,"$.dtTempBodySizeDin") and PROJECT_STANDARD == "DIN")
+{
+	return true;
+}
+return false;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                              18.jsonpathset() in json
+																		 
+																		 
+Updates all nodes corresponding to a given JSON path in a JSON object with a value and returns a string array of the nodes that were updated.
+
+
+Syntax:
+String[] jsonpathset(Json jsonIdentifier, String jsonPath, <ValueType> value)
+
+Behaviour/Example:
+
+1. Updates all nodes corresponding to a given JSON path in a JSON object with a value.
+
+2. A string containing all updated absolute/normalized JSON path nodes is returned.
+
+3. An empty string array is returned if a node corresponding to the JSON path is not found.
+
+4. null is returned if the object at the JSON path node is null or the JSON path is invalid.
+
+Example:
+
+str = "{\"key1\":90,\"key2\":[{\"key1\":900}],\"key3\":{\"key1\":9000}}";
+jsonObj1 = json(str);
+jsonObj2 = json("{\"key1\":89}");
+jsonObj3 = json("{\"key2\":\"val2\"}");
+jsonObj4 = json("{\"key1\":89}");
+
+jsonPath1 = jsonpathset(jsonObj1,"$..key1",true);
+print jsonPath1;
+//Output: [$['key1'],$['key2'][0]['key1'],$['key3']['key1']]
+
+print jsonObj1;
+//Output: {"key1":true,"key2":[{"key1":true}],"key3":{"key1":true}}
+
+jsonPath2 = jsonpathset(jsonObj2,"$..key1",jsonObj3);
+print jsonPath2;
+//Output: [$['key1']]
+
+print jsonObj2;
+//Output: {"key1":{"key2":"val2"}}
+
+jsonput(jsonObj3,"key3","val2");
+print jsonObj3;
+//Output: {"key2":"val2","key3":"val2"}
+
+jsonPath3 = jsonpathset(jsonObj4,"$..key3",jsonObj3);
+print jsonPath3;
+//Output: []
+
+str2 = "{\"key\":[{\"value\":9},{\"value\":90},{\"value\":900},{\"value\":9000}]}";
+jsonObj5 = json(str2);
+jsonPath4 = jsonpathset(jsonObj5,"$.key[1:3].value",true);
+print jsonPath4;
+//output: [$['key'][1]['value'], $['key'][2]['value']]
+
+print jsonObj5;
+//output: {"key":[{"value":9},{"value":true},{"value":true},{"value":9000}]}
+//$.key[1:3].value Updates nodes from index 1 (inclusive) until index 3 (exclusive)
+ 
+ 
+result = stringbuilder();
+
+sbappend(result,"1~degatedUser_eCPQ_t~|");
+sbappend(result,"1~region_eCPQ_t~|");
+sbappend(result,"1~designation_eCPQ_t~|");
+
+serachUsersJSONArr = users_eCPQ_t;
+
+if(jsonarraysize(serachUsersJSONArr) > 0){
+	searchUsersJSON = json();
+	jsonput(searchUsersJSON,"searchUsers",serachUsersJSONArr);
+	if(jsonpathcheck(searchUsersJSON, "$..select")){
+		jsonpathset(searchUsersJSON, "$..select",false);
+		serachUsersJSONArr = jsonget(searchUsersJSON,"searchUsers","jsonarray");
+		print "serachUsersJSONArr";
+		print serachUsersJSONArr;
+		sbappend(result,"1~users_eCPQ_t~",jsonarrayrefid(serachUsersJSONArr),"|");
+	}
+}
+
+return sbtostring(result);
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+if (find(_auto_update_triggered_from, "selectAllForMerge_t_c") > -1) {
+	mqJSON = json();
+	jsonput(mqJSON, "lines", mergeQuoteLines_array_c);
+	jsonpathset(mqJSON, "$..select_mq_c", selectAllForMerge_t_c);
+	mqJSONArr = jsonget(mqJSON, "lines", "jsonarray");
+	return "1~mergeQuoteLines_array_c~" + jsonarrayrefid(mqJSONArr) + "|";
+}
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+returnSB = stringbuilder();
+
+sbappend(returnSB, "1~nexusUpdateJSON_t_c~|");
+sbappend(returnSB, "1~nexusNotificationsText_t_c~|");
+sbappend(returnSB, "1~nexusNotificationsHTML_t_c~|");
+
+for line in transactionLine {
+	docNum = line._document_number;
+	
+	sbappend(returnSB, docNum, "~nexusNotificationFlag_l_c~false|");
+	
+	plmUpdateJSON = json(); 
+	jsonput(plmUpdateJSON, "updateArr", line.pLMUpdateHistory_array_c);
+	jsonpathset(plmUpdateJSON, "$..notificationFlag_plmUpdateHistoryArr_c", false);
+	plmUpdateArr = jsonget(plmUpdateJSON, "updateArr", "jsonarray");
+	sbappend(returnSB, docNum, "~pLMUpdateHistory_array_c~", jsonarrayrefid(plmUpdateArr), "|");
+	
+}
+
+if (deleteLineDocNums_t_c<>"" AND quoteStatus_t <> "orderSubmitted") { 
+	deleteDocNumStr = replace(deleteLineDocNums_t_c, ",", "~");
+	sbappend(returnSB, commerce.deleteLinesAPI_ecpq(deleteDocNumStr));
+}
+
+return sbtostring(returnSB);
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+result = stringbuilder();
+
+
+salesEngineerSearchJSONArr = salesEngineerSearchArray_ecpq_t;
+
+if(jsonarraysize(salesEngineerSearchJSONArr) > 0){
+	salesEngineerSearchJSON = json();
+	jsonput(salesEngineerSearchJSON,"searchUsers",salesEngineerSearchJSONArr);
+	if(jsonpathcheck(salesEngineerSearchJSON, "$..select_SESearch_ecpq_t")){
+		jsonpathset(salesEngineerSearchJSON, "$..select_SESearch_ecpq_t",false);
+		salesEngineerSearchJSONArr = jsonget(salesEngineerSearchJSON,"searchUsers","jsonarray");
+		sbappend(result,"1~salesEngineerSearchArray_ecpq_t~",jsonarrayrefid(salesEngineerSearchJSONArr),"|");
+	}
+}
+
+return sbtostring(result) + commerce.setSalesEngineer_c();
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+result = stringbuilder();
+
+
+agentSearchJSONArr = agentSearchArray_ecpq_t;
+
+if(jsonarraysize(agentSearchJSONArr) > 0){
+	agentSearchJSON = json();
+	jsonput(agentSearchJSON,"searchUsers",agentSearchJSONArr);
+	if(jsonpathcheck(agentSearchJSON, "$..select_agentSearchArray_ecpq_t")){
+		jsonpathset(agentSearchJSON, "$..select_agentSearchArray_ecpq_t",false);
+		agentSearchJSONArr = jsonget(agentSearchJSON,"searchUsers","jsonarray");
+		sbappend(result,"1~agentSearchArray_ecpq_t~",jsonarrayrefid(agentSearchJSONArr),"|");
+	}
+}
+
+return sbtostring(result);
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+result = stringbuilder();
+
+sbappend(result,"1~degatedUser_eCPQ_t~|");
+sbappend(result,"1~region_eCPQ_t~|");
+sbappend(result,"1~designation_eCPQ_t~|");
+
+serachUsersJSONArr = users_eCPQ_t;
+
+if(jsonarraysize(serachUsersJSONArr) > 0){
+	searchUsersJSON = json();
+	jsonput(searchUsersJSON,"searchUsers",serachUsersJSONArr);
+	if(jsonpathcheck(searchUsersJSON, "$..select")){
+		jsonpathset(searchUsersJSON, "$..select",false);
+		serachUsersJSONArr = jsonget(searchUsersJSON,"searchUsers","jsonarray");
+		print "serachUsersJSONArr";
+		print serachUsersJSONArr;
+		sbappend(result,"1~users_eCPQ_t~",jsonarrayrefid(serachUsersJSONArr),"|");
+	}
+}
+
+return sbtostring(result);
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+ret = "";
+inputJson = json(SELECTED_FLUIDS_DETAILS);
+jsonpathset(inputJson,"$.FLUID1.PP",PULP_PERCENT);
+ret = jsontostr(inputJson);
+return ret;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+if(NOT(autoSAPApprovalRequired_ecpq_t)){
+
+		if(jsonpathcheck(eachLineJSON,"$..STATUS")){
+			jsonpathset(eachLineJSON,"$..STATUS","Pending");
+		}
+		if(jsonpathcheck(eachLineJSON,"$..TIMESTAMP")){
+			jsonpathset(eachLineJSON,"$..TIMESTAMP",Timestamp);
+		}
+		if(jsonpathcheck(eachLineJSON,"$..COMMENTS")){
+			jsonpathset(eachLineJSON,"$..COMMENTS",Comments);
+		}
+	}
+	
+	else{
+		if(jsonpathcheck(eachLineJSON,"$..1")){
+			AutoSAP =  jsonpathgetsingle(eachLineJSON,"$..1","json");
+			jsonpathset(AutoSAP ,"$..STATUS","Pending");
+		}
+	}
+
+	if(NOT ISNULL(submitterComments)){
+		if(jsonpathcheck(eachLineJSON,"$..SUBMITTER_COMMENTS")){
+			jsonpathset(eachLineJSON,"$..SUBMITTER_COMMENTS",submitterComments );
+		}
+	}
+}
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                        
+														               19.jsonpathgetmultiple() in json
+																	   
+Returns the value(s)/path(s) corresponding to a given JSON path from a JSON object.
+
+
+Syntax:
+JsonArray jsonpathgetmultiple(Json jsonIdentifier, String jsonPath [, Boolean asPath])
+
+Behaviour/Example:
+
+1. Returns the value(s)/path(s) from a JSON object corresponding to a given JSON path.
+
+2. The asPath parameter is optional and its default value is false.
+
+3. A JSON array containing all object values corresponding to the given JSON path is returned if the asPath parameter is false.
+
+4. A JSON array containing all nodes corresponding to the give JSON path is returned if the asPath parameter is true.
+
+Example:
+
+str = "{\"key1\":90,\"key2\":[{\"key1\":900}],\"key3\":{\"key1\":9000}}";
+jsonObj = json(str);
+
+arrayVals = jsonpathgetmultiple(jsonObj,"$..key1");
+print arrayVals;
+//Output: [90,900,9000]
+
+pathVals = jsonpathgetmultiple(jsonObj,"$..key1",true);
+print pathVals;
+//Output: ["$['key1']","$['key2'][0]['key1']","$['key3']['key1']"]
+
+
+str2 = "{\"key\":[{\"value\":9},{\"value\":90},{\"value\":900},{\"value\":9000}]}";
+jsonObj2 = json(str2);
+pathValue = jsonpathgetmultiple(jsonObj2,"$..key[1:3].value");
+print pathValue;
+//Output: [90,900]
+//$..key[1:3] All keys from index 1 (inclusive) until index 3 (exclusive)
+
+														
+defaultApproverRole = approverRoleMenu_ecpq_t;
+if (approvalMasterString_t <>"" AND valves_ecpq_t_c) {
+
+	 Parse approval master string which holds all the HTML table data in apporval details section
+	apprMasterStrJSONArr = jsonarray(approvalMasterString_t);
+	sample data : [{"Level":"Line Item","Line Number":"100","Part Number":"568454GU","BPC Classification":"Seal AM Parts","Approval Type":"Pricing Discount","TRIGGERING_CRITERIA":"Discount % is between 0% and 100% <= $500 USD","Approval Level":"L1","Approver Role":"Application Engineer, Sales Engineer","Status":"Not Approved","Action By":"-","Doc Num":"2","Submitted Value":"20.0"}]
+	approvalRowJSON = json();
+	jsonput(approvalRowJSON, "approvalJson", apprMasterStrJSONArr);
+	getting the value from approval role key from approval master string jsonarray
+	if (jsonpathcheck(approvalRowJSON, "$.approvalJson[*]['Approver Role']")) {
+		value = jsonpathgetmultiple(approvalRowJSON, "$.approvalJson[*]['Approver Role']");
+		approvalArrSize = range(jsonarraysize(value));
+		for each in approvalArrSize {
+			approval = jsonarrayget(value, each);
+			each sample : Application Engineer, Sales Engineer	
+			valueStr = split(approval, ",");
+			If MULTI LEVEL approval defaul Approval Role to FIRST option in approval details.
+			defaultApproverRole = valueStr[0];
+			print defaultApproverRole;
+		}
+	}
+}
+
+return defaultApproverRole;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+selected = false;
+custPartSearch = json();
+jsonput(custPartSearch, "custPartSearch", customerPartNumSearchResult_ecpq_t);
+
+selectedVal = jsonpathgetmultiple(custPartSearch, "$..select_CustPartNum_ecpq_t");
+arrSize = range(jsonarraysize(selectedVal));
+for each in arrSize {
+	selection = jsonarrayget(selectedVal, each);
+	if(selection == "true"){
+		selected = true;
+		break;
+	}
+}
+
+if(selected == false){
+	throwerror("Please select a part and click on Add Customer Part Number.");
+}
+//Start of 48687
+
+
+returnSB = stringbuilder();
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+integrationInfo = util.getIntegrationServerInfo_v1("RESTAPI");
+username = get(integrationInfo, "username");
+password = get(integrationInfo, "password");
+
+attachmentAttrNameArray = string[]{"proposal_ecpq_t", "purchaseOrder_attachment_ecpq_t", "customerRFQ_ecpq_t", "passGateChecklist_ecpq_t", "proposalClarificationCorrespondence_ecpq_t", "customerPOLOALOI_ecpq_t", "letterOfCreditAttached_ecpq_t", "commercialCorrespondence_ecpq_t", "followupQuestionsToProposal_ecpq_t", "documentationSubmittalAddresses_ecpq_t", "pMU_ecpq_t", "salesApprovalPolicyChecklist_ecpq_t", "priceAuthorizationForm_ecpq_t", "proposalPerfCurveSelectionData_ecpq_t", "assoldScopeOfSupply_ecpq_t", "technicalCorrespondence_ecpq_t", "productConstructionNotes_ecpq_t", "miscellaneousInstrumentation_ecpq_t", "specialQualityRequirements_ecpq_t", "sparesAndSpecialTools_ecpq_t", "customersSoftwareRequirementsForm_ecpq_t", "sealFlushPiping_ecpq_t", "coolingWaterPiping_ecpq_t", "lubeOilPiping_ecpq_t", "attachment1_ecpq_t", "attachment2_ecpq_t", "attachment3_ecpq_t", "attachment4_ecpq_t", "attachment5_ecpq_t", "attachment6_ecpq_t", "attachment7_ecpq_t", "attachment8_ecpq_t", "attachment9_ecpq_t", "attachment10_ecpq_t", "dataSheet_ecpq_t", "generalAssemblyDrawing_ecpq_t", "marketingMaterial_ecpq_t", "customerTCs_ecpq_t", "dragDropFile_1", "dragDropFile_2", "dragDropFile_3", "dragDropFile_4", "dragDropFile_5", "dragDropFile_6", "dragDropFile_7", "dragDropFile_8", "dragDropFile_9", "dragDropFile_10", "dragDropFile11_c", "dragDropFile12_c", "dragDropFile13_c", "dragDropFile14_c", "dragDropFile15_c", "dragDropFile16_c", "dragDropFile17_c", "dragDropFile18_c", "dragDropFile19_c", "dragDropFile20_c", "dragDropFile21_c", "dragDropFile22_c", "dragDropFile23_c", "dragDropFile24_c", "dragDropFile25_c", "dragDropFile26_c", "dragDropFile27_c", "dragDropFile28_c", "dragDropFile29_c", "dragDropFile30_c", "dragDropFile31_c", "dragDropFile32_c", "dragDropFile33_c", "dragDropFile34_c", "dragDropFile35_c", "dragDropFile36_c", "dragDropFile37_c", "dragDropFile38_c", "dragDropFile39_c", "dragDropFile40_c", "dragDropFile41_c", "dragDropFile42_c", "dragDropFile43_c", "dragDropFile44_c", "dragDropFile45_c", "dragDropFile46_c", "dragDropFile47_c", "dragDropFile48_c", "dragDropFile49_c", "dragDropFile50_c", "dragDropFile51_c", "dragDropFile52_c", "dragDropFile53_c", "dragDropFile54_c", "dragDropFile55_c", "dragDropFile56_c", "dragDropFile57_c", "dragDropFile58_c", "dragDropFile59_c", "dragDropFile60_c", "dragDropFile61_c", "dragDropFile62_c", "dragDropFile63_c", "dragDropFile64_c", "dragDropFile65_c", "dragDropFile66_c", "dragDropFile67_c", "dragDropFile68_c", "dragDropFile69_c", "dragDropFile70_c", "dragDropFile71_c", "dragDropFile72_c", "dragDropFile73_c", "dragDropFile74_c", "dragDropFile75_c", "dragDropFile76_c", "dragDropFile77_c", "dragDropFile78_c", "dragDropFile79_c", "dragDropFile80_c", "dragDropFile81_c", "dragDropFile82_c", "dragDropFile83_c", "dragDropFile84_c", "dragDropFile85_c", "dragDropFile86_c", "dragDropFile87_c", "dragDropFile88_c", "dragDropFile89_c", "dragDropFile90_c", "dragDropFile91_c", "dragDropFile92_c", "dragDropFile93_c", "dragDropFile94_c", "dragDropFile95_c", "dragDropFile96_c", "dragDropFile97_c", "dragDropFile98_c", "dragDropFile99_c", "dragDropFile100_c", "generalAssemblyDrawing2_ecpq_t", "generalAssemblyDrawing3_ecpq_t", "generalAssemblyDrawing4_ecpq_t", "generalAssemblyDrawing5_ecpq_t", "scopeOfSupplyAttachment_t_c"};
+attachmentAttrValueArray = string[]{proposal_ecpq_t, purchaseOrder_attachment_ecpq_t, customerRFQ_ecpq_t, passGateChecklist_ecpq_t, proposalClarificationCorrespondence_ecpq_t, customerPOLOALOI_ecpq_t, letterOfCreditAttached_ecpq_t, commercialCorrespondence_ecpq_t, followupQuestionsToProposal_ecpq_t, documentationSubmittalAddresses_ecpq_t, pMU_ecpq_t, salesApprovalPolicyChecklist_ecpq_t, priceAuthorizationForm_ecpq_t, proposalPerfCurveSelectionData_ecpq_t, assoldScopeOfSupply_ecpq_t, technicalCorrespondence_ecpq_t, productConstructionNotes_ecpq_t, miscellaneousInstrumentation_ecpq_t, specialQualityRequirements_ecpq_t, sparesAndSpecialTools_ecpq_t, customersSoftwareRequirementsForm_ecpq_t, sealFlushPiping_ecpq_t, coolingWaterPiping_ecpq_t, lubeOilPiping_ecpq_t, attachment1_ecpq_t, attachment2_ecpq_t, attachment3_ecpq_t, attachment4_ecpq_t, attachment5_ecpq_t, attachment6_ecpq_t, attachment7_ecpq_t, attachment8_ecpq_t, attachment9_ecpq_t, attachment10_ecpq_t, dataSheet_ecpq_t, generalAssemblyDrawing_ecpq_t, marketingMaterial_ecpq_t, customerTCs_ecpq_t, dragDropFile_1, dragDropFile_2, dragDropFile_3, dragDropFile_4, dragDropFile_5, dragDropFile_6, dragDropFile_7, dragDropFile_8, dragDropFile_9, dragDropFile_10, dragDropFile11_c, dragDropFile12_c, dragDropFile13_c, dragDropFile14_c, dragDropFile15_c, dragDropFile16_c, dragDropFile17_c, dragDropFile18_c, dragDropFile19_c, dragDropFile20_c, dragDropFile21_c, dragDropFile22_c, dragDropFile23_c, dragDropFile24_c, dragDropFile25_c, dragDropFile26_c, dragDropFile27_c, dragDropFile28_c, dragDropFile29_c, dragDropFile30_c, dragDropFile31_c, dragDropFile32_c, dragDropFile33_c, dragDropFile34_c, dragDropFile35_c, dragDropFile36_c, dragDropFile37_c, dragDropFile38_c, dragDropFile39_c, dragDropFile40_c, dragDropFile41_c, dragDropFile42_c, dragDropFile43_c, dragDropFile44_c, dragDropFile45_c, dragDropFile46_c, dragDropFile47_c, dragDropFile48_c, dragDropFile49_c, dragDropFile50_c, dragDropFile51_c, dragDropFile52_c, dragDropFile53_c, dragDropFile54_c, dragDropFile55_c, dragDropFile56_c, dragDropFile57_c, dragDropFile58_c, dragDropFile59_c, dragDropFile60_c, dragDropFile61_c, dragDropFile62_c, dragDropFile63_c, dragDropFile64_c, dragDropFile65_c, dragDropFile66_c, dragDropFile67_c, dragDropFile68_c, dragDropFile69_c, dragDropFile70_c, dragDropFile71_c, dragDropFile72_c, dragDropFile73_c, dragDropFile74_c, dragDropFile75_c, dragDropFile76_c, dragDropFile77_c, dragDropFile78_c, dragDropFile79_c, dragDropFile80_c, dragDropFile81_c, dragDropFile82_c, dragDropFile83_c, dragDropFile84_c, dragDropFile85_c, dragDropFile86_c, dragDropFile87_c, dragDropFile88_c, dragDropFile89_c, dragDropFile90_c, dragDropFile91_c, dragDropFile92_c, dragDropFile93_c, dragDropFile94_c, dragDropFile95_c, dragDropFile96_c, dragDropFile97_c, dragDropFile98_c, dragDropFile99_c, dragDropFile100_c, generalAssemblyDrawing2_ecpq_t, generalAssemblyDrawing3_ecpq_t, generalAssemblyDrawing4_ecpq_t, generalAssemblyDrawing5_ecpq_t, scopeOfSupplyAttachment_t_c};
+
+selectedLineJson = json("{\"mainKey\":" + jsonarraytostr(selectLineItem_array_t) + "}");
+selectedDocNumbersJsonArr = jsonpathgetmultiple(selectedLineJson, "$.mainKey.[?(@.select_lineItemArray_t == true)].documentNumber_lineItemArray_t");
+docNumbersArray = split(replace(replace(replace(jsonarraytostr(selectedDocNumbersJsonArr), "[" , ""), "]", ""), "\"", ""), ",");
+
+selectedFileJson = json("{\"mainKey\":" + jsonarraytostr(fileIntegrationSummary_array_t) + "}");
+selectedFilesJsonArr = jsonpathgetmultiple(selectedFileJson, "$.mainKey.[?(@.select_fileIntSumArr_t == true)].source_fileIntSumArr_t");
+filesSourceArray = split(replace(replace(replace(jsonarraytostr(selectedFilesJsonArr), "[" , ""), "]", ""), "\"", ""), ",");
+
+selectedFilesDRTJSONArr = jsonpathgetmultiple(selectedFileJson, "$.mainKey.[?(@.select_fileIntSumArr_t == true)].dRT_fileIntSumArr_t");
+dRTArray = split(replace(replace(replace(jsonarraytostr(selectedFilesDRTJSONArr), "[" , ""), "]", ""), "\"", ""), ",");
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+ret = "NO";
+basePlateFiltersJSON = json(basePlateFiltersJSON_BasePlate_PF);
+valuesJSONArr=jsonpathgetmultiple(basePlateFiltersJSON, "$..MOTOR_ADJUSTER[0:200].Value");
+valuesJSONArrSize=jsonarraysize(valuesJSONArr);
+loopArr=range(valuesJSONArrSize);
+print valuesJSONArrSize;
+
+if(valuesJSONArrSize == 1){
+	for each in loopArr{
+		ret = jsonarrayget(valuesJSONArr,each,"string");
+	}
+}
+
+return ret;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+bearingSealETOJSON = json();
+returnString = "";
+attributeDescArray = String[];
+if(eTODescription<> "")
+{
+	bearingSealETOJSON = json(eTODescription);
+}
+attributeDescJSONArray = jsonpathgetmultiple(bearingSealETOJSON , "$..BearingSealETO..desc");
+
+
+returnString = jsonarraytostr(attributeDescJSONArray);
+returnString = replace(returnString , "[\"","");
+returnString = replace(returnString,"\"]","");
+returnString = replace(returnString,"\",\"",",");
+returnString = replace(returnString,"[","");
+returnString = replace(returnString,"]","");
+
+
+print "description ETO Attribute : ";
+print split(returnString,",");
+
+return split(returnString,",");
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+starttime=getcurrenttimeinmillis();
+retArr = string[];
+if(ALLIANCE_DETAILS_BACKGROUND_ATTRIBUTE<> "" AND NOT ISNULL(ALLIANCE_DETAILS_BACKGROUND_ATTRIBUTE)){
+	jsonIdentifier = json(ALLIANCE_DETAILS_BACKGROUND_ATTRIBUTE);
+	recordsJsonArr = jsonpathgetmultiple(jsonIdentifier, "$..NPA_CUST",false);
+	jsonArrSize = range(jsonarraysize(recordsJsonArr));
+	jsonArrSize1  = range(NO_OF_ALLIANCE);
+	print recordsJsonArr;
+	for index in jsonArrSize1  {
+	
+		append(retArr,jsonarrayget(recordsJsonArr,index));
+	}	
+}
+endtime=getcurrenttimeinmillis();
+logtime(_BM_USER_LOGIN+"** Set Customer Alliance Details",endtime-starttime);
+
+return retArr;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+basePlateFiltersJSON = json(basePlateFiltersJSON_BasePlate_PF);
+valuesJSONArr=jsonpathgetmultiple(basePlateFiltersJSON, "$..FOUND_BOLTS[0:200].Value");
+valuesJSONArrSize=jsonarraysize(valuesJSONArr);
+loopArr=range(valuesJSONArrSize);
+retArr=string[];
+if(pumpType_PF <> "M3IS"){
+	append(retArr,"");
+}
+for each in loopArr{
+	append(retArr,jsonarrayget(valuesJSONArr,each,"string"));
+}
+return join(retArr,"|^|");
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+indices  = integer[];
+pathValue = string[];
+responseLineArr = jsonarray();
+responseJson = json(fetchFullBOMJSON_FB_Seals);
+    
+    if(jsonpathcheck(responseJson,"$.Items")){
+        
+        responseLineArr = jsonget(responseJson , "Items", "jsonarray");
+        
+        if(jsonarraysize(responseLineArr) > 0){
+        	 indices = range(jsonarraysize(responseLineArr));
+			for index in indices{
+				eachLineJSON = jsonarrayget(responseLineArr,index,"json");
+				BOMUOM= jsonget(eachLineJSON,"UOM","string");
+				BOMLevel= jsonget(eachLineJSON,"BOMLevel","string");
+				if(bOMLEVEL_FB_Seals == ""){
+					append(pathValue ,BOMUOM);
+				}elif(atoi(bOMLEVEL_FB_Seals) >= atoi(BOMLevel)){
+					append(pathValue ,BOMUOM);
+				}
+			}
+         }
+         pathValue = jsonpathgetmultiple(responseJson ,"$.Items[1:"+string(jsonarraysize(responseLineArr))+"].BOMLevel");
+         return pathValue;
+      }
+pathValue[0] = "";
+return pathValue;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                    
+													                20.jsonarrayrefid() in json
+
+Returns a unique reference ID that represents the input JSON array.
+
+
+Syntax:
+String jsonarrayrefid(JsonArray jsonArrayIdentifier)
+
+Behaviour/Example:
+
+1. Can only be invoked by Commerce advanced modify, auto update or advanced default functions.
+2. Provides a more efficient method to pass a JSON array to the BML output to update an array set.
+
+Example:
+
+// feeJsonArray is a JSON array
+// feeArraySet is the main doc array set variable name
+// To update feeArraySet, jsonarrayrefid is more efficient than jsonarraytostr when the JSON array is large
+// return "1~feeArraySet~" + jsonarraytostr(feeJsonArray);
+return "1~feeArraySet~" + jsonarrayrefid(feeJsonArray);
+
+3. When jsonarrayrefid is not used in the return statement of the BML, be aware that the reference ID refers to the JSON array by reference. As a result, any subsequent changes made to the JSON array are included.
+
+Example:
+
+result = "1~feeArraySet~" + jsonarrayrefid(feeJsonArray);
+jsonarrayremove(feeJsonArray, 0);
+return result; // feeArraySet does not include the removed first row.
+
+													
+//return commerce.grantAccess_ecpq();
+result = stringbuilder();
+
+sbappend(result,"1~degatedUser_eCPQ_t~|");
+sbappend(result,"1~region_eCPQ_t~|");
+sbappend(result,"1~designation_eCPQ_t~|");
+
+serachUsersJSONArr = users_eCPQ_t;
+
+if(jsonarraysize(serachUsersJSONArr) > 0){
+	searchUsersJSON = json();
+	jsonput(searchUsersJSON,"searchUsers",serachUsersJSONArr);
+	if(jsonpathcheck(searchUsersJSON, "$..select")){
+		jsonpathset(searchUsersJSON, "$..select",false);
+		serachUsersJSONArr = jsonget(searchUsersJSON,"searchUsers","jsonarray");
+		//print "serachUsersJSONArr";
+		//print serachUsersJSONArr;
+		sbappend(result,"1~users_eCPQ_t~",jsonarrayrefid(serachUsersJSONArr),"|");
+	}
+}
+
+return sbtostring(result);
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retstr = "";
+selectedBOMNum = eISBOMVersion_SPIR_c;
+resultJsonarray = jsonarray();
+SOArrSize= jsonarraysize(sPIRSOarr_c);
+		indices = range(SOArrSize);
+		i =0;
+		
+	for index in indices {
+		
+		searchSOrow= jsonarrayget(sPIRSOarr_c, index, "json");
+		
+		
+		if( NOT isnull(jsonget(searchSOrow, "eIS_SpirSO_c", "string")) AND jsonget(searchSOrow, "eIS_SpirSO_c", "string") <> "null"  )
+		{	
+			if(jsonget(searchSOrow, "eIS_SpirSO_c", "boolean") == true){
+				selectedserial  = jsonget(searchSOrow, "serial_SOarr_c", "string");
+				selectedBOMNum = eISBOMVersion_SPIR_c;
+				jsonput(searchSOrow, "eISBOMNumber_SpirSO_c", selectedBOMNum);
+			
+			}
+			
+		}
+		jsonarrayappend(resultJsonarray , searchSOrow);  
+		i = i+1;
+	}
+print resultJsonarray ;
+
+
+
+return "1~sPIRSOarr_c~"+jsonarrayrefid(resultJsonarray)+"|";
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+returnSB = stringbuilder();
+
+sbappend(returnSB, "1~transactionNum_mq_t_c~|");
+sbappend(returnSB, "1~selectAllForMerge_t_c~false|");
+sbappend(returnSB, "1~disposition_mq_c~|");
+sbappend(returnSB, "1~dispositionReason_mq_c~|");
+sbappend(returnSB, "1~dispositionSubReason_mq_c~|");
+sbappend(returnSB, "1~mergeQuoteLines_array_c~", jsonarrayrefid(jsonarray()), "|");
+
+return sbtostring(returnSB);
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+emptyArray = jsonarray();
+returnString = stringbuilder();
+for line in transactionLine{
+
+		sbappend(returnString,line._document_number,"~pLMUpdateHistory_array_c~",jsonarrayrefid(emptyArray),"|");
+		sbappend(returnString,line._document_number,"~quoteNo_c~",transactionID_t,"|");
+		
+		if(line.importLineItemsFlag_l_c){
+			sbappend(returnString, line._document_number , "~importLineItemsFlag_l_c~", string(false), "|");
+		}
+		
+}
+sbappend(returnString,"1~customerDeliveryDate_eCPQ_t~|");
+sbappend(returnString,"1~orderSubmitDate_ecpq_t~|");
+sbappend(returnString,"1~orderCreatedDate_c~|");
+
+sbappend(returnString, "1~q2OOrderSubmitArray1_q2o_c~",jsonarrayrefid(emptyArray), "|"); 
+sbappend(returnString, "1~queueHistoryArray_t_c~",jsonarrayrefid(emptyArray), "|"); 
+
+sbappend(returnString, commerce.callToAffinityOnCopyScenarios_c("copyQuote"));
+
+return sbtostring(returnString);
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retStr = "";
+arraysize = 1;
+indexrange = range(arraysize);
+resultJson = json();
+salesorderres = jsonarray();
+addspirresponseJson = json();
+for i in indexrange{
+
+	jsonput(resultJson, "serial_EIS_BVersion_c", "");
+	jsonput(resultJson, "bOM_EIS_BVersion_c", "");
+        jsonput(resultJson, "versionNumber_EIS_BVersion_c", "");
+        jsonarrayappend(salesorderres, resultJson);
+
+
+}
+
+retStr = commerce.aDDSPIRCOMMERCE_c("searchSO", "", "", "", "", "");
+retstr = retstr +"1~eISBOMVersions_c~"+jsonarrayrefid(salesorderres)+"|";
+retstr = retstr + "1~eISBOMVersion_SPIR_c~";
+return retStr;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+returnSB = stringbuilder();
+
+sbappend(returnSB, "1~nexusUpdateJSON_t_c~|");
+sbappend(returnSB, "1~nexusNotificationsText_t_c~|");
+sbappend(returnSB, "1~nexusNotificationsHTML_t_c~|");
+
+for line in transactionLine {
+	docNum = line._document_number;
+	
+	sbappend(returnSB, docNum, "~nexusNotificationFlag_l_c~false|");
+	
+	plmUpdateJSON = json(); 
+	jsonput(plmUpdateJSON, "updateArr", line.pLMUpdateHistory_array_c);
+	jsonpathset(plmUpdateJSON, "$..notificationFlag_plmUpdateHistoryArr_c", false);
+	plmUpdateArr = jsonget(plmUpdateJSON, "updateArr", "jsonarray");
+	sbappend(returnSB, docNum, "~pLMUpdateHistory_array_c~", jsonarrayrefid(plmUpdateArr), "|");
+	
+}
+
+if (deleteLineDocNums_t_c<>"" AND quoteStatus_t <> "orderSubmitted") {
+	deleteDocNumStr = replace(deleteLineDocNums_t_c, ",", "~");
+	sbappend(returnSB, commerce.deleteLinesAPI_ecpq(deleteDocNumStr));
+}
+
+return sbtostring(returnSB);
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+resultSB = stringbuilder();
+result = jsonarray();
+
+recordSet = bmql("delete from CustomerFavorites Where UserLogin = $_system_user_login");
+for eachRecord in recordSet {
+	deletion_count_integer = get(eachRecord, "records_deleted");
+}
+sbappend(resultSB, "1", "~customerSearchAddToFavourites_c~", jsonarrayrefid(result), "|");
+return sbtostring(resultSB);
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+returnSB = stringbuilder();
+
+sbappend(returnSB, "1~transactionNum_mq_t_c~|");
+sbappend(returnSB, "1~selectAllForMerge_t_c~false|");
+sbappend(returnSB, "1~disposition_mq_c~|");
+sbappend(returnSB, "1~dispositionReason_mq_c~|");
+sbappend(returnSB, "1~dispositionSubReason_mq_c~|");
+sbappend(returnSB, "1~mergeQuoteLines_array_c~", jsonarrayrefid(jsonarray()), "|");
+
+return sbtostring(returnSB);
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+result = stringbuilder();
+
+
+salesEngineerSearchJSONArr = salesEngineerSearchArray_ecpq_t;
+
+if(jsonarraysize(salesEngineerSearchJSONArr) > 0){
+	salesEngineerSearchJSON = json();
+	jsonput(salesEngineerSearchJSON,"searchUsers",salesEngineerSearchJSONArr);
+	if(jsonpathcheck(salesEngineerSearchJSON, "$..select_SESearch_ecpq_t")){
+		jsonpathset(salesEngineerSearchJSON, "$..select_SESearch_ecpq_t",false);
+		salesEngineerSearchJSONArr = jsonget(salesEngineerSearchJSON,"searchUsers","jsonarray");
+		sbappend(result,"1~salesEngineerSearchArray_ecpq_t~",jsonarrayrefid(salesEngineerSearchJSONArr),"|");
+	}
+}
+
+return sbtostring(result) + commerce.setSalesEngineer_c();
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+v_distInvArr = jsonarray();
+
+v_return = "1~distributorInventorySearch_t~" + util.getDefaultValue("DIST_INV_SEARCH") + "|";
+v_return  = v_return + "1~distributorInventoryType_t~myInventory|";
+v_return  = v_return + "1~distributorArraySetControl_t~0|";
+v_return  = v_return + "1~distributorInventoryArraySet_t~" + jsonarrayrefid(v_distInvArr) + "|";
+v_return  = v_return + "1~distributorInventoryArraySet_t~|";
+
+return v_return;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+                                                               21.jsonarraytostr() in json
+															  
+Converts a JSON array object into a JSON array formatted string.
+
+
+Syntax:
+String jsonarraytostr(JsonArray jsonArrayIdentifier)
+
+Behaviour/Example:
+
+1. Converts a JSON array object into a JSON array formatted string.
+
+Example:
+
+str = "[1,\"2\",{\"key1\":10,\"key2\":\"val\"}]";
+jsonArrObj = jsonarray(str);
+
+valStr = jsonarraytostr(jsonArrObj);
+print valStr;
+//Output: [1,"2",{"key1":10,"key2":"val"}]
+
+docOrderJsonArray = jsonarray();
+count = 1;
+for eachDoc in documentTypeArr{
+	eachDocJosn = json();
+	jsonput(eachDocJosn,"order",string(count));
+	jsonput(eachDocJosn,"document",eachDoc);
+	jsonput(eachDocJosn,"print","");
+	jsonarrayappend(docOrderJsonArray,eachDocJosn);
+	count = count+1;
+}
+
+return jsonarraytostr(docOrderJsonArray);
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+action = "";
+status = _transaction_eSignatureAttributeSet_esig_status;
+if(status == "Signed"){
+    action="signed";
+} elif(status == "Rejected"){
+    action="rejected";
+} elif(status == "Cancelled"){
+    action="expired";
+}
+comments = commerce._s_addCommentsForESignatureUpdates(action, _transaction_s_transactionComments_t);
+return "1~_transaction_s_transactionComments_t~"+jsonarraytostr(comments);
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+action = "";
+status = _transaction_eSignatureAttributeSet_esig_status;
+if(status == "Signed"){
+    action="signed";
+} elif(status == "Rejected"){
+    action="rejected";
+} elif(status == "Cancelled"){
+    action="expired";
+}
+comments = commerce._s_addCommentsForESignatureUpdates(action, _transaction_s_transactionComments_t);
+return "1~_transaction_s_transactionComments_t~"+jsonarraytostr(comments);
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+result=stringbuilder();
+returnJSONArr=jsonarray();
+oldQuoteLIGSize = jsonarraysize(importTechDataArrSet_c);
+oldQuoteLIGIndices = range(oldQuoteLIGSize);
+if (oldQuoteLIGSize > 0) {
+	for index in oldQuoteLIGIndices {
+		lineItemRow = json();
+		jsonput(lineItemRow, "select_importTechDataArrSet_t_c", false);
+		jsonarrayappend(returnJSONArr, lineItemRow);
+
+	}
+	sbappend(result,"1~importTechDataArrSet_c~",jsonarraytostr(returnJSONArr));
+}
+return sbtostring(result);
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retJSONArr = jsonarray();
+
+recordSet = bmql("SELECT * FROM ProductCatalogData");
+for record in recordSet {
+	retJSON = json();
+	jsonput(retJSON, "Level", get(record, "Level"));
+	jsonput(retJSON, "ParentLevel", get(record, "ParentLevel"));
+	jsonput(retJSON, "UniqueID", get(record, "UniqueID"));
+	jsonput(retJSON, "Label", get(record, "Label"));
+	jsonput(retJSON, "Description", get(record, "Description"));
+	jsonput(retJSON, "Image", get(record, "Image"));
+	jsonput(retJSON, "PunchinURL", get(record, "PunchinURL"));
+	jsonput(retJSON, "StartDate", get(record, "StartDate"));
+	jsonput(retJSON, "EndDate", get(record, "EndDate"));
+	jsonput(retJSON, "DisplayOrder", get(record, "DisplayOrder"));
+	jsonput(retJSON, "Active", get(record, "Active"));
+	jsonput(retJSON, "UserGroupAccess", get(record, "UserGroupAccess"));
+	jsonarrayappend(retJSONArr, retJSON);
+}
+
+return jsonarraytostr(retJSONArr);
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+searchResultsResponseJsonObj = json(salesOrderSearchResultsJsonArray_PF);
+searchResultsJson = jsonarraytostr(jsonget(searchResultsResponseJsonObj, "CustomerLines", "jsonarray"));
+if(find(searchResultsJson,"[]") <> -1){
+return true;
+}
+return false;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retPayload = jsonarray();
+eachColJSON = json();
+retVal = "";
+
+if(quoteOwners == "" OR (isnull(quoteOwners))) {
+
+	//if (jsonpathcheck(quoteOwners, jsonPath))
+	retVal = util.populateLoginUserName();
+	
+	jsonput(eachColJSON, "SelectUser", true);
+	jsonput(eachColJSON, "UserName", retVal);	
+	jsonarrayappend(retPayload, eachColJSON);
+	
+}
+else{
+	retPayload = jsonarray(quoteOwners);
+}
+
+
+return jsonarraytostr(retPayload);
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+ETOJSON = json();
+returnString = "";
+attributeVarNameArray = String[];
+if(eTODescription <> "")
+{
+	ETOJSON = json(eTODescription );
+}
+attributeVarNameJsonArray = jsonpathgetmultiple(ETOJSON , "$..CasingETO..varName");
+
+
+returnString = jsonarraytostr(attributeVarNameJsonArray );
+returnString = replace(returnString , "[\"","");
+returnString = replace(returnString,"\"]","");
+returnString = replace(returnString,"\",\"",",");
+returnString = replace(returnString,"[","");
+returnString = replace(returnString,"]","");
+
+
+return split(returnString,",");
+return split(replace(replace(jsonarraytostr(attributeVarNameJsonArray),"]",""),"[",""),",") ;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+stockListJSON = json();
+arraydataJSON = jsonarray();
+qtyJsonArr = jsonarray();
+arrsize = 0;
+print "Stocklist call";
+if(namePlateSearchJSON <> ""){
+stockListJSON = json(namePlateSearchJSON);
+arraydataJSON = jsonget(stockListJSON, "retJSONarr", "jsonarray",jsonarray());
+arrsize = jsonarraysize(arraydataJSON);
+if(arrsize > 0){
+qtyJsonArr = jsonarrayget(arraydataJSON, arrsize - 1, "jsonarray");
+}
+}
+
+return jsonarraytostr(qtyJsonArr);

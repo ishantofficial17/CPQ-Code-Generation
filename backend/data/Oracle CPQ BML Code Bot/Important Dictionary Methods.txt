@@ -1,0 +1,1092 @@
+                                                  
+												                DICTIONARY METHODS IN ORACLE CPQ
+
+
+                                                                      1.dict() in Dictionary
+Creates a dictionary.
+
+
+Syntax:
+Dictionary dict(String dictType)
+
+Behaviour/Example:
+
+1. Creates a dictionary of the type specified by the dictType parameter.
+
+2. The dataTypes supported are:
+"string", "integer", "float",
+"string[]", "integer[]", "float[]",
+"string[][]", "integer[][]", "float[][]",
+"boolean", "date", "date[]", "date[][]", "dict<string>", "anytype", "dict<anytype>"
+
+For example,
+d = dict("string");
+d1 = dict("anytype");
+
+
+ret = "";
+conversionRate = "";
+
+if((_system_base_currency== oRCL_INT_TargetCurrency_t ) OR (oRCL_INT_TargetCurrency_t == "")) {
+	conversionRate = "1.0";
+} else {
+	params = dict("string");
+	put(params, "CURRENTCURRENCY", _system_base_currency);
+	put(params, "TARGETCURRENCY", oRCL_INT_TargetCurrency_t);
+	soapReturn = util.oRCL_INT_GetTemplates("test", "getExchangeRate", params);
+	path = string[1];
+	path[0] = "/soap:Envelope/soap:Body/bm:getExchangeRateResponse/bm:exchangeRate/bm:conversionRate";
+	getRate = readxmlsingle(soapReturn , path);
+	conversionRate = get(getRate, path[0]);
+	if(isnumber(conversionRate) == false){
+		//Error occured. Return 0 instead
+		conversionRate = "0.0";
+	}
+}																	  
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+statusDict = dict("string");
+put(statusDict, "A", "Not Yet Processed (A)");
+put(statusDict, "B", "Partially Processed (B)");
+put(statusDict, "C", "Completely Processed (C)");
+put(statusDict, "A - No yet processed", "Not Yet Processed (A)");
+put(statusDict, "B - partially processed", "Partially Processed (B)");
+
+statusSeqDict = dict("integer");
+put(statusSeqDict, "Status Not Available", 0);
+put(statusSeqDict, "Not Yet Processed (A)", 1);
+put(statusSeqDict, "Open", 2);
+put(statusSeqDict, "Partially Processed (B)", 3);
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retDict = dict("dict<string>");
+innerDict = dict("string");
+poArray=string[];
+if(overwriteCustomerPOLine_c==true)
+{
+	for line in transactionLine
+	{
+		print poArray;
+		customerpolineitem=line.customerPOLineItem_ecpq_l;
+		if(customerpolineitem<>"")
+		{
+			if(findinarray(poArray, customerpolineitem)<>-1)
+			{
+			put(innerDict, BM_CM_RULES_MESSAGE, "duplicate value is not allowed");
+			put(innerDict, BM_CM_RULES_LOCATION, "Attribute");
+			put(innerDict, BM_CM_RULES_OPERATOR, "=");
+			put(innerDict, BM_CM_RULES_VALUES, "");
+			put(retDict, "customerPOLineItem_ecpq_l", innerDict);
+			}
+		else
+		{
+			append(poArray, customerpolineitem);
+		}
+
+	}
+	
+}
+}
+return retDict;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+returnDict = dict("dict<string>");
+attributeDict = dict("string");
+selectedTemplate = lower(userSelectedQuotePlatform_eCPQ_c);
+
+recordset = bmql("select Variable_Name, Platform_Type, Platform_Behavior from Proposal_OutputAttr");
+for record in recordset {
+    varName = get(record,"Variable_Name");
+    platformStr = get(record,"Platform_Type");
+    platformBehavior = get(record,"Platform_Behavior");
+    if(platformBehavior == "READ_ONLY" AND platformStr <> ""){
+        platforms = split(platformStr,"~");
+        for each in platforms {
+            if(lower(each) == selectedTemplate){
+                put(attributeDict,varName,"READ_ONLY");
+            }
+
+        }
+
+    }
+
+}
+put(returnDict,"ATTRIBUTES",attributeDict);
+return returnDict;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Dict2 = dict("string");
+Dict3 =  dict("dict<string>"); 
+if(lineStatus_ecpq_l == "pendingQuarantine"){
+	put(Dict2,"message", "There is one or more line in pending quarantine status. Please SUBMIT REQUEST TO NEXUS to delete the lines.");
+	put(Dict2,"location", "Attribute");
+	put(Dict3, "lineStatus_ecpq_l", Dict2);
+	return Dict3;
+}
+if(lineStatus_ecpq_l == "pendingDeletion"){
+	put(Dict2,"message", "Contact Engineering to cancel line Tasks and wait for Nexus to respond");
+	put(Dict2,"location", "Attribute");
+	put(Dict3, "lineStatus_ecpq_l", Dict2);
+	return Dict3;
+}		
+return Dict3;
+
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+returnDict = dict("dict<string>");
+attributeDict = dict("string");
+
+if(sourceLocation_pf_ecpq_t <> ""){
+	put(attributeDict, "sourcelocationcheck_ecpq_t", "HIDE");
+	put(attributeDict, "sourcelocationcheckHTML_ecpq_t", "HIDE");
+}
+if(bPCClassification_pf_ecpq_t<> ""){
+	put(attributeDict, "checkBPCClass_pf_ecpq_l", "HIDE");
+	put(attributeDict, "checkBPCClassHTML_pf_ecpq_l", "HIDE");
+}
+
+put(returnDict, "ATTRIBUTES", attributeDict);
+return returnDict
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+extraParams = dict("anytype");
+put(extraParams, "calculateRollupRevenue", true);
+put(extraParams, "system_subscription_order_enabled", _system_subscription_order_enabled);
+
+if (_system_subscription_order_enabled) {
+   put(extraParams, "maxDepthDelta", 50);
+}
+str1 = commerce.system_calculations_process(extraParams);
+return str1;
+
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retBool = false;
+status = dict("string");
+xpaths = string[1];
+xpaths[0] = "/CreateSOResponse/Status";
+status = readxmlsingle(submitOrderResponse_eCPQ_t ,xpaths);
+if (get(status,xpaths[0]) == "ORDER IN PROCESS")
+{
+	retBool = true;
+}
+return retBool;
+
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retBool = false;
+status = dict("string");
+xpaths = string[1];
+xpaths[0] = "/CreateSOResponse/Status";
+status = readxmlsingle(submitOrderResponse_eCPQ_t ,xpaths);
+print status;
+if (get(status,xpaths[0]) <> "ORDER IN PROCESS")
+{
+	retBool = true;
+}
+return retBool;
+
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+retBool = false;
+status = dict("string");
+xpaths = string[1];
+xpaths[0] = "/CreateSOResponse/Status";
+status = readxmlsingle(submitOrderResponse_eCPQ_t ,xpaths);
+print status;
+if (get(status,xpaths[0]) <> "ORDER IN PROCESS")
+{
+	retBool = true;
+}
+return retBool;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------																		  
+
+                                                                          2.Put() In Dictionary
+																		  
+Puts an entry (key-value) into the dictionary.
+
+
+Syntax:
+put(Dictionary dictionaryIdentifier, String(or Integer, Float))key, <DictionaryType> value)
+
+Behaviour/Example:
+
+1. Puts an entry (key-value pair) into the dictionary.
+2. Dict("anytype") supports multiple datatypes in one dictionary.
+For example,
+d = dict("string");
+put(d, "key1", "testValue1");
+
+For dict<anytype> :
+d1 = dict("anytype");
+jObj = json("{\"K1\":\"V1\"}");
+put(d1, "key1","value1");
+put(d1, "key2", 10);
+put(d1, "key3", jObj);
+
+																	  
+statusDict = dict("string");
+put(statusDict, "A", "Not Yet Processed (A)");
+put(statusDict, "B", "Partially Processed (B)");
+put(statusDict, "C", "Completely Processed (C)");
+put(statusDict, "A - No yet processed", "Not Yet Processed (A)");
+put(statusDict, "B - partially processed", "Partially Processed (B)");
+put(statusDict, "C - completely processed", "Completely Processed (C)");
+put(statusDict, "CONFIRMED", "Confirmed");
+put(statusDict, "OPEN", "Open");
+put(statusDict, "CLOSED", "Closed");
+put(statusDict, "IN-TRANSIT", "In-Transit");
+put(statusDict, "CANCELLED", "Cancelled");
+put(statusDict, "CO", "Confirmed");
+put(statusDict, "OP", "Open");
+put(statusDict, "CL", "Closed");
+put(statusDict, "IT", "In-Transit");
+put(statusDict, "-", "-");
+
+statusSeqDict = dict("integer");
+put(statusSeqDict, "Status Not Available", 0);
+put(statusSeqDict, "Not Yet Processed (A)", 1);
+put(statusSeqDict, "Open", 2);
+put(statusSeqDict, "Partially Processed (B)", 3);
+put(statusSeqDict, "Completely Processed (C)", 4);
+put(statusSeqDict, "In-Transit", 5);
+put(statusSeqDict, "Confirmed", 6);
+put(statusSeqDict, "Closed", 7);
+put(statusSeqDict, "Cancelled", 8);
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retDictOfDicts = dict("dict<string>");
+allowValues = string[];
+
+append(allowValues,fetchBOMBookingSite_FBOM_c);
+retDict = dict("string");
+put(retDict, BM_CM_RULES_MESSAGE, "Please do not change the Booking Site.");
+put(retDict, BM_CM_RULES_LOCATION, "Top");
+put(retDict, BM_CM_RULES_OPERATOR, "Allow");
+put(retDict, BM_CM_RULES_VALUES, join(allowValues,"~"));
+put(retDictOfDicts, "bookingSite_t", retDict);
+
+return retDictOfDicts;
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retDictOfDicts = dict("dict<string>");
+retDict = dict("string");
+allowValues = stringbuilder();
+inputdict = dict("string");
+put(inputdict,"SITE_NAME",_system_supplier_company_name);
+system_id = util.getSystemIdFromCompanyName(inputdict);
+recordSet = bmql("SELECT Login FROM DistBranchQuoting WHERE Login = $_system_user_login AND SYSTEM_ID=$system_id");
+for record in recordSet {
+	sbappend(allowValues, get(record, "Login"), "~");
+}
+allowValuesStr = sbtostring(allowValues);
+if(allowValuesStr <> ""){
+	put(retDict, BM_CM_RULES_MESSAGE, "Distributors with Branch quoting enabled can update End User & Ship To.\nDistributors with Branch quoting enabled Quote To and Bill To are limited.");
+	put(retDict, BM_CM_RULES_LOCATION, "Attribute");
+	put(retDict, BM_CM_RULES_OPERATOR, "Allow");
+	put(retDict, BM_CM_RULES_VALUES, "quoteTo~endUser~shipTo");
+	
+}else{
+	put(retDict, BM_CM_RULES_MESSAGE, "Distributors can only update End User");
+	put(retDict, BM_CM_RULES_LOCATION, "Attribute");
+	put(retDict, BM_CM_RULES_OPERATOR, "Allow");
+	put(retDict, BM_CM_RULES_VALUES, "endUser");
+}
+put(retDictOfDicts, "changeCustomer_Menu_ecpq_t", retDict);
+return retDictOfDicts;
+
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Dict2 = dict("string");
+Dict3 =  dict("dict<string>"); 
+put(Dict2,"message", "User Preference - Invalid Booking Site");
+put(Dict2,"location", "Top");
+put(Dict3, "bookingSite_pf_ecpq_t", Dict2);
+return Dict3;
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Dict2 = dict("string");
+Dict3 =  dict("dict<string>"); 
+put(Dict2,"message", "Invalid Source Location");
+put(Dict2,"location", "Top");
+put(Dict3, "sourceLocation_pf_ecpq_t", Dict2);
+
+return Dict3;
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+result = "";
+excludeValuesDict = dict("string");
+
+if(PROJ_ENGG_UNITS=="imperial"){
+	put(excludeValuesDict,"bar (a)","");
+	put(excludeValuesDict,"bar (g)","");
+	put(excludeValuesDict,"kPa (a)","");
+	put(excludeValuesDict,"kPa (g)","");
+	put(excludeValuesDict,"MPa (a)","");
+	put(excludeValuesDict,"MPa (g)","");
+	put(excludeValuesDict,"kg/cm-square (a)","");
+	put(excludeValuesDict,"kg/cm-square (g)","");
+	put(excludeValuesDict,"mmHg (a)","");
+	put(excludeValuesDict,"mmHg (g)","");
+	put(excludeValuesDict,"mmH2O (a)","");
+	put(excludeValuesDict,"mmH2O (g)","");
+}
+valuesArr = keys(excludeValuesDict);
+for eachVal in valuesArr
+{
+	result = result+eachVal+ "|^|";
+	
+}
+return result; 
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                                          3.get() In Dictionary
+																		  
+Gets the value from the dictionary for the key provided.
+
+
+Syntax:
+<DictionaryType> get(Dictionary dictionaryIdentifier, String(or Integer, Float)key)
+(or)
+<valueType> get(Dictionary dictionaryIdentifier, String(or Integer(or Float))key, String valueType)
+
+Behaviour/Example:
+
+1. Gets the value from the dictionary for the key provided.
+2. Get is also used to get the value of a field in a record.
+3. For dict("anytype") function the 3rd parameter is mandatory.
+4. An error will be thrown if the value for the key is not of valueType datatype.
+
+For example of dictionary,
+d = dict("string");
+put(d, "key1", "testValue1");
+s = get(d, "key1");
+
+
+For example on Record,
+rows = bmql("select col...");
+for row in rows {
+    val = get(row, "col"); // returns value of 'col' in that row
+};
+
+For dict<anytype> :
+d1 = dict("anytype");
+jObj = json("{\"K1\":\"V1\"}");
+put(d1, "key1","value1");
+put(d1, "key2", 10);
+put(d1, "key3", jObj);
+print(get(d1, "key1" , "string"));
+//Output : value1
+print(get(d1, "key3" , "string"));
+//Error will be thrown as the value corresponding to key3 is of json type
+
+
+ret = "";
+records = bmql("select bs_id from commerce.transaction");
+for record in records {
+     ret = get (record, "bs_id");
+}
+return ret;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+selectedLinesArrNew=string[];
+for eachLine in selectedLinesArr{
+	if(findinarray(selectedLinesArrNew,eachLine)==-1){
+		append(selectedLinesArrNew,eachLine);
+	}
+	if(containskey(modelDocNumDict,eachLine)){
+		parentDoc=get(modelDocNumDict,eachLine);
+		
+		if(findinarray(selectedLinesArrNew,parentDoc)==-1){
+			append(selectedLinesArrNew,parentDoc);
+		}
+	}
+}
+selectedLinesArr=selectedLinesArrNew
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ 
+returnDict = dict("string");
+recordSet = bmql("SELECT Key, DefaultVal FROM ECPQ_DEFAULTS WHERE Description = 'ORASTAR_PLM'");
+	for record in recordSet {
+		key = get(record, "Key");
+		val = get(record, "DefaultVal");
+		put(returnDict, key, val);
+	}
+	
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+userRecord = bmql("select REGION,USER_COMPANY,USER_NAME,USER_COMPANY_NAME,USER_EMAIL from UserRoles where USER_TPI = $qTTPI_ecpq_t");
+distRegion = "";
+distCompany = "";	
+distName = "";
+distEmail = "";
+distLoginName = "";
+
+for each in userRecord{
+	distRegion = get(each, "REGION");
+	distCompany = get(each, "USER_COMPANY");
+	distName = get(each, "USER_COMPANY_NAME");
+	distEmail = get(each, "USER_EMAIL");
+	distLoginName = get(each, "USER_NAME");
+	break;
+}
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retVal="";
+userId=upper(_system_user_login);
+results = bmql("select DISTINCT USER_NAME from QueueUserInfo WHERE USER_ID=$userId");
+for each in results{
+	retVal=get(each,"USER_NAME");
+	break;		
+}
+return retVal;
+---------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+loggedInUser = upper(_system_user_login);
+userRolesRecords = bmql("SELECT ACCESS_TO_COST FROM UserRoles WHERE USER_ID = $loggedInUser");
+for role in userRolesRecords{
+	access = get(role,"ACCESS_TO_COST");
+	if(upper(access)=="Y"){
+		return true;
+	}
+}
+return false;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+credentials = bmql("select username, password from Integrations where site = $_system_supplier_company_name and service_name = 'RESTAPI' ");
+	encodecredential="";
+	for data in credentials {
+		username = get(data, "username");
+		password = get(data, "password");
+		encodecredential = "Basic "+ encodebase64(username+":"+password);
+	}
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+pcType= type_ecpq_l;
+productType = "Seals";
+
+modelResults = bmql("Select ProductType FROM BPC_ProductType WHERE ModelName = $pcType");
+for modelResult in modelResults{
+  productType = get(modelResult, "ProductType");
+} 
+return productType;
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                                   4.containsKey() in Dictionary
+																			   
+Dictionary lookup function - checks if the key is found in the dictionary.
+
+
+Syntax:
+Boolean containskey(Dictionary dictionaryIdentifier, String(or Integer, Float)key)
+
+Behaviour/Example:
+
+1. Checks if the key is found in the dictionary.
+
+2. If key is not found, false is returned, else returns true.
+
+For example,
+d = dict("string");
+put(d, "key1", "testValue1");
+bool1 = containskey(d, "key1"); //returns true
+bool2 = containskey(d, "key2"); //returns false
+																			   
+// Commerce Library Function : Trident Queue : Transaction : system_delta_subdoc
+// Max depth of line item hierarchical tree.
+// Adjust if 50 depths are still not enough for your site.
+maxDepth = 50;
+if (containsKey(extraParams, "maxDepthDelta")) {
+   maxDepth = get(extraParams, "maxDepthDelta", "integer");
+}
+
+parentDocNumberMap = get(quoteData, "parentDocNumberMap", "dict<string>");
+rollupDeltaPriceMap = get(quoteData, "rollupDeltaPriceMap", "dict<anytype>");
+deltaPriceMap = get(quoteData, "deltaPriceMap", "dict<anytype>");
+
+its = range(integer(maxDepth));
+
+v__parent_doc_number = get(lineDict, "_parent_doc_number", "string");
+v__document_number = get(lineDict, "_document_number", "string");
+v_oRCL_ABO_ActionCode_l = get(lineDict, "oRCL_ABO_ActionCode_l", "string");
+
+    if ((v__parent_doc_number == "" AND v_oRCL_ABO_ActionCode_l <> "ADD" AND v_oRCL_ABO_ActionCode_l <> "")
+        OR containskey(parentDocNumberMap, v__parent_doc_number)) {
+        put(parentDocNumberMap, v__document_number, v__parent_doc_number);
+        if (v__parent_doc_number == "") {
+            put(rollupDeltaPriceMap, v__document_number, get(lineDict, "_rollup_delta_price", "float"));
+        }
+        v__delta_price = get(lineDict, "_delta_price", "float");
+        deltaPrice = get(lineDict, "netAmount_l", "float") - get(lineDict, "_prior_price", "float");
+        deltaChange = deltaPrice - v__delta_price;
+        //Print delta price as 0 for blank values.
+        if (fabs(deltaChange) > 0.00001 or fabs(v__delta_price) < 0.00001) {
+            put(deltaPriceMap, v__document_number, deltaPrice);
+            //str = str + v__document_number + "~_delta_price~" + string(deltaPrice) + "|";  
+        }
+        // roll up the delta price change when needed
+        if (fabs(deltaChange) > 0.00001) {
+            // find the root documenet number by going up the line item hierarchy
+            docNumber = v__document_number;
+            for it in its {
+                parentDocNumber = get(parentDocNumberMap, docNumber);
+                if (parentDocNumber == "" or isnull(parentDocNumber)) {
+                    break;  
+                }
+                docNumber= parentDocNumber;
+            } 
+            // add the change to the root item
+            if (containskey(rollupDeltaPriceMap, docNumber)) {
+                price = deltaChange + get(rollupDeltaPriceMap, docNumber, "float");
+                put(rollupDeltaPriceMap, docNumber, price);
+            }
+        }
+    }// end if (fabs(deltaChange) > 0.00001)
+  
+
+return "";
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retStr = "";
+
+recordSet = bmql("select * from Phone_Features");
+
+priceDict = dict("float");
+
+for each in recordSet{
+    phoneType = get(each,"Phone_Name");
+    listPrice = getFloat(each,"Price");
+    
+    if(containsKey(priceDict,phoneType)==false){
+       put(priceDict,phoneType,listPrice);
+    }
+    elif(get(priceDict,phoneType)<listPrice){
+        put(priceDict,phoneType,listPrice);
+    }
+}
+print priceDict;
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+arr = Integer[]{1,2,3,1,2,3,4,5,6};
+
+arrDict = dict("integer");
+
+for each in arr{
+    if(containsKey(arrDict,each)==false){
+           put(arrDict,each,1);
+    }
+}
+keysArr1 = keys(arrDict);
+print arrDict;
+       
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                     
+
+ms24DictDup = dict("string");	
+	
+	ms24Dict = dict("string");
+	ms24RecordSet = bmql("SELECT CommAttrVarName, TechnicalAttrVarName FROM MS24_Config_AttrRel WHERE MappingType = 'Commerce'");
+	
+	for ms24Record in ms24RecordSet {
+		technicalDataVarName = get(ms24Record, "TechnicalAttrVarName");
+		commerceVarName = get(ms24Record, "CommAttrVarName");
+		
+		if(NOT(isnull(commerceVarName))){
+			if(containsKey(ms24Dict, commerceVarName)){
+				put(ms24DictDup, commerceVarName, technicalDataVarName);
+			}else{
+				put(ms24Dict, commerceVarName, technicalDataVarName);
+			}
+		}
+	}
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+returnSB = stringbuilder();
+
+booleanString = "true";
+docNum = DocumentNumber;
+certsDict = Dict("string");
+
+certsRecordSet = bmql("SELECT * FROM MS24_Config_AttrRel WHERE ModelVarName = 'Certs'");
+
+for cert in certsRecordSet{
+	certCode = get(cert, "TechnicalAttrVarName");
+	certCommerceAttr = get(cert, "CommAttrVarName");
+	
+	if(certCode <> ""){
+		put(certsDict, certCode, certCommerceAttr);
+	}
+}
+if(containsKey(certsDict, certCode)){
+			commerceAttr = get(certsDict, certCode);
+			
+			if(commerceAttr <> ""){
+				sbappend(returnSB, docNum, "~", commerceAttr, "~", booleanString, "|");
+			}	
+		}
+		
+	}
+}
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+isLogoAvailable = "";
+distributorName = "";
+if(containsKey(inputDict,"DISTRIBUTOR_NAME")){
+	distributorName = get(inputDict,"DISTRIBUTOR_NAME");
+}
+//print distributorName;
+resultSet = BMQL("SELECT DISTINCT LOGO_AVAILABLE FROM DistributorDetails WHERE COMPANY_NAME= $distributorName");
+print resultSet;
+for each in resultSet{
+	isLogoAvailable = get(each,"LOGO_AVAILABLE");
+}
+sb=stringbuilder();
+if(isLogoAvailable == "Y"){
+	sbappend(sb,"1","~isDistributorLogoAvailable_t~","True","|");
+}
+
+return sbtostring(sb);
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+calculateRollupRevenue = get(extraParams, "calculateRollupRevenue", "boolean");
+system_subscription_order_enabled = get(extraParams, "system_subscription_order_enabled", "boolean");
+fOM_enabled = get(extraParams, "fOM_enabled", "boolean");
+genNewAssetKey_enabled = false;
+if (containsKey(extraParams, "genNewAssetKey_enabled")) {
+   genNewAssetKey_enabled = get(extraParams, "genNewAssetKey_enabled", "boolean");
+}
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+  
+                                                                          5. Keys() In Dictionary
+																		  
+Gets the array of Strings of all the dictionary keys.
+
+
+Syntax:
+keys(Dictionary dictionaryIdentifier)
+
+Behaviour/Example:
+
+1. Gets the keys of all the entries in the Dictionary.
+
+2. All keys will be cast as a String and returned in an array in no particular order.
+
+For example,
+d= dict("string");
+put(d, "1", "string1");
+put(d, "2", "string2");
+put(d, 1, "string3");
+put(d, 2, "string4");
+return keys(d);
+This function will return a string array with 4 string elements.
+																		  
+result = "";
+excludeValuesDict = dict("string");
+
+if(PROJ_ENGG_UNITS=="imperial"){
+	put(excludeValuesDict,"bar (a)","");
+	put(excludeValuesDict,"bar (g)","");
+	put(excludeValuesDict,"kPa (a)","");
+	put(excludeValuesDict,"kPa (g)","");																		  
+}
+valuesArr = keys(excludeValuesDict);
+for eachVal in valuesArr
+{
+	result = result+eachVal+ "|^|";
+	
+}
+return result;																		  
+																		  
+																		  
+																		  
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------																		  
+
+
+arr = Integer[]{1,2,3,1,2,3,4,5,6};
+
+arrDict = dict("integer");
+
+for each in arr{
+    if(containsKey(arrDict,each)==false){
+           put(arrDict,each,1);
+    }
+}
+keysArr1 = keys(arrDict);
+print arrDict;
+
+print keysArr1;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+returnSB = stringbuilder();
+isQueueReasonFound = false;
+queueReviewReasonsSize = jsonarraysize(queueReviewReasons_t_c);
+queueReviewDict = dict("integer");
+if (queueReviewReasonsSize > 0) {
+	indices = range(queueReviewReasonsSize);
+	for index in indices {
+		arrRow = json();
+		arrRow = jsonarrayget(queueReviewReasons_t_c, index, "json");
+		orderRowNum = jsonget(arrRow, "orderRowNumber_qrr_c", "integer", 0);
+		reason = jsonget(arrRow, "reason_qrr_c", "string", "");
+		queueDictKey = string(orderRowNum) + reason;
+		put(queueReviewDict, queueDictKey, index);
+	}
+}
+queueDictKeyArr = keys(queueReviewDict);
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+mappingDict=dict("string");
+put(mappingDict,"lineNumber_sendPLM_ecpq_t","lineNumber_sendPLM_t_c");
+put(mappingDict,"partNumber_sendPLM_ecpq_t","partNumber_sendPLM_t_c");
+mappingDict1=dict("string");
+put(mappingDict1,"engrReviewReqETO_eCPQ_l","engReviewRequired_sendPLM_t_c");
+put(mappingDict1,"specialInstructiontoEng_l_c","specialInstructiontoEng_sendPLM_t_c");
+
+loopArr=range(arrSize);
+			resJSONArr=jsonarray();						
+			for each in loopArr{
+				eachRowJSON=jsonarrayget(itemsJSONArr,each,"json");				
+				documentNumber=jsonget(eachRowJSON,"documentNumber_sendPLM_ecpq_t","string","");				
+				if(documentNumber <> ""){
+					resJSON=json();
+					dictKeys=keys(mappingDict);
+					for eachKey in dictKeys{
+						keyName=get(mappingDict,eachKey);
+						val=jsonget(eachRowJSON,eachKey);
+						jsonput(resJSON,keyName,val);					
+					}
+					
+					eachRowJSON=jsonget(transactionLinesInfoJSON,documentNumber,"json",json());
+					
+					dictKeys=keys(mappingDict1);
+					for eachKey in dictKeys{
+						keyName=get(mappingDict1,eachKey);
+						val=jsonget(eachRowJSON,eachKey);
+						jsonput(resJSON,keyName,val);					
+					}				
+					jsonarrayappend(resJSONArr,resJSON);
+				}
+			}
+			
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retStr="";
+if(jsonarraysize(sendToPLMSummaryArray_t)>0){	
+	arrSize=jsonarraysize(sendToPLMSummaryArray_t);
+	resJSON=json();
+mappingDict=dict("string");
+put(mappingDict,"documentNumber_sendPLM_t_c","documentNumber_sendPLM_ecpq_t");
+put(mappingDict,"engReviewRequired_sendPLM_t_c","engReviewRequired_sendPLM_ecpq_t");
+put(mappingDict,"specialInstructiontoEng_sendPLM_t_c","specialInstructiontoEng_sendPLM_ecpq_t_c");
+put(mappingDict,"customerSpecificReq_sendPLM_t_c","customerSpecificReq_sendPLM_ecpq_t");
+put(mappingDict,"completeRequestByDate_sendPLM_t_c","completeRequestByDate_sendPLM_ecpq_t");
+loopArr=range(arrSize);
+	resJSONArr=jsonarray();						
+	for each in loopArr{
+		eachRowJSON=jsonarrayget(sendToPLMSummaryArray_t,each,"json");
+		documentNumber=jsonget(eachRowJSON,"documentNumber_sendPLM_t_c","string","");
+		resJSON=json();
+		dictKeys=keys(mappingDict);
+		for eachKey in dictKeys{
+			keyName=get(mappingDict,eachKey);
+			val=jsonget(eachRowJSON,eachKey);								
+			if(NOT(ISNULL(val))){								
+				jsonput(resJSON,keyName,val);
+			}				
+		}
+		jsonput(resJSON,documentNumber,resJSON);
+	}
+}
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+xpathAndLineAttributeDict = dict("string");
+put(xpathAndLineAttributeDict, "//ns1:BOMBillHeader/ns1:PUMP_TYPE", "~pumpType_l_c~"); // Pump Type
+put(xpathAndLineAttributeDict, "//ns1:BOMBillHeader/ns1:PUMP_SIZE", "~pumpSize_l_c~"); // Pump Size
+put(xpathAndLineAttributeDict, "//ns1:BOMBillHeader/ns1:DOCUMENT_CUSTODIAN", "~custodian_Quote_l_c~"); // Serial Custodian
+allXpathsArray = keys(xpathAndLineAttributeDict);
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+addressUsageArray = string[];
+addressUsageDict = dict("integer");
+addressUsageArray = keys(addressUsageDict);
+
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+lineStatusDict=dict("integer");
+parentLineStatus=dict("integer");
+put(lineStatusDict,"draft",0);
+put(lineStatusDict,"pendingReview",1);
+put(lineStatusDict,"pendingQueue",2);
+put(lineStatusDict,"reviewed",3);
+keyArr=keys(parentLineStatus);
+statusArr=keys(lineStatusDict);
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+modelDocMapping=dict("string");
+displayPumpData=dict("string");
+if (pumpsetId<>"") {
+	for line in transactionLine{
+		if(line.productSetId_l_c == pumpsetId AND line._model_variable_name<>"" AND line._parent_doc_number=="")
+		{
+			put(modelDocMapping,line._model_variable_name,line._document_number);
+			//print line._model_variable_name;
+			configPumpDetails=getconfigattrvalue(line._document_number,"displayPumpDetailsRawData_PF");
+			//print configPumpDetails;
+			if(NOT(isnull(configPumpDetails)) AND configPumpDetails<>"")
+			{
+				configPumpDetails=jsonarraytostr(util.convertPumpJsonToLabelValueJson(configPumpDetails));
+				put(displayPumpData,line._document_number,configPumpDetails);
+			}
+		}
+	}
+	modelNames=keys(modelDocMapping);
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+certsDict = Dict("string");
+certsRecordSet = bmql("SELECT * FROM MS24_Config_AttrRel WHERE ModelVarName = 'Certs'");
+
+for cert in certsRecordSet{
+	certCode = get(cert, "TechnicalAttrVarName");
+	certCommerceAttr = get(cert, "CommAttrVarName");
+	
+	if(certCode <> ""){
+		put(certsDict, certCode, certCommerceAttr);
+	}
+}
+
+certKeys = keys(certsDict);
+for cert in certKeys{
+     commerceAttr = get(certsDict, cert);
+	 }
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+																		   
+rollupStr = stringbuilder();
+rollupDeltaPriceMap = get(quoteData, "rollupDeltaPriceMap", "dict<anytype>");
+deltaPriceMap = get(quoteData, "deltaPriceMap", "dict<anytype>");
+
+docNumbers = keys(deltaPriceMap);
+for docNumber in docNumbers {
+    price = get(deltaPriceMap, docNumber, "float");
+    sbappend(rollupStr, docNumber, "~_delta_price~", string(price), "|");
+}
+
+docNumbers = keys(rollupDeltaPriceMap);
+for docNumber in docNumbers {
+    price = get(rollupDeltaPriceMap, docNumber, "float");
+    sbappend(rollupStr, docNumber, "~_rollup_delta_price~", string(price), "|");
+}
+  
+return sbtostring(rollupStr);
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                                    6. values() In Dictionary
+							
+Gets the array of the values of all the dictionary entries.
+
+
+Syntax:
+values(Dictionary dictionaryIdentifier)
+
+Behaviour/Example:
+
+1. Gets the values of all the entries in the Dictionary.
+
+2. The dictionaries supported are:
+"string", "integer", "float",
+"string[]", "integer[]", "float[]",
+"date", "date[]",
+Note that double dimensional dictionaries and boolean dictionaries and dictionary anytype are not supported by the values function.
+
+For example,
+d= dict("string");
+put(d, "key1", "string1");
+put(d, "key2", "string2");
+return values(d);
+This function will return a string array with 2 string elements.
+																	
+
+rollupStr = stringbuilder();
+groupSeqDict= get(quoteData, "groupSeqDict", "dict<string>");
+rootDocNumbers = values(groupSeqDict);
+for docNum in rootDocNumbers{ 
+    lineDict = get(quoteData, docNum, "dict<anytype>");
+    discountPercentRollup = 0;
+    listPriceRollup  = 0;
+}
+
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+lineStatusDict=dict("integer");
+parentLineStatus=dict("integer");
+put(lineStatusDict,"draft",0);
+put(lineStatusDict,"pendingReview",1);
+put(lineStatusDict,"pendingQueue",2);
+put(lineStatusDict,"reviewed",3);
+keyArr=keys(parentLineStatus);
+ statusArr=keys(lineStatusDict);
+seqArr=values(lineStatusDict);
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+retStr = "";
+retJSON = json();
+
+lastSeqNum = 0;
+orderCertDict = dict("integer");
+for line in transactionLine {
+	docNum = line._document_number;
+	parDoc = line._parent_doc_number;
+	seqNum = line._sequence_number;
+	if (line.SourceofLine_eCPQ_l=="Certs - Per Order") {
+		put(orderCertDict, docNum, seqNum);
+	}
+	elif (seqNum > lastSeqNum AND parDoc=="" AND find(line.SourceofLine_eCPQ_l, "Certs") == -1) {
+		lastSeqNum = seqNum;
+	}
+}
+jsonput(retJSON, "lastSeqNum", lastSeqNum);
+
+docNumArr = jsonarray();
+orderSeqNums = values(orderCertDict);
+print orderSeqNums;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+bomString = "";
+ret = "";
+param = dict("string");
+if(CustomSealDrive_PSS3 == "" AND CustomSplitGland_PSS3 == "" AND sealModel == "-PSS4-"){
+	param = dict("string");
+	cpqVariablesArr = string[];
+	cpqValuesArr = string[];
+	cpqAttrValDict = dict("string");
+	
+	if(sealModel<> ""){
+		put(cpqAttrValDict,"sealModel",sealModel);
+	}
+	if(sealSize<> ""){
+		put(cpqAttrValDict,"sealSize",sealSize);
+	}
+}
+cpqVariablesArr = keys(cpqAttrValDict);
+cpqValuesArr = values(cpqAttrValDict);
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+totalQuotes = 0;
+quoteStatusDict = dict("integer");
+whereStr = "";
+lang = dict("string");
+fields = dict("string");
+if (selectedProject<>"") {
+	whereStr = "ProjectName = '" + selectedProject + "'";
+}
+if (whereStr=="") { whereStr = "ProjectName IS NOT NULL"; }
+
+recordSet = bmql("SELECT QuoteStatus FROM ProjectQuotes WHERE $whereStr");
+for record in recordSet {
+totalQuotes = totalQuotes + 1;
+	quoteStatus = get(record, "QuoteStatus");
+
+	count = 1; 
+	if (containskey(quoteStatusDict, quoteStatus)) {
+		count = get(quoteStatusDict, quoteStatus) + 1;
+	}
+	if (quoteStatus<>"") {
+		put(quoteStatusDict, quoteStatus, count); 
+	}
+}
+labels = keys(quoteStatusDict);
+data = values(quoteStatusDict);
+
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+param = dict("string");
+cpqVariablesArr = string[];
+cpqValuesArr = string[];
+cpqAttrValDict = dict("string");
+put(cpqAttrValDict,"MODEL_NAME",MODEL_NAME);
+put(cpqAttrValDict,"COOLER_SIZE",COOLER_SIZE);
+put(cpqAttrValDict,"TUBE_MATERIAL",TUBE_MATERIAL);
+put(cpqAttrValDict,"CASE_AND_COVER_MATERIAL",CASE_AND_COVER_MATERIAL);
+
+cpqVariablesArr = keys(cpqAttrValDict);
+cpqValuesArr = values(cpqAttrValDict);
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+rollupStr = stringbuilder();
+groupSeqDict= get(quoteData, "groupSeqDict", "dict<string>");
+rootDocNumbers = values(groupSeqDict);

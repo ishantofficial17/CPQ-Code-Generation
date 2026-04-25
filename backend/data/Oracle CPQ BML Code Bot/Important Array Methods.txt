@@ -1,0 +1,2232 @@
+                                                                     
+																	 
+																	 
+														ARRAY METHODS IN ORACLE CPQ
+														
+															1.String[] in Array
+																	 
+Initializes a String array with specified size.
+
+
+Syntax:
+String[] string[Integer n]
+
+Behaviour/Example:
+
+1. Negative number (including NaN, which is equal to -999999) specified for array size throws a runtime exception. For example, arr = string[-9]; throws a RuntimeException.
+
+2. When you specify the array size equal to jNaN, then array of size 0 is initialized.
+
+3. Contact admin for size limits.
+
+4. For string array, the value in each field of the array after array declaration (example, arr = string[10];) is equal to null, if the array fields are not initialized.
+
+5. These arrays are dynamic in nature and the length can be increased.
+For example,
+strArray = String [2]; // This will create a string array of length 2
+strArray [4] = "a"; // This will automatically extend the length of strArray to 5
+
+ret = "";
+conversionRate = "";
+
+if((_system_base_currency== oRCL_INT_TargetCurrency_t ) OR (oRCL_INT_TargetCurrency_t == "")) {
+	conversionRate = "1.0";
+} else {
+	params = dict("string");
+	put(params, "CURRENTCURRENCY", _system_base_currency);
+	put(params, "TARGETCURRENCY", oRCL_INT_TargetCurrency_t);
+	soapReturn = util.oRCL_INT_GetTemplates("test", "getExchangeRate", params);
+	path = string[1];
+	path[0] = "/soap:Envelope/soap:Body/bm:getExchangeRateResponse/bm:exchangeRate/bm:conversionRate";
+	getRate = readxmlsingle(soapReturn , path);
+	conversionRate = get(getRate, path[0]);
+	if(isnumber(conversionRate) == false){
+		
+		conversionRate = "0.0";
+	}
+}
+
+return "1~oRCL_INT_ExchangeRate_t~" + conversionRate + "|";
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retDict = dict("dict<string>");
+innerDict = dict("string");
+poArray=string[];
+if(overwriteCustomerPOLine_c==true)
+{
+	for line in transactionLine
+	{
+		print poArray;
+		customerpolineitem=line.customerPOLineItem_ecpq_l;
+		if(customerpolineitem<>"")
+		{
+			if(findinarray(poArray, customerpolineitem)<>-1)
+			{
+			put(innerDict, BM_CM_RULES_MESSAGE, "duplicate value is not allowed");
+			put(innerDict, BM_CM_RULES_LOCATION, "Attribute");
+			put(innerDict, BM_CM_RULES_OPERATOR, "=");
+			put(innerDict, BM_CM_RULES_VALUES, "");
+			put(retDict, "customerPOLineItem_ecpq_l", innerDict);
+			}
+		else
+		{
+			append(poArray, customerpolineitem);
+		}
+
+	}
+	
+}
+}
+return retDict;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+sb = stringbuilder();
+excludeKeys = string[]{"STEP_VAR_NAME"};
+if(customerDetailsJson_ecpq_t <> "" AND customerDetailsJson_ecpq_t <> "{}"){
+	custDetailsJson = json(customerDetailsJson_ecpq_t);
+	keysArr = jsonkeys(custDetailsJson);
+	for key in keysArr{
+		if(findinarray(excludeKeys, key) == -1){
+			val = jsonget(custDetailsJson, key, "string");
+			
+			sbappend(sb , "1~", key, "~", val, "|");
+		}	
+	}
+
+}
+return sbtostring(sb);
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retBool = false;
+status = dict("string");
+xpaths = string[1];
+xpaths[0] = "/CreateSOResponse/Status";
+status = readxmlsingle(submitOrderResponse_eCPQ_t ,xpaths);
+print status;
+if (get(status,xpaths[0]) == "ORDER IN PROCESS")
+{
+	retBool = true;
+}
+return retBool;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+data = "MPBBleedValve^^Bleeder Valve 2";
+
+data = data +"$$TOP";
+
+data = data + "$$groupName = Bleeder Valve";
+data = data + "$$ventSize = " + ventSize;
+data = data + "$$PIInstValveManuf = " + pressureIndicatorInstrumentValveManufacturer;
+data = data + "$$internalConnections LIKE " + internalConnections;
+
+Select=string[]{"groupName","flowservePartNo", "description", "qty","manfPartNo"};
+return util.fetchStringResultByStringAndSelect(data, Select);
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                                    2.integer[] in Array
+
+Initializes a Integer array with specified size.
+
+
+Syntax:
+Integer[] integer[Integer n]
+
+Behaviour/Example:
+
+1. Negative number (including NaN, which is equal to -999999) specified for array size throws a runtime exception. For example, arr = integer[-9]; throws a RuntimeException.
+
+2. When you specify the array size equal to jNaN, then array of size 0 is initialized.
+
+3. Contact admin for size limits.
+
+4. For integer array, the value in each field of the array after array declaration (example, arr = integer[10];) is equal to 0, if the array fields are not initialized.
+
+5. These arrays are dynamic in nature and the length can be increased.
+For example,
+intArray = Integer[2]; // This will create an integer array of length 2
+intArray [4] = 2; // This will automatically extend the length of intArray to 5
+
+retArr=integer[];
+basePlateDimensionsJSONArr = jsonarray(basePlateDimensionsJSONArr_PF);
+size=jsonarraysize(basePlateDimensionsJSONArr);
+if(size>0){
+	loopArr=range(size);
+	for eachIndex in loopArr{
+		eachJSON=jsonarrayget(basePlateDimensionsJSONArr, eachIndex,"json");
+		eachVal=jsonget(eachJSON,"Length","integer",0);
+		append(retArr,eachVal);		
+	}
+}else{
+	append(retArr,0);
+}
+return retArr;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+starttime=getcurrenttimeinmillis();
+result = string[];
+arr=integer[];
+if(ACTUATOR_TYPE=="VLCylinder" OR ACTUATOR_TYPE=="VL_CCylinder" OR ACTUATOR_TYPE=="VL_UHCCylinder" OR ACTUATOR_TYPE=="VL_ESCylinder"){
+arr = range(6);
+}
+else{
+arr = range(5);
+}
+for i in arr
+{
+	append(result, "----");
+}
+endtime=getcurrenttimeinmillis();
+logtime(_BM_USER_LOGIN+"**Set Actuator Thrust Grid",endtime-starttime);
+return result;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+results=integer[];
+
+strSplit=split(paintSearchSstring_PF,"@@");
+
+for item in strSplit
+{
+  strSplit2=split(item,"##");
+  print strSplit2;
+  
+  append(results,atoi(strSplit2[1]));
+}
+
+return results;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                                  3.float[] in Array
+															
+Initializes a Float array with specified size.
+
+
+Syntax:
+Float[] float[Integer n]
+
+Behaviour/Example:
+
+1. Negative number (including NaN, which is equal to -999999) specified for array size throws a runtime exception. For example, arr = float[-9]; throws a RuntimeException.
+
+2. When you specify the array size equal to jNaN, then array of size 0 is initialized.
+
+3. Contact admin for size limits.
+
+4. For float array, the value in each field of the array after array declaration (example, arr = float[10];) is equal to 0.0, if the array fields are not initialized.
+
+5. These arrays are dynamic in nature and the length can be increased.
+For example,
+fltArray = Float[2]; // This will create a float array of length 2
+fltArray [4] = 2.1; // This will automatically extend the length of fltArray to 5
+
+returnValue = float[];
+inputJson = json(CUSTOM_FLD_DATA_JSON);
+if(PROJ_ENGG_UNITS == "metric")
+{
+	inputJson = json(CUSTOM_FLD_LIBMTRC_JSON);
+}
+
+allRecords = json();
+allRecords = jsonget(inputJson,"CUSTOM","json");
+allRecordKeys = jsonkeys(allRecords);
+print(allRecordKeys);
+indexes = range(FLUID_LIBRARY);
+sizeOfKeys = sizeofarray(allRecordKeys);
+for i in indexes
+{
+	if(i < sizeOfKeys)
+	{
+		key = allRecordKeys[i];
+		print(key);
+		fldRecord = jsonget(allRecords,key,"json");
+		append(returnValue, jsonget(fldRecord,"VPD","float"));
+	}
+}
+return returnValue;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+returnArr = float[4];
+index = 0;
+for each in returnArr{
+   returnArr[index] = 0.0;
+   index = index + 1;
+}
+return returnArr;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+returnArr = float[];
+inputJson = json(VALVES_UI_CONTROL_JSON);
+
+processRecords = jsonget(inputJson,"FL","json");
+DataKeys = jsonkeys(processRecords);
+
+for data in DataKeys{
+	Value = jsonget(processRecords,data,"float");
+	append(returnArr,round(Value,3));
+}
+
+return returnArr;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+result=float[];
+jsonData=json(defaultData);
+dataKey=jsonkeys(jsonData);
+for var in boxVariableName_dimension{
+	if(findinarray(dataKey,var)<>-1)
+	{
+		if(jsonget(jsonData,var,"string")<>"")
+		{
+			append(result,jsonget(jsonData,var,"float"));
+		}
+		else
+		{
+			append(result,0.0);
+		}
+	}
+	else
+	{
+		append(result,0.0);
+	}
+
+}
+return result;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                                    4.date[] in Array
+															  
+Initializes a Date array with specified size.
+
+
+Syntax:
+Date[] date[Integer n]
+
+Behaviour/Example:
+
+1. Negative number (including NaN, which is equal to -999999) specified for array size throws a runtime exception. For example, arr = date[-9]; throws a RuntimeException.
+
+2. When you specify the array size equal to jNaN, then array of size 0 is initialized.
+
+3. Contact admin for size limits.
+
+4. For date array, the value in each field of the array after array declaration (example, arr = date[10];) is equal to null, if the array fields are not initialized.
+
+5. These arrays are dynamic in nature and the length can be increased.
+For example,
+dateArray = Date[2]; // This will create a date array of length 2
+dateArray [4] = getdate(); // This will automatically extend the length of dateArray to 5
+
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                              5.boolean[] in Array
+
+Initializes a Boolean array with specified size.
+
+
+Syntax:
+Boolean[] boolean[Integer n]
+
+Behaviour/Example:
+
+1. Negative number (including NaN, which is equal to -999999) specified for array size throws a runtime exception. For example, arr = boolean[-9]; throws a RuntimeException.
+
+2. When you specify the array size equal to jNaN, then array of size 0 is initialized.
+
+3. Contact admin for size limits.
+
+4. For boolean array, the value in each field of the array after array declaration (example, arr = boolean[10];) is equal to false, if the array fields are not initialized.
+
+5. These arrays are dynamic in nature and the length can be increased.
+For example,
+booleanArray = Boolean[2]; // This will create a boolean array of length 2
+booleanArray[4] = true; // This will automatically extend the length of booleanArray to 5
+
+retVal = boolean[];
+
+count = 0;
+if(addToCompareFlag_Seals == "true"){
+
+   for select in select_Arr_Broc_Seals{ 
+   
+   if(select == true){
+   
+        retVal[count] = false;
+
+   
+   }
+   else{
+   
+   
+       retVal[count] = false;   
+   
+   }
+     			
+     		    
+     		    count = count +1 ;		 
+   }	
+
+
+}
+print "select reset from compare";
+return retVal;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+ret = boolean[];
+i=0;
+for seal in Select_Sealfamily_seals{
+ret [i] = false;
+i = i + 1;
+}
+return ret;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+ret = boolean[];
+index = 0;
+gIDIndex_PF =string(arrayIndex_l);
+if(NOT ISEMPTY(select_Array_l) AND findinarray(select_Array_l,True) <> -1){
+	for item in select_Array_l{
+		if(gIDIndex_PF <> ""){
+			if(index == atoi(gIDIndex_PF)){
+			ret[index]=true;
+			}else{
+			ret[index] = false;
+			}
+		}else{
+		ret[index] = item;
+		}
+	index=index+1;
+	}
+}
+return ret;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+ret = boolean[];
+ret[0] = false;
+return ret;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+ret = boolean[];
+index = 0;
+if(NOT ISEMPTY(selectpart_Arr_FTA_Seals) AND findinarray(selectpart_Arr_FTA_Seals,True) <> -1){
+	for item in selectpart_Arr_FTA_Seals{
+		if(partindex_fta_seals <> ""){
+			if(index == atoi(partindex_fta_seals)){
+			ret[index]=true;
+			}else{
+			ret[index] = false;
+			}
+		}else{
+		ret[index] = item;
+		}
+	index=index+1;
+	}
+}
+return ret;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                               6.string[][] in Array
+																		   
+Initializes a 2-D String array with specified size.
+
+
+Syntax:
+String[][] string[Integer n][Integer n]
+
+Behaviour/Example:
+
+1. Negative number (including NaN, which is equal to -999999) specified for array size throws a runtime exception. For example, arr = string[-9][0]; throws a RuntimeException.
+
+2. When you specify the array size equal to jNaN, then array of size 0 is initialized.
+
+3. Contact admin for size limits.
+
+4. For string array, the value in each field of the array after array declaration (example, arr = integer[10][2];) is equal to null, if the array fields are not initialized.
+
+midArray=string[][];
+
+mid=OverallXML;
+
+
+ret=string[];
+
+mid=replace(mid,"</table>","");
+mid=replace(mid,"<row>","");
+mid=replace(mid,"<title>","");
+mid=replace(mid,"<cell>","");
+
+TableSplit=split(mid,"<table>");
+
+For Table in TableSplit{
+	if(Table==""){
+		continue;
+	}
+	TitleSplit=split(Table,"</title>");
+	append(ret,TitleSplit[0]);
+	RowSplit=split(TitleSplit[1],"</row>");
+	For Row in RowSplit{
+		CellSplit=split(Row,"</cell>");
+		if(CellSplit[0]<>""){
+			append(ret,CellSplit[0]);
+		}
+	}
+}
+
+
+return ret;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+ret="";
+
+ret=ret + "<table cellspacing='0' cellpadding='0' border='1'><tbody>";
+ret=ret+"<tr><td><span style='font-weight: bold;'>  Code    </span></td>";
+ret=ret+"<td align='center'><span style='font-weight: bold;'>Bushing</span><br /></td>";
+ret=ret+"<td align='center'><span style='font-weight: bold;'>Shaft, Pump</span><br /></td></tr>";
+
+ModelTable=string[][]{	
+	{"A","SiC - Spiraled (Traco)","SiC"},
+	{"C","Carbon","Alumnia Ceramic"},
+	{"0","Carbon","SiC"},
+	{"1","SiC","SiC"},
+	{"2","SiC+DLC","SiC"},
+	{"3","1-piece SiC","SiC"},
+	{"4","1-piece grooved SiC","SiC"},
+	{"5","1-piece SiC+DLC","SiC"},
+	{"6","1-piece grooved SiC+DLC","SiC"}
+};
+counter=0;
+
+for row in ModelTable{	
+	if(row[0]=="" or isnull(row[0])){
+		continue;
+	}
+	ret=ret+"<tr";
+	if(fmod(counter,2)==0){
+		ret=ret+" BGCOLOR='#CCCC99'";
+	}
+	counter=counter+1;
+	ret=ret+">";
+	for value in row{
+		ret=ret+"<td align='center'>"+value+"</td>";
+	}
+	ret=ret+"</tr>";
+}
+
+ret=ret +"</tbody></table>";
+
+return ret;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+result = String[][];
+selectCol = String[] {"price"};
+whereCol = String[] {"tankMaterial", "tankVolume", "tankSchedule"};
+whereColVal = string[] {tankMaterial, tankVolume, tankSchedule};
+
+result = string[][];
+gettabledata("TankPipeTypeSeamless", selectCol, whereCol, whereColVal);
+if(isnumber(result[0][0])) { return atof(result[0][0])*CustomerConnectPricingFactor; }
+return 0.0;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retArray=string[][];
+
+rowsplit=split(BOMString,"|*|");
+
+rowrange=range(sizeofarray(rowsplit));
+rowcount=0;
+for row in rowrange{
+	columnsplit=split(rowsplit[row],"$$");
+	retArray[rowcount][0]=columnsplit[0];
+	retArray[rowcount][1]=columnsplit[1];
+	rowcount=rowcount+1;
+}
+
+
+return retArray;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                               7.integer[][] in Array
+																	  
+Initializes a 2-D Integer array with specified size.
+
+
+Syntax:
+Integer[][] integer[Integer n][Integer n]
+
+Behaviour/Example:
+
+1. Negative number (including NaN, which is equal to -999999) specified for array size throws a runtime exception. For example, arr = integer[-9][0]; throws a RuntimeException.
+
+2. When you specify the array size equal to jNaN, then array of size 0 is initialized.
+
+3. Contact admin for size limits.
+
+4. For integer array, the value in each field of the array after array declaration (example, arr = integer[10][2];) is equal to 0, if the array fields are not initialized.5. These arrays are dynamic in nature and the length can be increased.
+For example,
+intArray = Integer[2] [2]; // This will create an integer array with two rows and two columns
+intArray [2][3] = 5; // This will automatically extend the length of intArray to include an extra column
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                                   8.float[][] in Array
+																   
+Initializes a 2-D Float array with specified size.
+
+
+Syntax:
+Float[][] float[Integer n][Integer n]
+
+Behaviour/Example:
+
+1. Negative number (including NaN, which is equal to -999999) specified for array size throws a runtime exception. For example, arr = float[-9][0]; throws a RuntimeException.
+
+2. When you specify the array size equal to jNaN, then array of size 0 is initialized.
+
+3. Contact admin for size limits.
+
+4. For float array, the value in each field of the array after array declaration (example, arr = float[10][2];) is equal to 0.0, if the array fields are not initialized.5. These arrays are dynamic in nature and the length can be increased.
+For example,
+fltArray = float[2] [2]; // This will create a float array with two rows and two columns
+fltArray [2][3] = 5; // This will automatically extend the length of fltArray to include an extra column
+
+PVMinTemp=float[][];
+PVAmbientTemp=float[][];
+PVMaxTemp=float[][];
+//The three arrays above represent the pressures and volumes at each temp.  Each array will essentially be a 2x3 with a pressure and volume at Empty, Min Level, and Full volumes.
+
+Volumes=float[]{10,20,40};
+
+SafetyVolume=0.9; //This is actually the inverse of the safety volume for simplicity sake
+
+MinWorkingDays=28;
+MinWorkingVolume=atof(MaxLeakage_53BCalc)*24*MinWorkingDays/1000;
+print MinWorkingVolume;
+ret="";
+ret=ret + "<table cellspacing='0' cellpadding='0' border='1'><tbody><tr><td><span style='font-weight: bold;'>  Calc Results    </span></td></tr><tr><td><span style='font-weight: bold;'>  Accumulator Size    </span></td><td><span style='font-weight: bold;'>  Working Days    </span><br /></td><td><span style='font-weight: bold;'>  Safety Volume    </span><br /></td><td><span style='font-weight: bold;'>  Fill Temp    </span><br /></td><td><span style='font-weight: bold;'>  Fill Pressure    </span><br /></td></tr>";
+
+Counter=0;
+
+For AccumVolume in Volumes{
+	//Values calculated below are purely based on safety volume min and Accum Volume
+	PVMinTemp[1][0]=AccumVolume;
+	PVMinTemp[1][1]=AccumVolume*SafetyVolume;
+	PVMinTemp[0][1]=atof(ChamberPres_53BCalc)+atof(PressMargin_53BCalc);
+	PVMinTemp[0][0]=PVMinTemp[0][1]*PVMinTemp[1][1]/PVMinTemp[1][0];
+	
+	
+	PVAmbientTemp[1][0]=AccumVolume;
+	PVAmbientTemp[1][1]=AccumVolume*SafetyVolume;
+	PVAmbientTemp[0][0]=PVMinTemp[0][0]*atof(ChargeTemp_53BCalc)/atof(MinSiteTemp_53BCalc);
+	PVAmbientTemp[0][1]=PVMinTemp[0][1]*atof(ChargeTemp_53BCalc)/atof(MinSiteTemp_53BCalc);
+	
+	
+	PVMaxTemp[1][0]=AccumVolume;
+	PVMaxTemp[1][1]=AccumVolume*SafetyVolume;
+	PVMaxTemp[0][0]=PVMinTemp[0][0]*atof(MaxSiteTemp_53BCalc)/atof(MinSiteTemp_53BCalc);
+	PVMaxTemp[0][1]=PVMinTemp[0][1]*atof(MaxSiteTemp_53BCalc)/atof(MinSiteTemp_53BCalc);
+	
+	PVMaxTemp[0][2]=atof(MaxSealPres_53BCalc);
+	PVMaxTemp[1][2]=PVMaxTemp[0][0]*PVMaxTemp[1][0]/PVMaxTemp[0][2];
+	
+	PVMinTemp[1][2]=PVMaxTemp[1][2];
+	PVAmbientTemp[1][2]=PVMaxTemp[1][2];
+	
+	WorkingVolume=PVMinTemp[1][1]-PVMinTemp[1][2];
+	print "WorkingVolume";
+	print WorkingVolume;
+	
+	MinMaxVolume= PVAmbientTemp[1][0]-(PVAmbientTemp[1][1]*atof(MinSiteTemp_53BCalc)/atof(MaxSiteTemp_53BCalc))+MinWorkingVolume;
+	if(((PVMaxTemp[1][0]-PVMaxTemp[1][2])>MinMaxVolume) and PVMaxTemp[1][2]/PVMaxTemp[1][0]>=0.3){
+		print "works";
+	}
+	
+	
+	print PVMinTemp;
+	print PVAmbientTemp;
+	print PVMaxTemp;
+	
+	ret=ret+"<tr";
+	if(fmod(counter,2)==0){
+		ret=ret+" BGCOLOR='#CCCC99'";
+	}
+	counter=counter+1;
+	ret=ret+">";
+	ret=ret+"<td align='center'>" +string(AccumVolume) +"</td>"; //Accum Size
+	ret=ret+"<td align='center'>" +string(WorkingVolume/atof(MaxLeakage_53BCalc)*1000/24)+"</td>"; //Working Days
+	ret=ret+"<td align='center'>" +string(PVMaxTemp[1][2]/PVMaxTemp[1][0]*100)+"</td>"; //Safety Volume
+	ret=ret+"<td align='center'>" +ChargeTemp_53BCalc+"</td>"; //Fill Temp
+	ret=ret+"<td align='center'>" +string(PVAmbientTemp[0][1])+"</td>"; //Fill Press
+	
+	ret=ret+"</tr>";
+}
+ret=ret +"</tbody></table>";
+print ret;
+
+Return ret;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                                     9.date[][] in Array
+																	 
+Initializes a 2-D Date array with the specified size.
+
+
+Syntax:
+Date[][] date[Integer n][Integer n]
+
+Behaviour/Example:
+
+1. Negative number (including NaN, which is equal to -999999) specified for array size throws a runtime exception. For example, arr = date[-9][0]; throws a RuntimeException.
+
+2. When you specify the array size equal to jNaN, then array of size 0 is initialized.
+
+3. Contact admin for size limits.
+
+4. For float array, the value in each field of the array after array declaration (example, arr = date[10][2];) is equal to null, if the array fields are not initialized.
+
+5. These arrays are dynamic in nature and the length can be increased.
+For example,
+dateArray = date[2] [2]; // This will create a date array with two rows and two columns
+dateArray [2][3] = getdate(); // This will automatically extend the length of dateArray to include an extra column
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                                 10.boolean[][] in Array
+																	 
+Initializes a 2-D Boolean array with the specified size.
+
+
+Syntax:
+Boolean[][] boolean[Integer n][Integer n]
+
+Behaviour/Example:
+
+1. Negative number (including NaN, which is equal to -999999) specified for array size throws a runtime exception. For example, arr = boolean[-9][0]; throws a RuntimeException.
+
+2. When you specify the array size equal to jNaN, then array of size 0 is initialized.
+
+3. Contact admin for size limits.
+
+4. For boolean array, the value in each field of the array after array declaration (example, arr = boolean[10][2];) is equal to false, if the array fields are not initialized.
+
+5. These arrays are dynamic in nature and the length can be increased.
+For example,
+booleanArray = boolean[2] [2]; // This will create a boolean array with two rows and two columns
+booleanArray [2][3] = true; // This will automatically extend the length of booleanArray to include an extra column
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                                11.bytearray in Array
+																	  
+Encodes the string into a sequence of bytes using the named charset(default UTF-8).
+
+
+Syntax:
+ByteArray bytearray(String content [,String charSet])
+
+Behaviour/Example:
+
+1. Encodes the given string into a sequence of bytes using the specified charSet.
+2. The default value of the charSet parameter is UTF-8.
+3. charSet can be any of the Java SE Runtime Environment 6 supported charSet's like ASCII, ISO-8859-1,UTF-32BE etc.
+4. Error will be thrown if invalid charSet is given.
+
+Example:
+var = bytearray("Sample String","UTF-16");
+print var;
+//Output: bytearray [UTF-16]: Sample String
+
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                              12.append() in Array
+																	  
+Appends a new element to the end of an array, can be used with initialized and uninitialized arrays.
+
+
+Syntax:
+Integer append(Array arrayIdentifier, Float(or Integer, String or Date) newArrayElem)
+
+Behaviour/Example:
+
+1. Returns new size of array after appending new element.
+
+2. If array max size is reached and a new element is appended to the array, the append will fail.
+
+3. If a null element is added to an array, it should be allowed to be added and the value of the element in the array should be null.
+
+retDict = dict("dict<string>");
+innerDict = dict("string");
+poArray=string[];
+if(overwriteCustomerPOLine_c==true)
+{
+	for line in transactionLine
+	{
+		print poArray;
+		customerpolineitem=line.customerPOLineItem_ecpq_l;
+		if(customerpolineitem<>"")
+		{
+			if(findinarray(poArray, customerpolineitem)<>-1)
+			{
+			put(innerDict, BM_CM_RULES_MESSAGE, "duplicate value is not allowed");
+			put(innerDict, BM_CM_RULES_LOCATION, "Attribute");
+			put(innerDict, BM_CM_RULES_OPERATOR, "=");
+			put(innerDict, BM_CM_RULES_VALUES, "");
+			put(retDict, "customerPOLineItem_ecpq_l", innerDict);
+			}
+		else
+		{
+			append(poArray, customerpolineitem);
+		}
+
+	}
+	
+}
+}
+return retDict;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+showArr=string[];
+if(find(queueFilters_t_c,"Show Sent To Queue Lines") <> -1){
+	append(showArr,"pendingQueue");
+}
+if(find(queueFilters_t_c,"Show Approved Queue Lines") <> -1){
+	append(showArr,"approved");
+}
+if(find(queueFilters_t_c,"Show Rejected Queue Lines") <> -1){
+	append(showArr,"rejected");
+}
+if(find(queueFilters_t_c,"Show Lines Rejected From Queue") <> -1 AND statusFromQueue_l_c<>"❌"){
+	return true;
+}
+if(sizeofarray(showArr)>0 and findinarray(showArr,tridentQueueStatus_l_c) == -1){
+	return true;
+}
+return false;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retStr = String[];
+i=0;
+for each in select{
+    if(each <> false){
+         append(retStr,ram_arr[i]);
+    }
+    i=i+1;
+}
+return retStr;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+select = string[] {"MinSCFH", "MaxSCFH", "FlowDeviceRange"};
+WhereClauseColumns = String[];
+WhereClauseValues = String[];
+WhereClauseComparison = String[];
+result = gettabledata("CorrectedRange", select);
+result = util.replaceGetTabledata("CorrectedRange", select, WhereClauseColumns, WhereClauseValues, WhereClauseComparison, false);
+constrained = string[];
+unconstrained = string[];
+
+for row in result {
+	if(atof(row[1]) >= correctedRange) {
+		append(unconstrained, row[2]);
+	}
+	else {
+		append(constrained, row[2]);
+	}
+}
+
+if(lower(type) == "rec") {
+	return unconstrained;
+}
+
+return constrained;
+
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                               13.findinarray() in Array
+																	
+Checks whether a certain element exists in array, if it does the index is returned, otherwise -1 is returned.
+
+
+Syntax:
+Integer findinarray(Array arrayIdentifier, Integer(or Float, String or Date) element)
+
+Behaviour/Example:
+
+1. Returns index of an element in an array if a match is found, if no match is found -1 is returned.
+
+retDict = dict("dict<string>");
+innerDict = dict("string");
+poArray=string[];
+if(overwriteCustomerPOLine_c==true)
+{
+	for line in transactionLine
+	{
+		print poArray;
+		customerpolineitem=line.customerPOLineItem_ecpq_l;
+		if(customerpolineitem<>"")
+		{
+			if(findinarray(poArray, customerpolineitem)<>-1)
+			{
+			put(innerDict, BM_CM_RULES_MESSAGE, "duplicate value is not allowed");
+			put(innerDict, BM_CM_RULES_LOCATION, "Attribute");
+			put(innerDict, BM_CM_RULES_OPERATOR, "=");
+			put(innerDict, BM_CM_RULES_VALUES, "");
+			put(retDict, "customerPOLineItem_ecpq_l", innerDict);
+			}
+		else
+		{
+			append(poArray, customerpolineitem);
+		}
+
+	}
+	
+}
+}
+return retDict;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+sb = stringbuilder();
+excludeKeys = string[]{"STEP_VAR_NAME"};
+if(customerDetailsJson_ecpq_t <> "" AND customerDetailsJson_ecpq_t <> "{}"){
+	custDetailsJson = json(customerDetailsJson_ecpq_t);
+	keysArr = jsonkeys(custDetailsJson);
+	for key in keysArr{
+		if(findinarray(excludeKeys, key) == -1){
+			val = jsonget(custDetailsJson, key, "string");
+			print val;
+			sbappend(sb , "1~", key, "~", val, "|");
+		}	
+	}
+
+}
+return sbtostring(sb);
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+if(_system_selected_document_number<>"")
+{
+	pendingQueuePumpset=string[];
+	selectedLinesPumpSet=string[];
+	selectedDocNum=split(_system_selected_document_number,"~");
+	for line in transactionLine{
+		if(findinarray(selectedDocNum,line._document_number)<>-1 AND findinarray(selectedLinesPumpSet,line.productSetId_l_c)==-1)
+		{
+			append(selectedLinesPumpSet,line.productSetId_l_c);
+		}
+		if(line.productSetId_l_c<>"" AND line.lineStatus_ecpq_l=="pendingQueue")
+		{
+			append(pendingQueuePumpset,line.productSetId_l_c);
+		}
+	}
+	for pumpset in selectedLinesPumpSet{
+		if(findinarray(pendingQueuePumpset,pumpset)<>-1)
+		{
+			return true;
+		}
+	}
+}
+return false;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+access = string[];
+if(_transaction_s_checkoutAccessEnabled_t <> ""){
+    access = split(_transaction_s_checkoutAccessEnabled_t, "~");
+}
+if(_transaction_s_transactionSource_t == "buyerInitiated"){
+        if(findinarray(access, "SELF_SERVICE_CHECKOUT") == -1){
+        append(access, "SELF_SERVICE_CHECKOUT");
+        }
+} else {
+        if(findinarray(access, "SALES_REP_CHECKOUT") == -1){
+            append(access, "SALES_REP_CHECKOUT");
+        }
+}
+if(isempty(access)){
+        return "SALES_REP_CHECKOUT";
+}
+return join(access,"~");
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+if(_transaction_eSignatureAttributeSet_esig_status == "Rejected" OR 
+	_transaction_eSignatureAttributeSet_esig_status == "Cancelled"){
+	return "BUYER"; 
+} 
+access = split(_transaction_s_checkoutAccessEnabled_t, "~"); 
+if(findinarray(access, "SELF_SERVICE_CHECKOUT") <> -1){ 
+	return "BUYER"; 
+} 
+return "SELLER";
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+retVal = false;
+partNumArr = string[];
+
+for line in transactionLine {
+	docNum = line._document_number;
+	partNum = line.partNumber_ecpq_l;
+	append(partNumArr, partNum);
+}
+
+if(findinarray(partNumArr, "TBD") <> -1) {
+	retVal = true;
+}
+
+return retVal;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retVal=1;
+if(simulateCostSummaryJsonArr_PF<>""){
+	jsonArrObj=jsonarray(simulateCostSummaryJsonArr_PF);
+	size=jsonarraysize(jsonArrObj);
+	tempVarArr=string[size];
+	i=0;
+	j=0;
+	tempVarArr2=string[];
+	for each in tempVarArr{
+		jsonObj=jsonarrayget(jsonArrObj,i,"json");
+		site=jsonget(jsonObj,"Site","string","");
+		if(findinarray(tempVarArr2,site)<0){
+		append(tempVarArr2,site);
+		j=j+1;
+		}
+		i=i+1;
+	}
+	
+}
+return j;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                               14.isempty() in Array
+																		
+Checks whether an array is empty.
+
+
+Syntax:
+Boolean isempty(Array arrayIdentifier)
+
+Behaviour/Example:
+
+1. Returns true if array is empty, false if not
+
+access = string[];
+if(_transaction_s_checkoutAccessEnabled_t <> ""){
+    access = split(_transaction_s_checkoutAccessEnabled_t, "~");
+}
+if(_transaction_s_transactionSource_t == "buyerInitiated"){
+        if(findinarray(access, "SELF_SERVICE_CHECKOUT") == -1){
+        append(access, "SELF_SERVICE_CHECKOUT");
+        }
+} else {
+        if(findinarray(access, "SALES_REP_CHECKOUT") == -1){
+            append(access, "SALES_REP_CHECKOUT");
+        }
+}
+if(isempty(access)){
+        return "SALES_REP_CHECKOUT";
+}
+return join(access,"~");
+
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retVal=false;
+suffixValues=string[];
+valveOptions=string[];
+if(figureNumberAlreadyAvailable_EDW){
+valveOptions=split(valveOptions_EDW,"~");
+}else{
+valveOptions=split(valveOptions_EDW_1,"~");
+}
+results=bmql("select distinct PrecludedSuffix from PreclusionMatrix_EDW where ChosenSuffix in $valveOptions");
+print results;
+for each in results{
+	if(get(each,"PrecludedSuffix") <> ""){
+		append(suffixValues,get(each,"PrecludedSuffix"));
+	}
+}
+print suffixValues;
+if(NOT isempty(suffixValues)){
+	retVal=true;
+}else{
+	retVal=false;
+}
+
+return retVal;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+RTOTorque = 0.0;
+forceCalcDataString = forceCalcValues_V_RSBV;
+forceCalcDataArray = string[];
+if(forceCalcDataString <> ""){
+	forceCalcDataArray = split(forceCalcDataString,"#");
+}
+if(findinarray(forceCalcDataArray,"0.0")== -1 AND isempty(forceCalcDataArray)==false){
+ktt=atof(forceCalcDataArray[8]);
+print ktt;
+if(breakToOpen_V_RSBV <> 0.0){
+	RTOTorque = runToOpen_V_RSBV*ktt;
+}else{
+	RTOTorque = 0.0;
+}
+}
+return round(RTOTorque,2) ;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+levelArr = integer[];
+if(bOMLevel_PLSSPL == ""){
+    for each in bomLevel_PL{
+    	if(isnumber(each)){
+           append(levelArr, atoi(each));  
+       }
+    }
+    if(NOT(isempty(levelArr))){
+   	 maxLevel = max(levelArr);
+   	 return string(maxLevel);
+
+    }
+ }
+    
+   return bOMLevel_PLSSPL;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retINT = 1;
+ret = string[];
+
+if(bOMLevel_PLSSPL == ""){
+for each in bomLevel_PL{
+	if(findinarray(ret,each) == -1){
+	 append(ret ,each);
+	 }
+}
+
+if(NOT(isempty(ret))){
+retINT = sizeofarray(ret);
+}
+}else{
+	return bomLevelArrCntrlAttr;
+}
+
+return retINT;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+if(searchOrderFrom_PF == ""){
+if(searchOrderFrom_PF == "" AND searchOrdersBy_PF <> "ReferenceOrderno"){
+	return "false";
+}elif(searchOrdersBy_PF == "MyOrders" AND findinarray(selectOrder_PF,true) == -1){
+	return "false";
+}elif(searchOrdersBy_PF == "MultipleOrderno" AND isempty(multipleOrder_PF)){
+	return "false";
+}elif(searchOrdersBy_PF == "PurchaseOrderno" AND isempty(purchaseOrderArr_Input)){
+	return "false";
+}elif(searchOrdersBy_PF == "Customerno" AND isempty(customerArr_Input)){
+	return "false";
+}elif(searchOrdersBy_PF == "DateRange" AND (datetostr(fromDate_SO) == "" OR datetostr(toDate_SO) == "")){
+	return "false";
+}
+
+elif(searchOrdersBy_PF == "ReferenceOrderno" AND isempty(referenceArr_Input)){
+	return "false";
+}
+
+else{
+	return "true";
+}
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retArr = String[];
+
+delUserID = upper(_BM_USER_LOGIN);
+
+userID = "";
+recordSet = bmql("SELECT StartDate FROM DelegatedApprovers WHERE DelegateUserID = $delUserID");
+for record in recordSet {
+	dateStr = get(record, "StartDate");
+	append(retArr, dateStr);
+}
+
+if (isempty(retArr)) {
+	append(retArr, "");
+}
+
+
+return retArr;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+bomArray = split(bOMDataComplete, "|||");
+bomArray = split(bOMDataComplete, "!!");
+
+ret = "";
+for bom in bomArray {
+	tArr = split(substring(bom, 0, -2), "**");
+	if(not isempty(tArr) and tArr[0] <> "" ) {
+		ret = ret + tArr[6] + replace(tArr[0], " ", "") + "**";
+		if(tArr[6] <> "") {
+			ret = ret + tArr[6] + tArr[0] + "**";
+		}
+		else {
+			ret = ret + tArr[0] + "**";
+		}		
+	}
+}
+
+return ret;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                               15.max() in Array
+																		   
+Returns the largest element of an integer, float or date array.
+
+
+Syntax:
+Integer(or Float or Date) max(Integer[](or Float[] or Date[]) arrayIdentifier)
+
+Behaviour/Example:
+
+1. Returns the largest integer/float/date in the array.
+
+finalOrderLevel = "";
+orderLevelDict = dict("integer");
+orderLevelArr = Integer[];
+put(orderLevelDict, "L1", 1);
+put(orderLevelDict, "L2", 2);
+put(orderLevelDict, "L3", 3);
+put(orderLevelDict, "L4", 4);
+put(orderLevelDict, "L5", 5);
+
+if(qualityRequirementsOrderLevel_pf <> "" AND containskey(orderLevelDict, qualityRequirementsOrderLevel_pf)){
+	append(orderLevelArr, get(orderLevelDict, qualityRequirementsOrderLevel_pf));
+}
+if(pumpPumpsetAssemblyRequirementsOrderLevel_pf <> "" AND containskey(orderLevelDict, pumpPumpsetAssemblyRequirementsOrderLevel_pf)){
+	append(orderLevelArr, get(orderLevelDict, pumpPumpsetAssemblyRequirementsOrderLevel_pf));
+}
+
+if(sizeofarray(orderLevelArr) > 0){
+	finalOrderLevel = "L"+string(max(orderLevelArr));
+}
+else{
+	finalOrderLevel = "L1";
+}
+return finalOrderLevel;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+levelArr = integer[];
+if(bomLevel_FB == ""){
+    for each in fetchBOMLevel_FB{
+       append(levelArr, atoi(each));  
+    }
+    maxLevel = max(levelArr);
+    return string(maxLevel);
+    }
+    
+   return bomLevel_FB;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+levelArr = integer[];
+if(bOMLevel_PLSSPL == ""){
+    for each in bomLevel_PL{
+    	if(isnumber(each)){
+           append(levelArr, atoi(each));  
+       }
+    }
+    if(NOT(isempty(levelArr))){
+   	 maxLevel = max(levelArr);
+   	 return string(maxLevel);
+
+    }
+ }
+    
+   return bOMLevel_PLSSPL;
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+levelArr = integer[];
+if(bomLevel_FB == ""){
+    for each in fetchBOMLevel_FB{
+       append(levelArr, atoi(each));  
+    }
+    maxLevel = max(levelArr);
+    return string(maxLevel);
+    }
+    
+   return bomLevel_FB;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+IBSize=0;
+OBSize=0;
+if(SealSize_Parts<>""){
+	IBSize=atof(SealSize_Parts);
+}
+if(SealSizeOB_Parts<>""){
+	OBSize=atof(SealSizeOB_Parts);
+}
+MaxSealSize="";
+if(SealTypeOB_Parts=="None"){
+	MaxSealSize= SealSize_Parts;
+}elif(SealTypeOB_Parts<>"None"){
+	SealSizes=float[]{IBSize,OBSize};
+	MaxSealSize=string(max(SealSizes));
+}
+
+return MaxSealSize;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                                 16.min() in Array
+																		
+Returns the smallest element of an integer, float or date array.
+
+
+Syntax:
+Integer(or Float or Date) min(Integer[](or Float[] or Date[]) arrayIdentifier)
+
+Behaviour/Example:
+
+1. Returns smallest inetger/float/date element of the array.
+
+retStr = "";
+retJSON = json();
+
+lastSeqNum = 0;
+orderCertDict = dict("integer");
+for line in transactionLine {
+	docNum = line._document_number;
+	parDoc = line._parent_doc_number;
+	seqNum = line._sequence_number;
+	if (line.SourceofLine_eCPQ_l=="Certs - Per Order") {
+		put(orderCertDict, docNum, seqNum);
+	}
+	elif (seqNum > lastSeqNum AND parDoc=="" AND find(line.SourceofLine_eCPQ_l, "Certs") == -1) {
+		lastSeqNum = seqNum;
+	}
+}
+jsonput(retJSON, "lastSeqNum", lastSeqNum);
+
+docNumArr = jsonarray();
+orderSeqNums = values(orderCertDict);
+print orderSeqNums;
+if (sizeofarray(orderSeqNums) > 0) {
+	minOrderSeqNum = min(orderSeqNums);
+	if (minOrderSeqNum < lastSeqNum) {
+		orderDocNums = keys(orderCertDict);
+		for orderDocNum in orderDocNums {
+			orderSeqNum = get(orderCertDict, orderDocNum);
+			if (orderSeqNum < lastSeqNum) {
+				jsonarrayappend(docNumarr, orderDocNum);
+			}
+		}
+	}
+	if (jsonarraysize(docNumarr) > 0) {
+		jsonput(retJSON, "orderCERTs", docNumarr);
+		return jsontostr(retJSON);
+	}
+}
+
+return "";
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+MinShaftSize = 0.0;
+MaxShaftSize = 0.0;
+ret = "";
+size = shaftSize_Broc_Seals;
+Min_IN_Array = float[];
+Max_IN_Array = float[];
+Min_MM_Array = float[];
+Max_MM_Array = float[];
+
+resultset = bmql("select SIZE_MM_MIN,SIZE_MM_MAX,SIZE_IN_MIN,SIZE_IN_MAX from Brochure_Seals");
+
+	for rec in resultset { 
+		 append(Min_IN_Array, atof(get(rec,"SIZE_IN_MIN")));
+		 append(Max_IN_Array, atof(get(rec,"SIZE_IN_MAX")));
+		 append(Min_MM_Array, atof(get(rec,"SIZE_MM_MIN")));
+		 append(Max_MM_Array, atof(get(rec,"SIZE_MM_MAX")));
+	}
+
+if(shaftSizeUnit_Broc_Seals == "IN"){
+
+		MinShaftSize = min(Min_IN_Array);
+		MaxShaftSize = max(Max_IN_Array);
+
+}
+elif(shaftSizeUnit_Broc_Seals == "MM"){
+
+            MinShaftSize = min(Min_MM_Array);
+	    MaxShaftSize = max(Max_MM_Array);
+
+}
+
+if(previousUnits_Seals <> "" AND find(previousUnits_Seals,shaftSizeUnit_Broc_Seals) == -1){
+
+	if(shaftSizeUnit_Broc_Seals == "MM"){
+	size = shaftSize_Broc_Seals/0.0393700787;
+	}
+	else{
+	size = shaftSize_Broc_Seals * 0.0393700787;
+	}
+}
+
+if(size <> 0.0 AND (size < MinShaftSize OR size > MaxShaftSize)){
+
+ return true;
+}
+return false;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+rowDelimiter = "^";
+colDelimiter = "~";
+resultArray = string[];
+index = 0;
+if(resultString_Broc_Seals<> "" AND NOT ISNULL(resultString_Broc_Seals)) {
+	if(endswith(resultString_Broc_Seals,rowDelimiter)) {
+		tempString = substring(resultString_Broc_Seals,0,len(resultString_Broc_Seals)-len(rowDelimiter));
+		resultsArray = split(tempString ,rowDelimiter);
+		for family in sEALFAMILY_Seals{
+		leadtime = integer[];
+		i=0;
+				for item in resultsArray{
+					eachItem = split(item,colDelimiter);
+					if(eachItem[6] == family AND eachitem[30] == "Yes"){  
+					if(eachItem[22] <> ""){
+					leadtime[i] = atoi(eachItem[22]);
+					}
+					i = i + 1;
+					}
+					
+				}
+				
+				print leadtime;
+		if(min(leadtime) == max(leadtime)){
+			if(min(leadtime) ==1 or max(leadtime) == 1){
+			append(resultArray ,string(min(leadtime))+ " Week");
+			}elif(min(leadtime)  > 1){
+			append(resultArray ,string(min(leadtime)) + " Weeks");
+			}
+		}else{
+		if(min(leadtime) == 1){
+		append(resultArray ,string(min(leadtime)) + " to "+ string(max(leadtime)) + " Weeks");	
+		}elif(max(leadtime) == 1){
+		append(resultArray ,string(max(leadtime)) +" Week");
+		}
+		elif(min(leadtime) == 0){
+		append(resultArray ,"1 to "+ string(max(leadtime)) + " Weeks");
+		}
+		elif(min(leadtime)  > 1 AND max(leadtime)  > 1){
+		append(resultArray ,string(min(leadtime)) + " to "+ string(max(leadtime)) + " Weeks");
+		}
+		}
+		}
+	}
+}
+
+if(resultString_Broc_Seals == ""){
+resultArray = string[];
+return resultArray;
+}
+
+
+return resultArray;
+
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                                 17.range() in Array
+																	 
+Declares an integer array with specified size and initializes it to its index value.
+
+
+Syntax:
+Integer[] range(Integer x)
+
+Behaviour/Example:
+
+1. This function is case-sensitive.
+
+2. If x is 0, then the function returns an integer[0].
+
+Example: intArray = range(2) returns an integer array of size 2 where, intArray [0] = 0, intArray [1] = 1
+
+customerDataRecordset = bmql("select SAPID,SalesOrg,DefaultCustomer from CustomerFavorites where UserLogin=$_system_user_login");
+defaultCustExist = false;
+sapid = "";
+salesOrg = "";
+for rec in customerDataRecordset{
+	defCust = get(rec,"DefaultCustomer");
+	if(NOT ISNULL(defCust) AND defCust <> "" AND upper(defCust) == "TRUE"){
+		defaultCustExist = true;
+		sapid = get(rec,"SAPID");
+		salesOrg = get(rec,"SalesOrg");
+		break;
+	}
+}
+if(defaultCustExist){
+	uncheckTabData = bmql("modify CustomerFavorites set DefaultCustomer = 'FALSE' where SAPID=$sapid AND SalesOrg=$salesOrg AND UserLogin=$_system_user_login");
+}
+updateData = (customerSearchAddToFavourites_c);
+index = range(jsonarraysize(updateData));
+for i in index{
+	currJson = jsonarrayget(updateData, i,"json");
+	if(jsonget(currJson,"defaultCustomerCustResult_ecpq_c","boolean") == true){
+		sapid = jsonget(currJson,"sAPCustResult_ecpq_c","string");
+		salesOrg = jsonget(currJson,"salesOrgCustResult_ecpq_c","string");
+		checkTabData = bmql("modify CustomerFavorites set DefaultCustomer = 'TRUE' where SAPID=$sapid AND SalesOrg=$salesOrg AND UserLogin=$_system_user_login");
+		break;
+	}
+}
+return "";
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+size =jsonarraysize(fileIntegrationSummary_array_t);
+if(size  > 0)
+{
+   arr = range(size);
+   for a in arr{
+      nexus = jsonget(json(jsonarrayget(fileIntegrationSummary_array_t,a)), "sendToNexus_fileIntSumArr_t");
+      if(nexus == "true")
+      {
+          drt = jsonget(json(jsonarrayget(fileIntegrationSummary_array_t,a)), "dRT_fileIntSumArr_t");
+          if(isnull(drt) OR drt == "")
+          {
+            return false;
+ 
+          }
+      }
+   }
+}
+return true;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retStr = stringbuilder();
+approverEmail = "";
+
+if (_system_supplier_company_name=="devflowserve" OR _system_supplier_company_name=="sitflowserve") {
+	approverEmail = testApprovalEmail_ecpq_t;
+	sbappend(retStr, approverEmail);
+}
+
+
+else {
+	arrSize = jsonarraysize(selectedApproversArray_eCPQ_t);
+	indices = range(arrSize);
+	count = 0;
+	for index in indices {
+		selectApprJSON = json();
+		selectApprJSON = jsonarrayget(selectedApproversArray_eCPQ_t, count, "json");
+		approverSelected = jsonget(selectApprJSON, "select_selectedApproversArray_eCPQ_t", "boolean");
+		if (approverSelected) {
+			approverEmail = jsonget(selectApprJSON, "approverEmail_selectedApproversArray_eCPQ_t", "string");
+			sbappend(retStr, approverEmail, ",");
+		}
+		count = count + 1;
+	}
+}
+
+return sbtostring(retStr);
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retStr = stringbuilder();
+approverEmail = "";
+
+if (_system_supplier_company_name=="devflowserve" OR _system_supplier_company_name=="sitflowserve") {
+	approverEmail = testApprovalEmail_ecpq_t;
+	sbappend(retStr, approverEmail);
+}
+
+else {
+	arrSize = jsonarraysize(selectedApproversArray_eCPQ_t);
+	indices = range(arrSize);
+	count = 0;
+	for index in indices {
+		selectApprJSON = json();
+		selectApprJSON = jsonarrayget(selectedApproversArray_eCPQ_t, count, "json");
+		approverSelected = jsonget(selectApprJSON, "select_selectedApproversArray_eCPQ_t", "boolean");
+		if (approverSelected) {
+			approverEmail = jsonget(selectApprJSON, "approverEmail_selectedApproversArray_eCPQ_t", "string");
+			sbappend(retStr, approverEmail, ",");
+		}
+		count = count + 1;
+	}
+}
+
+return sbtostring(retStr);
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+retArr = String[];
+attrName = "TEMPERATURE_TRANSMITTER_HEAD_EXECUTION_BEARING";
+
+if (bearingProbeArrayData_PF<>"") {
+	arrData = jsonarray(bearingProbeArrayData_PF);
+	loopArr = range(bearingProbeArrayControl_PF);
+	for each in loopArr {
+		jsonData = json();
+		jsonData = jsonarrayget(arrData, each, "json");
+		append(retArr, jsonget(jsonData, attrName));
+	}
+}
+
+if (sizeofarray(retArr) == 0) {
+	append(retArr, "");
+}
+
+return retArr;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+retArr = String[];
+attrName = "QuotePrice";
+
+if (bearingProbeArrayData_PF<>"") {
+	arrData = jsonarray(bearingProbeArrayData_PF);
+	loopArr = range(bearingProbeArrayControl_PF);
+	for each in loopArr {
+		jsonData = json();
+		jsonData = jsonarrayget(arrData, each, "json");
+		append(retArr, jsonget(jsonData, attrName));
+	}
+}
+
+if (sizeofarray(retArr) == 0) {
+	append(retArr, "");
+}
+
+return retArr;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+countno = 0;
+ret2 = 1;
+if (MS_magnetSystemString == "[]"){
+	return ret2;
+}else{
+	ConfigurationJson = jsonarray(MS_magnetSystemString);
+	arraySize = range(jsonarraysize(ConfigurationJson));
+	countno = jsonarraysize(ConfigurationJson);
+}
+
+print countno;
+return countno;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+indexes = range(CONDITIONS_TABLE_SIZE);
+returnArr = VAPOR_PRESSURE_COND;
+
+for index in indexes 
+{
+	if(isnumber(VAPOR_PRES_COND_HIDDEN[index]))
+	{
+		returnArr[index] = string(round(atof(VAPOR_PRES_COND_HIDDEN[index]), DECIMALS_PRECISION));		
+	}
+	else
+	{
+		returnArr[index] = "";
+	}
+}
+
+return returnArr ;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+ret=String[];
+Otherarray=range(Qty_Addl);
+print Otherarray;
+For Other in Otherarray{
+	ret[Other]="";
+}
+return ret;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+ret=String[];
+Otherarray=range(CERTS02OtherControl);
+print Otherarray;
+For Other in Otherarray{
+	ret[Other]="";
+}
+return ret;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                              18.remove() in Array
+																	
+Removes an element from an existing array based on a given index.
+
+
+Syntax:
+Integer remove(Array arrayIdentifier, Integer removePos)
+
+Behaviour/Example:
+
+1. Returns new size of array after removing the element.
+
+2. If the array is empty, the remove will fail.
+
+3. Only integers are allowed to be passed in for the index of the element to be removed.
+
+resultsetcopy = resultset;
+resultsetsize = sizeofarray(resultset);
+if(resultsetsize>0){
+	resultsetrg = range(sizeofarray(resultset));
+	for eachresult in resultsetrg{
+		eachresultitem = resultset[eachresult];
+		Manufacturerjsonarray = jsonarray(motorManufacturerJson_PF);
+		mfgjsarrrg = range(jsonarraysize(Manufacturerjsonarray));
+		for each in mfgjsarrrg{
+			mfgjs = jsonarrayget(Manufacturerjsonarray,each,"json");
+			eachconfigjs = jsonkeys(mfgjs);
+			eachlist = jsonpathgetmultiple(mfgjs, "$..Motor_Manufacturer"); 
+			arrSize = jsonarraysize(eachlist);
+			indexes = range(arrSize);
+			eachjsonarraylist = string[];
+			for index in indexes{
+				resultJsonStr = jsonarrayget(eachlist, index);
+				append(eachjsonarraylist,resultJsonStr);
+			}	
+			if(findinarray(eachjsonarraylist, eachresultitem) == -1){
+				itempostoremove = findinarray(resultsetcopy, eachresultitem);
+				if(itempostoremove <> -1){
+					remove(resultsetcopy, itempostoremove);
+				}
+			}
+		}
+	}
+	
+}
+
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+basePlateFiltersJSON = json(basePlateFiltersJSON_BasePlate_PF);
+valuesJSONArr=jsonpathgetmultiple(basePlateFiltersJSON, "$..TYPE[0:200].Value");
+valuesJSONArrSize=jsonarraysize(valuesJSONArr);
+loopArr=range(valuesJSONArrSize);
+retArr=string[];
+for each in loopArr{
+	append(retArr,jsonarrayget(valuesJSONArr,each,"string"));
+}
+
+
+if(aTEXOther_PF == "Ultimate site user does not accept safety labels")
+{
+	if(findinarray(retArr,"Non Metallic Polycrete Baseplate") > -1)
+	{
+		polycreteIndex = findinarray(retArr,"Non Metallic Polycrete Baseplate");
+		remove(retArr,polycreteIndex);
+	}
+}
+append(retArr,"OTHER");
+
+if(specificSealPlan_SealSys == "PLAN53B" AND pumpType_PF == "M3IS"){
+	return "OTHER";
+}
+
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+ret="";tag="";valueSplit=String[];tagSplit=String[];
+
+result=bmql("Select valveConfigValues_quote_c from commerce.transaction");
+for record in result{
+	tag=get(record,"valveConfigValues_quote_c");
+}
+
+valueSplit = split(tag,"@");
+tagSplit = split(valueSplit[3],"$,$");
+remove(tagSplit,0);
+
+return tagSplit;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+                                                                19.reverse() in Array
+																	
+Reverses all elements of an array.
+
+
+Syntax:
+Array reverse(Array arrayIdentifier)
+
+Behaviour/Example:
+
+1. Returns an array with all the elements in the reverse order.
+
+intArray = integer[5];
+    intArray[0] = 2;
+    intArray[1] = 7;
+    intArray[2] = 1;
+    intArray[3] = 9;
+    intArray[4] = 5;
+    
+    print "Array Elements:"; print intArray;
+    print "Array After Reversing The Elements:"; print reverse(intArray);
+	
+	
+arr = Integer[]{1,2,3,1,2,3,4,5,6};
+
+arrDict = dict("integer");
+
+for each in arr{
+    if(containsKey(arrDict,each)==false){
+           put(arrDict,each,1);
+    }
+}
+keysArr1 = keys(arrDict);
+
+print reverse(keysArr1);
+
+print arrDict;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ 
+                                                                 20.sizeofarray() in Array
+																 
+Returns the size of the array.
+
+
+Syntax:
+Integer sizeofarray(Array arrayIdentifier)
+
+Behaviour/Example:
+
+1. Size of double array returns the number of rows, for example
+
+arr = string[10][2]; size = sizeofarray(arr); will assign value 10 to variable size.
+
+if(versionInfo_c<>"" AND versionInfo_c<>"null" AND NOT isnull(versionInfo_c)){
+  Versions=sort(split(versionInfo_c,"@@"),"asc", "numeric");
+   Length=sizeofarray(Versions);
+    if(atoi(Versions[Length-1])== (version_ecpq_t)){
+      return true;
+    }
+}
+return false;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retStr = "";
+retJSON = json();
+
+lastSeqNum = 0;
+orderCertDict = dict("integer");
+for line in transactionLine {
+	docNum = line._document_number;
+	parDoc = line._parent_doc_number;
+	seqNum = line._sequence_number;
+	if (line.SourceofLine_eCPQ_l=="Certs - Per Order") {
+		put(orderCertDict, docNum, seqNum);
+	}
+	elif (seqNum > lastSeqNum AND parDoc=="" AND find(line.SourceofLine_eCPQ_l, "Certs") == -1) {
+		lastSeqNum = seqNum;
+	}
+}
+jsonput(retJSON, "lastSeqNum", lastSeqNum);
+
+docNumArr = jsonarray();
+orderSeqNums = values(orderCertDict);
+print orderSeqNums;
+if (sizeofarray(orderSeqNums) > 0) {
+	minOrderSeqNum = min(orderSeqNums);
+	if (minOrderSeqNum < lastSeqNum) {
+		orderDocNums = keys(orderCertDict);
+		for orderDocNum in orderDocNums {
+			orderSeqNum = get(orderCertDict, orderDocNum);
+			if (orderSeqNum < lastSeqNum) {
+				jsonarrayappend(docNumarr, orderDocNum);
+			}
+		}
+	}
+	if (jsonarraysize(docNumarr) > 0) {
+		jsonput(retJSON, "orderCERTs", docNumarr);
+		return jsontostr(retJSON);
+	}
+}
+
+return "";
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+ret = false;
+count = 0;
+size = range(sizeofarray(compare_Seals));
+for i in size{
+
+	if(compare_Seals[i] == true){
+	
+		count = count+1;
+	}
+	
+}
+print count;
+if(count > 4){
+ ret = true;
+}
+else{
+  ret = false;
+}
+
+
+
+return ret;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+if(SealType_OB=="None" or SealType_OB=="GSL-" or SealType_OB=="GSD-"){
+	return true;
+}
+
+data = "SealTypeHiding";
+data = data + "$$AttributeName = DualBalanced";
+data = data + "$$SealType LIKE " + sealModel;
+select = String[]{"SealType"};
+print data;
+result= util.fetchArrayResultByStringAndSelect(data, select);
+
+if(sizeofarray(result)<>1){
+	return true;
+}
+return false;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+count = 0;
+if(sizeofarray(motorManufacturer_Commercialdata_PF)>0){
+	selectionlist = range(sizeofarray(selectMotorManufacturer_PF));
+	for each in selectionlist{
+		if(selectMotorManufacturer_PF[each]){
+			count = count + 1;
+		}
+	}
+}
+if(count >= 2){
+	return true;
+}
+return false;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+results = true;
+siteCode = siteCode_AP;
+returnArray = string[];
+counter = 0;
+
+if(nominalDiameter_ARGS == ""){
+	return true;
+}
+
+recordSet = bmql("select Price from ItemMaster_ARGS where Standard = $faceToFaceDimension_ARGS AND SiteCode = $siteCode_AP AND Size = $nominalDiameter_ARGS");
+
+for index in recordSet{
+	if(get(index, "Price") <> "CF" AND get(index, "Price") <> ""){
+		if(atof(get(index, "Price")) > 0){
+			append(returnArray, get(index, "price"));
+		}
+	}
+}
+
+if(sizeofarray(returnArray) < 1){
+	return false;
+}
+
+return results;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+print("recrule:populateProjectDetailsArray");
+inputJson = json(PROJECT_ARRAY_SET_JSON);
+keysArray = jsonkeys(inputJson);
+if(sizeofarray(keysArray)>0)
+{
+	return true;
+}
+return false;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+if(sealSize==""){
+	return true;
+}
+
+data = "SealPressLimits";
+data = data + "$$SealType LIKE " + sealModel;
+select = String[]{"Feature"};
+print data;
+result= util.fetchArrayResultByStringAndSelect(data, select);
+
+if(sizeofarray(result)==0){
+	return true;
+}
+
+return false;
+
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+data = "SealTypeHiding";
+data = data + "$$AttributeName = PumpingRingMat";
+data = data + "$$SealType LIKE " + sealModel;
+select = String[]{"SealType"};
+print data;
+result= util.fetchArrayResultByStringAndSelect(data, select);
+
+if(sizeofarray(result)<>1){
+	return true;
+}
+return false;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retArray=string[][];
+
+rowsplit=split(BOMString,"|*|");
+
+rowrange=range(sizeofarray(rowsplit));
+rowcount=0;
+for row in rowrange{
+	columnsplit=split(rowsplit[row],"$$");
+	retArray[rowcount][0]=columnsplit[0];
+	retArray[rowcount][1]=columnsplit[1];
+	rowcount=rowcount+1;
+}
+
+
+return retArray;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+                                                             21.sort() in Array
+															 
+Sorts array elements based on defined sort method.
+
+
+Syntax:
+Array sort(Array arrayIdentifier, [String sortOrder, [String sortType]])
+
+Behaviour/Example:
+
+1. arrayIdentifier is the array you want to sort.
+
+2. sortOrder takes the string values "asc"(ascending) or "desc"(descending). The default behavior is ascending. It must be a string literal; if it is a variable it will cause an error.
+Example: a = string[]{"a", "c", "b"};
+sort(a); -> ["a", "b", "c"]
+sort(a, "desc"); -> ["c", "b", "a"]
+
+3. sortType takes the string values "text", "numeric", or "date". A string array with no sortType will be sorted with numbers first, capitals etters next, then lower case. Numbers are treated as strings: they are sorted by the first digit, then subsequent digits.
+Example: a = string[]{"2", "12", "a", "A", "B", "b"};
+sort(a, "asc"); -> ["12", "2", "A", "B", "a", "b"]
+
+For a sortType of "text", entries are not case sensitive.
+Example: a = string[]{"2", "12", "a", "A", "B", "b"};
+sort(a, "asc", "text"); -> ["12", "2", "a", "A", "B", "b"]
+
+To sort with a sortType of "numeric" the array must only contain entries that can be parsed as numbers, or an error appears.
+Example: stringArray = string[]{"1", "2", "10", "20"};
+sort(stringArray, "asc"); -> ["1", "10", "2", "20"]
+sort(stringArray, "asc", "numeric"); -> ["1", "2", "10", "20"]
+
+An integer array will sort with "numeric" as default.
+Example: intArray = integer[]{1, 2, 10, 20};
+sort(intArray, "asc"); -> [1, 2, 10, 20]
+sort(intArray, "asc", "text"); -> [1, 10, 2, 20]
+
+The sortType "date" can only be used to sort a date array
+
+intArray = integer[5];
+    intArray[0] = 2;
+    intArray[1] = 7;
+    intArray[2] = 1;
+    intArray[3] = 9;
+    intArray[4] = 5;
+    
+    print "Array Elements:"; print intArray;
+    print "Array Elements After Sorting are:"; print sort(intArray,"asc");
+	print "Array Elements After Sorting are:"; print sort(intArray,"desc");
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+if(versionInfo_c<>"" AND versionInfo_c<>"null" AND NOT isnull(versionInfo_c)){
+  Versions=sort(split(versionInfo_c,"@@"),"asc", "numeric");
+   Length=sizeofarray(Versions);
+    if(atoi(Versions[Length-1])== (version_ecpq_t)){
+      return true;
+    }
+}
+return false;
+
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+arr = Integer[]{1,2,7,8,3,1,2,3,4,5,6};
+print arr;
+
+print sort(arr);
+
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+ipJson = json(USER_PREF_JSON);
+if(IS_CONFIG_LOADED_FOR_FIRST_TIME)
+{
+	result = "";
+	if(jsonpathcheck(ipJson,"$.VALVE_PROCESS"))
+	{
+		result = jsonget(ipJson,"VALVE_PROCESS");
+	}
+	return result;
+}
+returnVal = VALVE_PROCESS;
+if(CONFIG_PREF_PREV_VALUES <> "" and not isnull(CONFIG_PREF_PREV_VALUES))
+{
+	
+	inputJson = json(CONFIG_PREF_PREV_VALUES);
+	previousVal = jsonget(inputJson,"VALVE_INDUSTRY");
+
+	if(previousVal <> VALVE_INDUSTRY)
+	{
+		process_app_json = json(IND_PROC_APP_JSON);
+		INDUSTRY_PROCESS_MAP = jsonget(process_app_json, "INDUSTRY_PROCESS_MAP","json");
+		if(jsonpathcheck(INDUSTRY_PROCESS_MAP, "$."+VALVE_INDUSTRY))
+		{
+			processJson = jsonget(INDUSTRY_PROCESS_MAP, VALVE_INDUSTRY, "json");
+			processes = jsonkeys(processJson);
+			sort(processes);
+			returnVal = processes[0]; 
+		}
+	}
+}
+return returnVal;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+result = string[][];
+cache  = string[];
+csize  = 0;
+x      = 0;
+
+if(SizeOfArray(StrArray)>0){
+	for sa in StrArray{
+	  for i in SortField{cache[x]=cache[x]+sa[i];}
+	  cache[x] = cache[x]+"|"+string(x);
+	  x=x+1;
+	  if(csize==0){csize = SizeOfArray(sa);}   
+	}
+	if(SortOrder=="asc"){
+	  if(SortType=="text"){cache = sort(cache,"asc","text");
+	  }else{cache = sort(cache,"asc","numeric");}
+	}else{
+	  if(SortType=="text"){cache = sort(cache,"desc","text");
+      }else{cache = sort(cache,"desc","numeric");}
+	}
+	crun = range(csize); x=0;
+	for c in cache{
+	  nr = split(c,"|");
+	  for cr in crun{result[x][cr]=StrArray[atoi(nr[1])][cr];}
+	  x=x+1;   
+	}
+}
+return result;
+

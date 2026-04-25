@@ -1,0 +1,2030 @@
+                                                                            
+															             
+													       DATE METHODS IN ORACLE CPQ					 
+												    
+																		 
+															   1.adddays() in Date
+																	
+Adds number of days to the date.
+
+
+Syntax:
+Date adddays(Date date, Integer num_of_days)
+
+Behaviour/Example:
+
+1. adddays(dt, -99999) or adddays(dt, 99999) returns a valid result.
+
+result = dict("dict<string>");
+valuestr = dict("string");
+resVal = datetostr(adddays(strtojavadate(purchaseOrderReceivedDate_ecpq_t,"MM/dd/yyyy"),(lTDays_ecpq_l)), "MM/dd/yyyy",_system_user_time_zone);
+
+resVal = commerce.addingWeekDays_ecpq(purchaseOrderReceivedDate_ecpq_t, string(lTDays_ecpq_l));
+resVal = commerce.addingWeekDays_ecpq(purchaseOrderReceivedDate_ecpq_t, string(totalLeadTime_ecpq_l_c));
+put(valuestr, BM_CM_RULES_VALUES, resVal);
+put(valuestr, BM_CM_RULES_MESSAGE, "Flowserve Delivery Date cannot be less than "+resVal);
+put(valuestr, BM_CM_RULES_LOCATION, "Top");
+put(valuestr, BM_CM_RULES_OPERATOR, "before");
+put(result, "customerDeliveryDate_eCPQ_l", valuestr);
+valuestr = dict("string");
+
+return result;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+today = getdate();
+newDate = adddays(today, 60);
+return datetostr(newDate) ;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+ret = false;
+CustomerDelivery = "";
+CustomerDeliveryline  = "";
+CompFlag = "";
+CompFlag2 = "";
+
+for line in transactionLine{
+
+  if(purchaseOrderReceivedDate_ecpq_t <> "" ){
+              
+            CustomerDelivery = datetostr(adddays(strtojavadate(purchaseOrderReceivedDate_ecpq_t,"MM/dd/yyyy"),(line.lTDays_ecpq_l)), "MM/dd/yyyy", _system_user_time_zone);
+           
+	}
+	
+	
+		CompFlag = string(comparedates(strtojavadate(line.customerDeliveryDate_eCPQ_l,"MM/dd/yyyy"),strtojavadate(CustomerDelivery ,"MM/dd/yyyy")));
+	
+	if(CompFlag == "-1" ){
+		
+		print "line.customerDeliveryDate_eCPQ_l"+line.customerDeliveryDate_eCPQ_l;
+		
+		
+		print "CustomerDelivery "+CustomerDelivery ;
+		ret = true;
+		break;
+	}
+}
+return  ret;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+result = dict("dict<string>");
+valuestr = dict("string");
+resVal = datetostr(adddays(strtojavadate(purchaseOrderReceivedDate_ecpq_t,"MM/dd/yyyy"),(lTDays_ecpq_l)), "MM/dd/yyyy",_system_user_time_zone);
+resVal = commerce.addingWeekDays_ecpq(purchaseOrderReceivedDate_ecpq_t, string(lTDays_ecpq_l));
+put(valuestr, BM_CM_RULES_VALUES, resVal);
+put(valuestr, BM_CM_RULES_MESSAGE, "Flowserve Delivery Date cannot be less than "+resVal);
+put(valuestr, BM_CM_RULES_LOCATION, "Top");
+put(valuestr, BM_CM_RULES_OPERATOR, "before");
+put(result, "customerDeliveryDate_eCPQ_l", valuestr);
+valuestr = dict("string");
+
+return result;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Customerdelivery = "";
+
+if(purchaseOrderReceivedDate_ecpq_t <> "" AND customerDeliveryDate_eCPQ_l <> "" AND quoteStatus_t == "presented"){
+	CustomerDelivery = datetostr(adddays(strtojavadate(purchaseOrderReceivedDate_ecpq_t,"MM/dd/yyyy"),(lTDays_ecpq_l)), "MM/dd/yyyy", _system_user_time_zone);
+	CustomerDelivery = commerce.addingWeekDays_ecpq(purchaseOrderReceivedDate_ecpq_t, string(lTDays_ecpq_l));
+	CompFlag = string(comparedates(strtojavadate(customerDeliveryDate_eCPQ_l,"MM/dd/yyyy"),strtojavadate(CustomerDelivery ,"MM/dd/yyyy")));
+	if(CompFlag == "-1" ){
+		return true;
+	}
+}
+return false;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+if(priceExpirationDate_t <> "") {
+	return priceExpirationDate_t;
+	} else {
+	today = getdate(true);
+	expiredate = adddays(today, 90);
+	return datetostr(expiredate);
+}
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                                       2.addmonths() in Date
+
+Adds number of months to the date.
+
+
+Syntax:
+Date addmonths(Date date, Integer num_of_months)
+
+Behaviour/Example:
+
+1. addmonths(dt, -2) or addmonths(dt, 2) returns a valid result.
+2. num_of_months can be 0. Example: addmonths(dt, 0) returns the same date.
+
+if (containsKey(mainDocOutputAttrs, "contractEndDate_t")) {
+    v_contractEndDate_t = get(mainDocDict, "contractEndDate_t", "string");
+    if(isnull(v_contractEndDate_t) OR v_contractEndDate_t == "") {
+        defaultRequestDate_t = get(mainDocDict, "defaultRequestDate_t", "string");
+        if(isnull(defaultRequestDate_t) <> true AND defaultRequestDate_t <> "") {
+            requestDate = strtojavadate(defaultRequestDate_t, "yyyy-MM-dd HH:mm:ss");
+            endDate = addmonths(requestDate , 36) ;
+            v_contractEndDate_t = datetostr(minusdays(endDate, 1), "yyyy-MM-dd HH:mm:ss");
+        }
+        put(mainDocDict, "contractEndDate_t", v_contractEndDate_t);
+    }
+}
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+returnSB = stringbuilder();
+selectedRange = "";
+numOfMonthsToSubstract = 0;
+returnDateStr = datetostr(getdate(),"MM/dd/yyyy", _system_user_time_zone);
+currentDateStr = datetostr(getdate(),"MM/dd/yyyy", _system_user_time_zone);
+currentDate = strtodate(currentDateStr,"MM/dd/yyyy", _system_user_time_zone);
+
+for line in transactionLine{
+	docNum = line._document_number;
+	if(docNum == _system_selected_document_number){
+		selectedRange = line.dateRangeAnalyticsFilter_ecpq_l;
+		numOfMonths = replace(selectedRange,"m","");
+		numOfMonths = replace(numOfMonths,"y","");
+		if(selectedRange <> "" AND ISNUMBER(numOfMonths)){
+			if(find(selectedRange,"m") <> -1){
+				numOfMonthsToSubstract = -(atoi(numOfMonths));
+			}
+			elif(find(selectedRange,"y") <> -1){
+				numOfMonthsToSubstract = -(atoi(numOfMonths))*12;
+			}
+			returnDate = addmonths(currentDate, numOfMonthsToSubstract);
+			returnDateStr = datetostr(returnDate,"MM/dd/yyyy", _system_user_time_zone);
+		}
+		sbappend(returnSB, docNum, "~dateRangeBackendAnalyticsFilter_ecpq_l~", returnDateStr, "|");
+	}
+}
+sbappend(returnSB, commerce.discountPricing_ecpq("LineDetails"));
+
+
+approvalStringRequired = false;
+if(_system_current_step_var == "draft" OR _system_current_step_var == "pendingReview" OR _system_current_step_var == "reviewed"){
+	approvalStringRequired = true;
+}
+if(approvalStringRequired){
+    result = result + commerce.getApprovalMasterString();
+	allApprovedDict = dict("boolean");
+	sbappend(returnSB, commerce.updateApprovalMasterString("save", allApprovedDict));
+}
+
+return sbtostring(returnSB);
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+monthsToAdd = 1; 
+
+if(priceType <> "Recurring" AND priceType <> "Usage" AND priceType <> "Mixed"){
+  return 1;
+}else {
+  if(pricePeriod == "Per Month"){
+    monthsToAdd = 1;
+  }elif(pricePeriod == "Per Year"){
+    monthsToAdd = 12;
+  }else{
+    return 1;
+  }
+}
+returnPeriods = 1;
+if(contractStartDate <> "" AND isnull(contractStartDate) <> true AND contractEndDate <> "" AND isnull(contractEndDate) <> true)
+{
+  startDate = strtojavadate(contractStartDate , "yyyy-MM-dd HH:mm:ss");
+  endDate = strtojavadate(contractEndDate , "yyyy-MM-dd HH:mm:ss");
+  periodInDays = getdiffindays(startDate, endDate);
+  count = Integer[(periodInDays / (30 * monthsToAdd))+1];
+
+  for i in count{
+    nextDate = addmonths(startDate, monthsToAdd * returnPeriods);
+    dayOfAddedMonth = datetostr(nextDate, "dd");
+    dayOfStartDate = datetostr(startDate, "dd");
+    compareDate = nextDate;
+    if(atoi(dayOfAddedMonth) == atoi(dayOfStartDate )){
+      compareDate = minusdays(nextDate, 1);
+    }
+    if(comparedates(compareDate, endDate) >= 0 ) {
+      break;
+    }
+    returnPeriods = returnPeriods + 1;
+  }
+}
+return returnPeriods;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+monthsToAdd = 1;
+
+if(priceType <> "Recurring" AND priceType <> "Usage" AND priceType <> "Mixed"){
+  return 1;
+}else {
+  if(pricePeriod == "Per Month"){
+    monthsToAdd = 1;
+  }elif(pricePeriod == "Per Year"){
+    monthsToAdd = 12;
+  }else{
+    return 1;
+  }
+}
+returnPeriods = 1;
+if(contractStartDate <> "" AND isnull(contractStartDate) <> true AND contractEndDate <> "" AND isnull(contractEndDate) <> true)
+{
+  startDate = strtojavadate(contractStartDate , "yyyy-MM-dd HH:mm:ss");
+  endDate = strtojavadate(contractEndDate , "yyyy-MM-dd HH:mm:ss");
+  periodInDays = getdiffindays(startDate, endDate);
+  count = Integer[(periodInDays / (30 * monthsToAdd))+1];
+
+  for i in count{
+    nextDate = addmonths(startDate, monthsToAdd * returnPeriods);
+    dayOfAddedMonth = datetostr(nextDate, "dd");
+    dayOfStartDate = datetostr(startDate, "dd");
+    compareDate = nextDate;
+    if(atoi(dayOfAddedMonth) == atoi(dayOfStartDate )){
+      compareDate = minusdays(nextDate, 1);
+    }
+    if(comparedates(compareDate, endDate) >= 0 ) {
+      break;
+    }
+    returnPeriods = returnPeriods + 1;
+  }
+}
+return returnPeriods;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                                     3.datetostr() in Date
+														 
+Converts date to text. If no format is provided the format of the return text is MM/dd/yyyy HH:mm:ss. If no time zone is provided the time zone will default to the server's time zone. This method expects the optional dateFormat to be in the same format as used in strtojavadate().
+
+
+Syntax:
+String datetostr(Date date [, String dateFormat [, String timeZone]])
+
+Behaviour/Example:
+
+Example:
+  1.    datetostr (getdate()) will return today's date in the format MM/dd/yyyy HH:mm:ss if no format is supplied
+
+  2.    testDate = strtojavadate("02/03/2010 03-22-55", "MM/dd/yyyy HH-mm-ss");
+         dateStr = datetostr(testDate, "yyyy-MM-dd HH:mm:ss");
+         dateStr now holds the string "2010-02-03 03:22:55"
+
+         The date & time was stored in the server's time zone by default (For this example, assume GMT-8).
+         To retrieve the data in another time zone, include the third parameters as string. See the editor's help page for valid time zone inputs.
+
+         datestr = datetostr(testDate, "yyyy-MM-dd HH:mm:ss", "GMT-6")
+         datestr will return "2010-02-03 01:22:55"
+
+         twelvehour = datetostr(testDate, "yyyy-MM-dd hh:mm:ss a", "GMT+4")
+         twelvehour will return "2010-02-03 03:22:55 PM"
+
+  3. The components that can be used to make up a valid date format string are:
+      yyyy - Year in long form specifying all digits.
+      MM - Month in numeric format
+      dd - The day of the month in numeric form e.g 24
+      HH - The hour as a number in 24 hour form
+      hh - The hour as a number in 12 hour form
+      mm - Minutes
+      ss - Seconds
+      a - AM/PM
+      z - General Time Zone
+      Z - RFC 822 Time Zone
+
+result = dict("dict<string>");
+valuestr = dict("string");
+resVal = datetostr(adddays(strtojavadate(purchaseOrderReceivedDate_ecpq_t,"MM/dd/yyyy"),(lTDays_ecpq_l)), "MM/dd/yyyy",_system_user_time_zone);
+
+
+resVal = commerce.addingWeekDays_ecpq(purchaseOrderReceivedDate_ecpq_t, string(lTDays_ecpq_l));
+resVal = commerce.addingWeekDays_ecpq(purchaseOrderReceivedDate_ecpq_t, string(totalLeadTime_ecpq_l_c));
+put(valuestr, BM_CM_RULES_VALUES, resVal);
+put(valuestr, BM_CM_RULES_MESSAGE, "Flowserve Delivery Date cannot be less than "+resVal);
+put(valuestr, BM_CM_RULES_LOCATION, "Top");
+put(valuestr, BM_CM_RULES_OPERATOR, "before");
+put(result, "customerDeliveryDate_eCPQ_l", valuestr);
+valuestr = dict("string");
+
+return result;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+dateval = datetostr(getdate(), "MM/dd/yyyy");
+sbappend (retSB, "1~quoteDispositionDate_ecpq_t~" , dateval , "|"); 
+
+
+sbappend(retSB, "1~quoteStatus_t~", "cancelled", "|");
+
+sbappend(retSB,  commerce.setQuoteStatus_ecpq("Cancel Quote"));
+sbappend(retSB,  commerce.setLineStatus_eCPQ("quoteCancelled")); 
+
+return sbtostring(retSB);
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+userIdUpper = upper(_system_user_login);
+today = atoi(datetostr(getdate(), "yyyyMMdd"));
+
+isSkipQueueAllowed = "N";
+recordSet = bmql("SELECT SKIP_QUEUE FROM SkipQueueUserInfo WHERE USER_ID = $userIdUpper AND DATE_FROM <= $today AND DATE_TO >= $today");
+for record in recordSet {
+	isSkipQueueAllowed = get(record, "SKIP_QUEUE"); // Y/N
+	break;
+}
+
+if (isSkipQueueAllowed == "Y") {
+	return false; // don't hide
+}
+
+return true; // hide
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+emptyStr=util.sendQueueNotification(_system_buyside_id,"", "PROPOSAL", "", "", "", bookingSite1_t, "", queueComments_t_c, "", "");
+queueHistory=queueHistory_t_c+"@*_*@"+"PROPOSAL$*_*$$*_*$"+_system_user_name+"$*_*$Submitted$*_*$"+datetostr(getdate(),"MM/dd/yyyy",_system_user_time_zone)+"$*_*$"+queueComments_t_c;
+setattributevalue(1,"queueHistory_t_c",queueHistory);
+result="1~queueHistory_t_c~"+queueHistory+"|1~queueComments_t_c~|1~showProposalQueue_t_c~false|";
+result=result+"1~requiredProposalQueueApprovals_t_c~true|";
+result=result+"1~approvedFromProposalQueue_t_c~false|";
+result=result+"1~queueSubmittedDate_t_c~"+datetostr(getdate())+"|";
+result=result+"1~queueTypes_t_c~PROPOSAL|";
+result=result+commerce.populateQueueHistoryArraySet_c();
+for line in transactionLine{
+	result=result+line._document_number+"~rejectionComment_l_c~|";
+}
+return result;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+tempdate = strtojavadate(createdDate_t, "MM/dd/yyyy");
+strtempdate = datetostr(tempdate, "MM/dd");
+
+
+
+name = "";
+if(opportunityID_t <> "") {
+	
+	name = opportunityName_t;
+} elif (opportunityID_t == "" AND _transaction_customer_id <> "") {
+
+	name = _transaction_customer_t_company_name;
+} else {
+
+	name = "";
+}
+
+return strtempdate + " " + name;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+today = getdate();
+newDate = adddays(today, 60);
+return datetostr(newDate) ;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+retJSON=json();
+userId=upper(_system_user_login);
+today= atoi(datetostr(getdate(), "yyyyMMdd"));
+results=bmql("select CNUMBER,ENG_REVIEW,CUSTOMER_DRAWING from ForcedQueueUserInfo where USER_ID=$userId AND DATE_FROM <= $today AND DATE_TO >= $today");
+for each in results{
+	jsonput(retJSON,"CNUMBER",get(each,"CNUMBER"));
+	jsonput(retJSON,"ENG_REVIEW",get(each,"ENG_REVIEW"));
+	jsonput(retJSON,"CUSTOMER_DRAWING",get(each,"CUSTOMER_DRAWING"));
+}
+return jsontostr(retJSON);
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+returnSB = stringbuilder();
+print transactionID_t + " -> Start of BF of Yes > " + datetostr(getdate());
+sbappend(returnSB, commerce.fetchBUItemDetailsData_ecpq("YesLTUpdateOnQtyChange"+docNumLTUpdateQtyChange_ecpq_t));
+sbappend(returnSB, "1~lTUpdateQtyChangePopupFlag_ecpq_t~false|");
+sbappend(returnSB,"1~docNumLTUpdateQtyChange_ecpq_t~|");
+sbappend(returnSB,"1~oldQuantityLTUpdateQtyChange_ecpq_t~|");
+
+sbappend(returnSB, commerce.setLineStatus_eCPQ("getPrice"));
+sbappend(returnSB, commerce.getPriceCall_ecpq("scalePrice"));
+
+print transactionID_t + " -> End of BF of Yes, return Str > " + sbtostring(returnSB) + " > " + datetostr(getdate()); 
+return sbtostring(returnSB);
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+debug = true;
+modelName = "%" + _bm_model_variable_name + "%";
+user = _BM_USER_LOGIN;
+dateTime = datetostr(getdate(true), "yyyy-MM-dd HH:mm:ss");
+modelVarNameArr = string[]{"All", _bm_model_variable_name};
+
+overallModelDataDict = dict("string");
+
+put(overallModelDataDict, "_bm_model_variable_name", _bm_model_variable_name);
+put(overallModelDataDict, "_bm_model_name", _bm_model_name);
+put(overallModelDataDict, "SHAFT_DIAMETER", SHAFT_DIAMETER);
+put(overallModelDataDict, "BGM", "BGM");
+
+
+retStr = "";
+retStr = util.insertTechnicalData(_bm_model_variable_name, overallModelDataDict, user, uniqueKey, queueTechnicalData_PF);
+
+return retStr;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+dateInInputFormat = strtodate(dateString,"%Y-%m-%d %H:%M:%S");
+dateStringInrequiredFormat = datetostr(dateInInputFormat,"MM/dd/yyyy HH:mm:ss");
+returnDate =  strtojavadate(dateStringInrequiredFormat, "MM/dd/yyyy HH:mm:ss");
+return returnDate;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                                     4.getdate() in Date
+
+Returns the current date.
+
+
+Syntax:
+Date getdate([boolean includeTime])
+
+Behaviour/Example:
+
+1. This function will return the current system date
+2. The parameter includeTime is optional. If it is not included it will be set to true by default.
+
+ret = false;
+if(NOT(isnull(rFPReceiveDate_ecpq_t)) AND rFPReceiveDate_ecpq_t<> ""){
+	strdate = strtodate(rFPReceiveDate_ecpq_t, "MM/dd/yyyy");
+	currentDate = strtodate(_system_date, "MM/dd/yyyy");
+
+	currentDate = getdate();
+
+	countDate = comparedates(strdate, currentDate);
+	if(countDate > 0){
+		ret = true;
+	}
+}
+return ret;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+today = getdate();
+newDate = adddays(today,50);
+newMonth = addmonths(today,3);
+print "Todays Date:"; print today;
+print "New Date:"; print newDate;
+print "New Month:"; print newMonth;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+returnvalue=dict("dict<string>");
+startDateMsg="";
+endDateMsg="";
+hasStartDate=false;
+hasEndDate=false; 
+mainStartDate=getdate();
+mainEndDate=getdate();
+if(len(contractStartDate_t)>0){
+	hasStartDate=true;
+	mainStartDate=strtojavadate(contractStartDate_t , "MM/dd/yyyy HH:mm:ss");
+}
+if(len(contractEndDate_t)>0){
+	hasEndDate=true;
+	mainEndDate=strtojavadate(contractEndDate_t , "MM/dd/yyyy HH:mm:ss");
+}
+for transaction in transactionLine{
+	subStartDate=strtojavadate(transaction.contractStartDate_l , "MM/dd/yyyy HH:mm:ss");
+	subEndDate=strtojavadate(transaction.contractEndDate_l , "MM/dd/yyyy HH:mm:ss");
+	if(hasStartDate AND comparedates(mainStartDate,subStartDate) >0)
+	{
+		dateTimeArray=split(contractStartDate_t," ");
+		dateString=dateTimeArray[0];
+		startDateMsg = startDateMsg+ "(Doc # "+ transaction._document_number+
+		") : Line level contract start date should be on or after header level start date : " 
+		+dateString +"\n";
+	}
+	if(hasEndDate AND  comparedates(mainEndDate,subEndDate) <0){
+		dateTimeArray =split(contractEndDate_t," ");
+		dateString =dateTimeArray[0];
+		endDateMsg = endDateMsg+ "(Doc # "+ transaction._document_number+
+		") : Line level contract end date should be on or before header level end date : " 
+		+dateString +"\n";
+	}
+}
+if(len(startDateMsg)>0){
+	value = dict("string");
+	put(value,"message",startDateMsg);
+	put(returnvalue,"contractStartDate_t",value);
+}
+if(len(endDateMsg)>0){
+	value = dict("string");
+	put(value,"message",endDateMsg);
+	put(returnvalue,"contractEndDate_t",value);
+}
+return returnvalue;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+if(priceExpirationDate_t <> "") {
+	return priceExpirationDate_t;
+	} else {
+	today = getdate(true);
+	expiredate = adddays(today, 90);
+	return datetostr(expiredate);
+}
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+if(priceExpirationDate_t <> "") {
+	return priceExpirationDate_t;
+	} else {
+	today = getdate(true);
+	expiredate = adddays(today, 90);
+	return datetostr(expiredate);
+}
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                            5.getdiffindays() in Date
+															
+Returns difference of two dates in days.
+
+
+Syntax:
+Number getdiffindays(Date date1, Date date2)
+
+Behaviour/Example:
+
+1. getdiffindays (date1, date2) returns the same integer value as getdiffindays (date2, date1)
+
+retVal = "";
+
+retVal = retVal + commerce.sendToCustomerAfterFormula_eCPQ_c("");	
+retVal = retVal + commerce.calculateOrderComplexityLevel_c();
+
+
+if(externalComments_ecpq_t <> "" AND quoteERPDestination_ecpq_t == "SAPP01"){
+	retVal = retVal + "|1~externalNotesOrder_ecpq_c~" + externalComments_ecpq_t + "|";
+}
+if(internalComments_ecpq_t <> "" AND quoteERPDestination_ecpq_t == "SAPP01"){
+	retVal = retVal + "|1~internalNotesOrder_ecpq_t~" + internalComments_ecpq_t + "|";
+}
+retVal = retVal + commerce.updateDetailsToPumpQuote_c();
+retVal = retVal + commerce.associateSealQuoteUpdates_c("refresh");
+
+
+resp = commerce.printTransactionDocument_c("printApprovalSummary_c", "");
+resp = commerce.printTransactionDocument_c("viewFinalizedQuotation_ecpq_pump_c", "");
+
+
+date1 = strtojavadate(createdDate_t,"MM/dd/yyyy HH:mm:ss",_system_user_time_zone);
+date2 = getdate(false);
+retVal = retVal+"|1"+"~cycle1_c~"+string(getdiffindays(date2, date1))+"|";  
+
+
+
+rfpRecDate = strtojavadate(rFPReceiveDate_ecpq_t,"MM/dd/yyyy HH:mm:ss",_system_user_time_zone);
+retVal = retVal+"|1"+"~cycle3_c~"+string(getdiffindays(date2, rfpRecDate))+"|"; 
+
+
+return retVal;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retStr = commerce.setQuoteStatus_ecpq("Submit Order");
+
+
+retStr = "1"+"~cycle2_c~"+string(getdiffindays(getdate(false), strtodate(createdDate_t,"MM/dd/yyyy",_system_user_time_zone))) +"|";
+
+retStr = retStr + "1"+"~cycle2_c~"+string(getdiffindays(getdate(false), strtodate(createdDate_t,"MM/dd/yyyy",_system_user_time_zone))) +"|";
+print commerce.printScopeOfSupply_c();
+retStr = retStr + commerce.printScopeOfSupply_c(); 
+
+
+resp = commerce.printTransactionDocument_c("printApprovalSummary_c", "");
+resp = commerce.printTransactionDocument_c("viewFinalizedQuotation_ecpq_pump_c", "");
+
+resp = util.populateAssocSealQuoteArrayset(relatedPumpQuote_c);
+
+return retStr;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+recordArray = split(accessorySearchString_LFPS, "@@");
+
+if(accessorySearchString_LFPS == "" AND accessoryType_LFPS <> ""){
+	return true;
+}
+
+if(accessorySearchString_LFPS <> ""){
+	dateRecord = strtodate(recordArray[0], "%Y-%m-%d");
+	accessoryType = recordArray[4]; 
+	
+	if(accessoryType_LFPS <> accessoryType OR getdiffindays(dateRecord, getdate()) > 1){
+		return true;
+	}
+}
+
+return false;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+if(accessorySearchString_NRBO <> ""){
+	recordArray = split(accessorySearchString_NRBO, "@@");
+	dateRecord = strtodate(recordArray[0], "%Y-%m-%d");
+	accessoryType = recordArray[4]; 
+	
+	if(accessoryType_NRBO <> accessoryType){// OR getdiffindays(dateRecord, getdate()) > 1){
+		return true;
+	}
+}
+
+return false;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+monthsToAdd = 1; 
+
+if(priceType <> "Recurring" AND priceType <> "Usage" AND priceType <> "Mixed"){
+  return 1;
+}else {
+  if(pricePeriod == "Per Month"){
+    monthsToAdd = 1;
+  }elif(pricePeriod == "Per Year"){
+    monthsToAdd = 12;
+  }else{
+    return 1;
+  }
+}
+returnPeriods = 1;
+if(contractStartDate <> "" AND isnull(contractStartDate) <> true AND contractEndDate <> "" AND isnull(contractEndDate) <> true)
+{
+  startDate = strtojavadate(contractStartDate , "yyyy-MM-dd HH:mm:ss");
+  endDate = strtojavadate(contractEndDate , "yyyy-MM-dd HH:mm:ss");
+  periodInDays = getdiffindays(startDate, endDate);
+  count = Integer[(periodInDays / (30 * monthsToAdd))+1];
+  
+  for i in count{
+    nextDate = addmonths(startDate, monthsToAdd * returnPeriods);
+    dayOfAddedMonth = datetostr(nextDate, "dd");
+    dayOfStartDate = datetostr(startDate, "dd");
+    compareDate = nextDate;
+    if(atoi(dayOfAddedMonth) == atoi(dayOfStartDate )){
+      compareDate = minusdays(nextDate, 1);
+    }
+    if(comparedates(compareDate, endDate) >= 0 ) {
+      break;
+    }
+    returnPeriods = returnPeriods + 1;
+  }
+}
+return returnPeriods;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+monthsToAdd = 1; 
+
+if(priceType <> "Recurring" AND priceType <> "Usage" AND priceType <> "Mixed"){
+  return 1;
+}else {
+  if(pricePeriod == "Per Month"){
+    monthsToAdd = 1;
+  }elif(pricePeriod == "Per Year"){
+    monthsToAdd = 12;
+  }else{
+    return 1;
+  }
+}
+returnPeriods = 1;
+if(contractStartDate <> "" AND isnull(contractStartDate) <> true AND contractEndDate <> "" AND isnull(contractEndDate) <> true)
+{
+  startDate = strtojavadate(contractStartDate , "yyyy-MM-dd HH:mm:ss");
+  endDate = strtojavadate(contractEndDate , "yyyy-MM-dd HH:mm:ss");
+  periodInDays = getdiffindays(startDate, endDate);
+  count = Integer[(periodInDays / (30 * monthsToAdd))+1];
+
+  for i in count{
+    nextDate = addmonths(startDate, monthsToAdd * returnPeriods);
+    dayOfAddedMonth = datetostr(nextDate, "dd");
+    dayOfStartDate = datetostr(startDate, "dd");
+    compareDate = nextDate;
+    if(atoi(dayOfAddedMonth) == atoi(dayOfStartDate )){
+      compareDate = minusdays(nextDate, 1);
+    }
+    if(comparedates(compareDate, endDate) >= 0 ) {
+      break;
+    }
+    returnPeriods = returnPeriods + 1;
+  }
+}
+return returnPeriods;
+
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                            6.getstrdate() in Date
+
+Returns the string representation of current date.
+
+
+Syntax:
+String getstrdate()
+
+Behaviour/Example:
+
+1. This function will return the current system date string.
+
+ret = false;
+if(NOT(isnull(rFPReceiveDate_ecpq_t)) AND rFPReceiveDate_ecpq_t<> ""){
+	strdate = strtodate(rFPReceiveDate_ecpq_t, "MM/dd/yyyy");
+	currentDate = strtodate(_system_date, "MM/dd/yyyy");
+	print currentDate;
+	currentDate = getdate();
+	print "currentDate";
+	print currentDate;
+	print strdate;
+	print "**************";
+	print strtodate(getstrdate(),  "MM/dd/yyyy",_system_user_time_zone);
+	print strtodate(rFPReceiveDate_ecpq_t,  "MM/dd/yyyy",_system_user_time_zone);
+	countDate = comparedates(strdate, currentDate);
+	if(countDate > 0){
+		ret = true;
+	}
+   	
+   	
+   	
+   	strdateFormatted = datetostr(strdate, "yyyyMMdd");
+   	currentDate = getdate();
+    	currentDateFormatted = datetostr(currentDate, "yyyyMMdd", _system_user_time_zone);
+    	if(strdateFormatted > currentDateFormatted){
+        	ret = true;
+    	}
+    	
+}
+return ret;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retStr = "";
+print "In Business Category forward action " + getstrdate();
+for line in transactionLine {
+    if (line._document_number==_system_current_document_number) {
+	if (line.bpcClass_ecpq_l == "") {
+		retStr = "P1";
+	}
+	else {
+		retStr = line.bpcClass_ecpq_l;
+	}
+	break;
+    }
+}
+
+return retStr;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+dateArr=string[];
+dateArr[0]=getstrdate();
+retVal=util.formatDate(dateArr,"MM/dd/yyyy",userPrefDateFormat_PF,"","");
+return retVal[0];
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+partsJsonArraObj = jsonarray(partsListJSONObj);
+size=jsonarraysize(partsJsonArraObj);
+varArr=string[size];
+i=0;
+
+csvStr = "Pump : " +  description_prodDetail + ", , ,";
+csvStr = csvStr + "Date : " + getstrdate() + " , ,\n";
+csvStr= csvStr + "Material Number,Description,Pos Number,Spare Part Indicator,Currency,Price,Quantity,Material Status, NET Weight,Total Net Weight,Size/Dimentions,Basic Material\n";
+
+for each in varArr{
+        jsobObj = jsonarrayget(partsJsonArraObj, i,"json");
+	mtrlNum = jsonget(jsobObj, "MaterialNumber", "string","");
+	desc    = jsonget(jsobObj, "ObjDescription", "string","");
+	BOMLevel= jsonget(jsobObj, "BOMLevel", "string","");
+	sparePartIndicator = jsonget(jsobObj, "SparePartIndicator", "string","");
+	currency = jsonget(jsobObj, "Currency", "string","");
+	price    = jsonget(jsobObj, "Rate", "string","");
+	quantity = jsonget(jsobObj, "Qty", "string","");
+	materialStatus = jsonget(jsobObj, "MaterialStatus", "string","");
+	netWeight   =jsonget(jsobObj, "NetWeight", "string","");
+	weightUnit  = jsonget(jsobObj, "WeightUnit", "string","");
+	totNetWeight= jsonget(jsobObj, "totNetWeight", "string","");
+	
+	
+	csvStr=csvStr+" \" "+mtrlNum+" \" " + "," + "\""+desc+"\","+"\""+BOMLevel+"\","+"\""+sparePartIndicator+"\","+"\""+currency+"\","+"\""+price+"\","+"\""+quantity+"\","+"\""+materialStatus+"\","+"\""+netWeight+ " " + weightUnit+"\","+"\""+totNetWeight+"\"" + "\n";
+	i=i+1;
+}
+return csvStr;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+currentDate = getstrdate();
+dateSplit = split(currentDate, " ");
+dateSplit2 = split(dateSplit[0],"/");
+currentDate = dateSplit2[2] + "-" + dateSplit2[0] + "-" + dateSplit2[1] + "T" + dateSplit[1];
+print currentDate;
+return currentDate;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                           7.isleap() in Date
+														   
+Returns true when the date falls within a leap year.
+
+
+Syntax:
+Boolean isleap(Integer year_num)
+
+Behaviour/Example:
+
+1. The year should be any number between 999 and 9999.
+
+2. This function returns false if the year is not a leap year and true if it is a leap year.
+
+currentDate = getstrdate();
+print isleap(2028);
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                        8.isweekend() in Date
+														
+Returns true when the date falls within weekends.
+
+
+Syntax:
+Boolean isweekend(Date date)
+
+Behaviour/Example:
+
+Returns false if the day is not a weekend and returns true if the day is a weekend.
+
+returnBoolean = false;
+if(quoteValidity_ecpq_t == "other"){
+	
+	if(comparedates(strtodate(quoteValidityDate_ecpq_t, "MM/dd/yyyy"), getdate(true))== -1){
+		returnBoolean = true;
+	}
+	if(isweekend(strtodate(quoteValidityDate_ecpq_t, "MM/dd/yyyy", _system_user_time_zone ))){
+		returnBoolean = true;
+	}
+}
+return returnBoolean;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+finalDueDate = "";
+startDate = getdate(true);
+tempDay=Days;
+tempdaysInt =100;
+addTempDays = range(tempdaysInt);
+addDaysVal = 0;
+holidaysVal = 0;
+workingDays = 0;
+
+if (tempDay <> "0"){
+
+	for eachday in addTempDays{
+		notHoliday = true;		
+		addDaysVal = addDaysVal + 1;				
+		tempNewDate = adddays((startDate ),addDaysVal);
+		
+		if(isweekend(tempNewDate)){
+			holidaysVal = holidaysVal + 1;
+			notHoliday = false;
+		}
+	
+		if(notHoliday){
+			workingDays = workingDays + 1;
+		}
+		
+		if(workingDays == atoi(tempDay)){
+			break;
+		}
+	}
+}
+
+totalDays = atoi(tempDay) + holidaysVal;
+
+finalDueDate = datetostr(adddays((startDate ),totalDays),"yyyy-MM-dd HH:mm:ss","GMT-6");  
+finalDueDate = datetostr(adddays((startDate ),totalDays),"yyyy-MM-dd HH:mm:ss"); 
+
+return finalDueDate;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+startDate = strtojavadate(startDateStr_param, "MM/dd/yyyy", _system_user_time_zone);
+numOfdaysToAdd = 0;
+count = 2;
+endDate = "";
+newDate = "";
+
+if(isNumber(numOfdaysToAddStr_param)){
+	numOfdaysToAdd = atoi(numOfdaysToAddStr_param);
+	numOfDaysArr = range(integer(ceil(numOfdaysToAdd*1.5)) + 1);
+	remove(numOfDaysArr,0);
+	for each in numOfDaysArr{
+		newDate = datetostr(adddays(startDate,each), "MM/dd/yyyy", _system_user_time_zone);
+		newDate = datetostr(adddays(startDate,each), "MM/dd/yyyy", _system_user_time_zone);
+		if(isweekend(strtodate(newDate,"MM/dd/yyyy", _system_user_time_zone))){
+		if(isweekend(strtojavadate(newDate,"MM/dd/yyyy", _system_user_time_zone))){
+			continue;
+		}
+		elif(count <= numOfdaysToAdd){
+			count = count + 1;
+			endDate = newDate;
+		}
+		elif(count > numOfdaysToAdd){
+			break;
+		}
+	}
+}
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+sourceLocation = "";
+retStr = "";
+organizationCode = "";
+if ((_system_current_step_var == "presented" OR _system_current_step_var == "presented_bmClone_1")AND purchaseOrderReceivedDate_ecpq_t <> "") {
+    startDate = datetostr(strtodate(purchaseOrderReceivedDate_ecpq_t, "yyyy-MM-dd"), "MM/dd/yyyy");
+
+    for each in transactionLine {
+        days = each.totalLeadTime_ecpq_l_c; 
+        endDate = adddays(strtodate(startDate, "MM/dd/yyyy"), days);
+        sourceLocation = each.sourceLocationname_l;
+        getData = bmql("select * from Holidays_Calendar where ORGANIZATION_CODE=$sourceLocation");
+        for records in getData {
+            organizationCode = get(records, "ORGANIZATION_CODE");
+            break;
+        }
+
+        strDate = strtodate(startDate, "MM/dd/yyyy");
+        day = 0;
+        for eachDate in getData {
+            calendarDate = get(eachDate, "CALENDAR_DATE");
+            CalDate = strtodate(calendarDate, "MM/dd/yyyy");
+            strDate = strtodate(startDate, "MM/dd/yyyy");
+            endDate = adddays(strtodate(startDate, "MM/dd/yyyy"), days);
+            if (comparedates(CalDate, strDate) >= 0 AND comparedates(CalDate, endDate) == -1 AND Not isweekend(CalDate)) {
+                day = day + 1;
+            }
+        }
+        print day;
+        retStr = retStr + each._document_number + "~calendarHolidays_c~" + string(day) + "|";
+
+    }
+}
+
+return retStr;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                         9.minusdays() in Date
+														 
+Returns date before the number of days.
+
+
+Syntax:
+Date minusdays(Date date, Integer num_of_days)
+
+Behaviour/Example:
+
+1. minusdays(dt, -99999) or minusdays(dt, 99999) returns a valid result.
+
+currentDate = getdate(false);
+yesterDate = minusdays(currentDate, 1);
+minus2Date = minusdays(currentDate, 2);
+minus3Date = minusdays(currentDate, 3);
+minus4Date = minusdays(currentDate, 4);
+minus5Date = minusdays(currentDate, 5);
+print currentDate;
+print yesterDate;
+print minus2Date;
+print minus3Date;
+print minus4Date;
+print minus5Date;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+monthsToAdd = 1; 
+
+if(priceType <> "Recurring" AND priceType <> "Usage" AND priceType <> "Mixed"){
+  return 1;
+}else {
+  if(pricePeriod == "Per Month"){
+    monthsToAdd = 1;
+  }elif(pricePeriod == "Per Year"){
+    monthsToAdd = 12;
+  }else{
+    return 1;
+  }
+}
+returnPeriods = 1;
+if(contractStartDate <> "" AND isnull(contractStartDate) <> true AND contractEndDate <> "" AND isnull(contractEndDate) <> true)
+{
+  startDate = strtojavadate(contractStartDate , "yyyy-MM-dd HH:mm:ss");
+  endDate = strtojavadate(contractEndDate , "yyyy-MM-dd HH:mm:ss");
+  periodInDays = getdiffindays(startDate, endDate);
+  count = Integer[(periodInDays / (30 * monthsToAdd))+1];
+
+  for i in count{
+    nextDate = addmonths(startDate, monthsToAdd * returnPeriods);
+    dayOfAddedMonth = datetostr(nextDate, "dd");
+    dayOfStartDate = datetostr(startDate, "dd");
+    compareDate = nextDate;
+    if(atoi(dayOfAddedMonth) == atoi(dayOfStartDate )){
+      compareDate = minusdays(nextDate, 1);
+    }
+    if(comparedates(compareDate, endDate) >= 0 ) {
+      break;
+    }
+    returnPeriods = returnPeriods + 1;
+  }
+}
+return returnPeriods;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+updatedExpiryDateStr = "";
+retVal = "";
+date_AlerttoSend = "";
+
+finalDateStr = datetostr(getdate(true), "MM/dd/yyyy", _system_user_time_zone);
+
+if(quoteValidity_ecpq_t <> "other" AND quoteValidity_ecpq_t <> "" AND ISNUMBER(quoteValidity_ecpq_t)){
+	daysToBeAddedStr = quoteValidity_ecpq_t;
+	updatedExpiryDateStr = commerce.addingWeekDays_ecpq(finalDateStr, daysToBeAddedStr);
+	expdateVar  = strtodate(updatedExpiryDateStr , "MM/dd/yyyy",_system_user_time_zone);
+	date_AlerttoSend = datetostr(minusdays(expdateVar ,5),"MM/dd/yyyy",_system_user_time_zone) ;
+	
+}
+elif(quoteValidity_ecpq_t == "other")
+{
+
+ 	updatedExpiryDate = strtodate(quoteValidityDate_ecpq_t,"MM/dd/yyyy", _system_user_time_zone);
+	updatedExpiryDateStr = datetostr(updatedExpiryDate, "MM/dd/yyyy", _system_user_time_zone);
+	expdateVar  = strtodate(updatedExpiryDateStr , "MM/dd/yyyy",_system_user_time_zone);
+	date_AlerttoSend = datetostr(minusdays(expdateVar ,5),"MM/dd/yyyy",_system_user_time_zone) ;
+}
+
+retVal = retVal+"1"+"~expirationDate_ecpq_t~"+updatedExpiryDateStr+"|";
+retVal = retVal+"1"+"~alertToBeSentOnExpiringOn_ecpq_t~"+date_AlerttoSend+"|";
+return retVal;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+monthsToAdd = 1; 
+
+if(priceType <> "Recurring" AND priceType <> "Usage" AND priceType <> "Mixed"){
+  return 1;
+}else {
+  if(pricePeriod == "Per Month"){
+    monthsToAdd = 1;
+  }elif(pricePeriod == "Per Year"){
+    monthsToAdd = 12;
+  }else{
+    return 1;
+  }
+}
+returnPeriods = 1;
+if(contractStartDate <> "" AND isnull(contractStartDate) <> true AND contractEndDate <> "" AND isnull(contractEndDate) <> true)
+{
+  startDate = strtojavadate(contractStartDate , "yyyy-MM-dd HH:mm:ss");
+  endDate = strtojavadate(contractEndDate , "yyyy-MM-dd HH:mm:ss");
+  periodInDays = getdiffindays(startDate, endDate);
+  count = Integer[(periodInDays / (30 * monthsToAdd))+1];
+  
+  for i in count{
+    nextDate = addmonths(startDate, monthsToAdd * returnPeriods);
+    dayOfAddedMonth = datetostr(nextDate, "dd");
+    dayOfStartDate = datetostr(startDate, "dd");
+    compareDate = nextDate;
+    if(atoi(dayOfAddedMonth) == atoi(dayOfStartDate )){
+      compareDate = minusdays(nextDate, 1);
+    }
+    if(comparedates(compareDate, endDate) >= 0 ) {
+      break;
+    }
+    returnPeriods = returnPeriods + 1;
+  }
+}
+return returnPeriods;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                      10.strtodate() in Date
+													  
+Converts String to Date. Deprecated
+
+
+Syntax:
+Date strtodate(String str, String format [, String timeZone])
+
+Behaviour/Example:
+
+1. If the str value is empty string then strtodate returns ERROR_DATE which in 01/01/0001 (MM/DD/YYYY).
+
+2. If there is a parsing error due to mismatch of str value and the format string passed to strtodate function then the same ERROR_DATE is returned.
+
+3. The components that can be used to make up a valid date format string are:
+    %Y - Year in long form specifying all digits.
+    %m - Month in numeric format
+    %d - The day of the month in numeric form e.g 24
+    %H - The hour as a number in 24 hour form
+    %M - Minutes
+    %S - Seconds
+    %T - Time. This is a shorter way of writing a time component in the form %H:%M:%S
+
+Example: strtodate("10/10/2008", "%m/%d/%Y") returns a date object representing October 10, 2010.
+4. By default, the date will save to the server's time zone. The Date can be created with a predefined time zone, provided that the correct time zone id is entered.
+    See the editor's help page for valid time zone inputs.
+    Example:
+
+    To Convert to US Format:
+    strtodate("02/12/2010", "%m/%d/%Y") returns a date object representing February 12th, 2010.
+
+    To Convert to European Format:
+    strtodate("01/02/2010", "%d/%m/%Y") returns a date object representing February 1st, 2010.
+
+    To Convert to European Format w/ Paris, France time zone
+    parisdate = strtodate("01/02/2010 16:30:40", "%d/%m/%Y %H:%M:%S", "Europe/Paris") returns a date object representing February 1st, 2010 with a time zone in Paris France.
+
+    When the datetostr method is used, another time zone can be specified and will render with the appropriate time difference.
+    datetostr(parisdate, "dd/MM/yyyy %H:%M:%S", "America/Chicago") will display "01/02/2010 09:30:40"
+	
+returnBoolean = false;
+if(quoteValidity_ecpq_t == "other"){
+	
+	if(comparedates(strtodate(quoteValidityDate_ecpq_t, "MM/dd/yyyy"), getdate(true))== -1){
+		returnBoolean = true;
+	}
+	if(isweekend(strtodate(quoteValidityDate_ecpq_t, "MM/dd/yyyy", _system_user_time_zone ))){
+		returnBoolean = true;
+	}
+}
+return returnBoolean;
+
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+ret = false;
+if(NOT(isnull(rFPReceiveDate_ecpq_t)) AND rFPReceiveDate_ecpq_t<> ""){
+	strdate = strtodate(rFPReceiveDate_ecpq_t, "MM/dd/yyyy");
+	currentDate = strtodate(_system_date, "MM/dd/yyyy");
+
+	currentDate = getdate();
+
+	countDate = comparedates(strdate, currentDate);
+	if(countDate > 0){
+		ret = true;
+	}
+}
+return ret;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ret = false;
+
+print datetostr(strtodate(expirationDate_ecpq_t, "MM/dd/yyyy", _system_user_time_zone));
+print datetostr(getdate());
+
+if(substring(expirationDate_ecpq_t, 0, 10) == datetostr(getdate(), "MM/dd/yyyy")){
+	ret = true;
+}
+
+return ret;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+ret = false;
+if(NOT(isnull(rFPReceiveDate_ecpq_t)) AND rFPReceiveDate_ecpq_t<> ""){
+	strdate = strtodate(rFPReceiveDate_ecpq_t, "MM/dd/yyyy");
+
+	currentDate = strtodate(_system_date, "MM/dd/yyyy");
+	print currentDate;
+	currentDate = getdate();
+	print "currentDate";
+	print currentDate;
+	print strdate;
+	print "**************";
+	print strtodate(getstrdate(),  "MM/dd/yyyy",_system_user_time_zone);
+	print strtodate(rFPReceiveDate_ecpq_t,  "MM/dd/yyyy",_system_user_time_zone);
+	countDate = comparedates(strdate, currentDate);
+	if(countDate > 0){
+		ret = true;
+	}
+   	
+   	
+   	strdateFormatted = datetostr(strdate, "yyyyMMdd");
+   	currentDate = getdate();
+    	currentDateFormatted = datetostr(currentDate, "yyyyMMdd", _system_user_time_zone);
+    	if(strdateFormatted > currentDateFormatted){
+        	ret = true;
+    	}
+
+}
+return ret;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+ret = false;
+
+if(NOT(isnull(expirationDate_ecpq_t)) AND expirationDate_ecpq_t <> ""){
+	strdate = strtodate(expirationDate_ecpq_t, "MM/dd/yyyy");
+	currentDate = strtodate(_system_date, "MM/dd/yyyy");
+	countDate = comparedates(strdate, currentDate);
+	
+	if(countDate < 0){
+		ret = true;
+	}
+}
+return ret;
+
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+sourceLocation = "";
+retStr = "";
+organizationCode = "";
+if ((_system_current_step_var == "presented" OR _system_current_step_var == "presented_bmClone_1")AND purchaseOrderReceivedDate_ecpq_t <> "") {
+    startDate = datetostr(strtodate(purchaseOrderReceivedDate_ecpq_t, "yyyy-MM-dd"), "MM/dd/yyyy");
+   
+    for each in transactionLine {
+        days = each.totalLeadTime_ecpq_l_c; //lead time --> lTDays_ecpq_l;
+        endDate = adddays(strtodate(startDate, "MM/dd/yyyy"), days);
+        sourceLocation = each.sourceLocationname_l;
+        getData = bmql("select * from Holidays_Calendar where ORGANIZATION_CODE=$sourceLocation");
+        for records in getData {
+            organizationCode = get(records, "ORGANIZATION_CODE");
+            break;
+        }
+
+        strDate = strtodate(startDate, "MM/dd/yyyy");
+        day = 0;
+        for eachDate in getData {
+            calendarDate = get(eachDate, "CALENDAR_DATE");
+            CalDate = strtodate(calendarDate, "MM/dd/yyyy");
+            strDate = strtodate(startDate, "MM/dd/yyyy");
+            endDate = adddays(strtodate(startDate, "MM/dd/yyyy"), days);
+            if (comparedates(CalDate, strDate) >= 0 AND comparedates(CalDate, endDate) == -1 AND Not isweekend(CalDate)) {
+                day = day + 1;
+            }
+        }
+        print day;
+        retStr = retStr + each._document_number + "~calendarHolidays_c~" + string(day) + "|";
+
+    }
+}
+
+return retStr;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+dateInInputFormat = strtodate(dateString,"%Y-%m-%d %H:%M:%S");
+dateStringInrequiredFormat = datetostr(dateInInputFormat,"MM/dd/yyyy HH:mm:ss");
+returnDate =  strtojavadate(dateStringInrequiredFormat, "MM/dd/yyyy HH:mm:ss");
+return returnDate;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+updatedExpiryDateStr = "";
+retVal = "";
+date_AlerttoSend = "";
+
+finalDateStr = datetostr(getdate(true), "MM/dd/yyyy", _system_user_time_zone);
+
+if(quoteValidity_ecpq_t <> "other" AND quoteValidity_ecpq_t <> "" AND ISNUMBER(quoteValidity_ecpq_t)){
+	daysToBeAddedStr = quoteValidity_ecpq_t;
+	updatedExpiryDateStr = commerce.addingWeekDays_ecpq(finalDateStr, daysToBeAddedStr);
+	expdateVar  = strtodate(updatedExpiryDateStr , "MM/dd/yyyy",_system_user_time_zone);
+	date_AlerttoSend = datetostr(minusdays(expdateVar ,5),"MM/dd/yyyy",_system_user_time_zone) ;
+	
+}
+elif(quoteValidity_ecpq_t == "other")
+{
+
+ 	updatedExpiryDate = strtodate(quoteValidityDate_ecpq_t,"MM/dd/yyyy", _system_user_time_zone);
+	updatedExpiryDateStr = datetostr(updatedExpiryDate, "MM/dd/yyyy", _system_user_time_zone);
+	expdateVar  = strtodate(updatedExpiryDateStr , "MM/dd/yyyy",_system_user_time_zone);
+	date_AlerttoSend = datetostr(minusdays(expdateVar ,5),"MM/dd/yyyy",_system_user_time_zone) ;
+}
+
+retVal = retVal+"1"+"~expirationDate_ecpq_t~"+updatedExpiryDateStr+"|";
+retVal = retVal+"1"+"~alertToBeSentOnExpiringOn_ecpq_t~"+date_AlerttoSend+"|";
+return retVal;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+dateInInputFormat = strtodate(dateString,"%Y-%m-%d %H:%M:%S");
+dateStringInrequiredFormat = datetostr(dateInInputFormat,"MM/dd/yyyy HH:mm:ss");
+returnDate =  strtojavadate(dateStringInrequiredFormat, "MM/dd/yyyy HH:mm:ss");
+return returnDate;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                                  11.strtojavadate() in Date
+																  
+Converts String to Date. This is the preferred format for converting Strings to Date objects.
+
+
+Syntax:
+Date strtojavadate(String str, String format [, String timeZone])
+
+Behaviour/Example:
+
+1. If str is empty string or any string which cannot be parsed using given format, then this method throws an exception, unlike strtodate method.
+
+2. The format strings supported are different from the ones supported by strtodate function.
+
+3. The components that can be used to make up a valid date format string are:
+    yyyy - Year in long form specifying all digits.
+    MM - Month in numeric format
+    dd - The day of the month in numeric form e.g 24
+    HH - The hour as a number in 24 hour form
+    hh - The hour as a number in 12 hour form
+    mm - Minutes
+    ss - Seconds
+    a - AM/PM
+
+4. By default, the date will save to the server's time zone. The Date can be created with a predefined time zone, provided that the correct time zone id is entered.
+    See the editor's help page for valid time zone inputs.
+    Example:
+
+    To Convert to US Format:
+    strtojavadate("02/12/2010", "MM/dd/yyyy") returns a date object representing February 12th, 2010.
+
+    To Convert to European Format:
+    strtojavadate("01/02/2010", "dd/MM/yyyy") returns a date object representing February 1st, 2010.
+
+     To Convert to European Format w/ Paris, France time zone
+    parisdate = strtojavadate("01/02/2010 16:30:40", "dd/MM/yyyy HH:mm:ss", "Europe/Paris") returns a date object representing February 1st, 2010 with a time zone in Paris France.
+
+    When the datetostr method is used, another time zone can be specified and will render with the appropriate time difference.
+    datetostr(parisdate, "dd/MM/yyyy HH:mm:ss", "America/Chicago") will display "01/02/2010 09:30:40"
+
+
+
+tempdate = strtojavadate(createdDate_t, "MM/dd/yyyy");
+strtempdate = datetostr(tempdate, "MM/dd");
+
+
+
+name = "";
+if(opportunityID_t <> "") {
+
+	name = opportunityName_t;
+} elif (opportunityID_t == "" AND _transaction_customer_id <> "") {
+
+	name = _transaction_customer_t_company_name;
+} else {
+
+	name = "";
+}
+
+return strtempdate + " " + name;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+returnvalue=dict("dict<string>");
+startDateMsg="";
+endDateMsg="";
+hasStartDate=false;
+hasEndDate=false; 
+mainStartDate=getdate();
+mainEndDate=getdate();
+if(len(contractStartDate_t)>0){
+	hasStartDate=true;
+	mainStartDate=strtojavadate(contractStartDate_t , "MM/dd/yyyy HH:mm:ss");
+}
+if(len(contractEndDate_t)>0){
+	hasEndDate=true;
+	mainEndDate=strtojavadate(contractEndDate_t , "MM/dd/yyyy HH:mm:ss");
+}
+for transaction in transactionLine{
+	subStartDate=strtojavadate(transaction.contractStartDate_l , "MM/dd/yyyy HH:mm:ss");
+	subEndDate=strtojavadate(transaction.contractEndDate_l , "MM/dd/yyyy HH:mm:ss");
+	if(hasStartDate AND comparedates(mainStartDate,subStartDate) >0)
+	{
+		dateTimeArray=split(contractStartDate_t," ");
+		dateString=dateTimeArray[0];
+		startDateMsg = startDateMsg+ "(Doc # "+ transaction._document_number+
+		") : Line level contract start date should be on or after header level start date : " 
+		+dateString +"\n";
+	}
+	if(hasEndDate AND  comparedates(mainEndDate,subEndDate) <0){
+		dateTimeArray =split(contractEndDate_t," ");
+		dateString =dateTimeArray[0];
+		endDateMsg = endDateMsg+ "(Doc # "+ transaction._document_number+
+		") : Line level contract end date should be on or before header level end date : " 
+		+dateString +"\n";
+	}
+}
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+tempdate = strtojavadate(createdDate_t, "MM/dd/yyyy");
+strtempdate = datetostr(tempdate, "MM/dd");
+
+
+name = "";
+if(opportunityID_t <> "") {
+	
+	name = opportunityName_t;
+} elif (opportunityID_t == "" AND _transaction_customer_id <> "") {
+	
+	name = _transaction_customer_t_company_name;
+} else {
+	
+	name = "";
+}
+
+return strtempdate + " " + name;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+ret = false;
+CustomerDelivery = "";
+CustomerDeliveryline  = "";
+CompFlag = "";
+CompFlag2 = "";
+
+for line in transactionLine{
+
+  if(purchaseOrderReceivedDate_ecpq_t <> "" ){
+              
+            CustomerDelivery = datetostr(adddays(strtojavadate(purchaseOrderReceivedDate_ecpq_t,"MM/dd/yyyy"),(line.lTDays_ecpq_l)), "MM/dd/yyyy", _system_user_time_zone);
+           
+	}
+	
+	
+		CompFlag = string(comparedates(strtojavadate(line.customerDeliveryDate_eCPQ_l,"MM/dd/yyyy"),strtojavadate(CustomerDelivery ,"MM/dd/yyyy")));
+	
+	if(CompFlag == "-1" ){
+		
+		print "line.customerDeliveryDate_eCPQ_l"+line.customerDeliveryDate_eCPQ_l;
+		
+		
+		print "CustomerDelivery "+CustomerDelivery ;
+		ret = true;
+		break;
+	}
+}
+return  ret;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Customerdelivery = "";
+
+if(purchaseOrderReceivedDate_ecpq_t <> "" AND customerDeliveryDate_eCPQ_l <> "" AND quoteStatus_t == "presented"){
+	CustomerDelivery = datetostr(adddays(strtojavadate(purchaseOrderReceivedDate_ecpq_t,"MM/dd/yyyy"),(lTDays_ecpq_l)), "MM/dd/yyyy", _system_user_time_zone);
+	CustomerDelivery = commerce.addingWeekDays_ecpq(purchaseOrderReceivedDate_ecpq_t, string(lTDays_ecpq_l));
+	CompFlag = string(comparedates(strtojavadate(customerDeliveryDate_eCPQ_l,"MM/dd/yyyy"),strtojavadate(CustomerDelivery ,"MM/dd/yyyy")));
+	if(CompFlag == "-1" ){
+		return true;
+	}
+}
+return false;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+JSON_OBJ_STRING = p11QuoteHistoryArraysetData_P11QH;
+JSON_GET_KEY = "P11QUOTEHISTORYArrayData";
+NEXT_COUNT = currentPage_P11QH;
+RECORDS_PER_PAGE = atoi(rECORDSPERPAGE_P11QH);
+ATTRIBUTE_NAME = "CreatedDate";
+ATTRIBUTE_TYPE = "string";
+resultarr = string[];
+
+dateresultsarr =  util.getConfigArrayRecordsFromJSON(JSON_OBJ_STRING, JSON_GET_KEY, NEXT_COUNT, RECORDS_PER_PAGE, ATTRIBUTE_NAME, ATTRIBUTE_TYPE);
+
+
+for eachdate in dateresultsarr{
+
+		ValidFromdate = eachdate ;
+		correctDate = substring(ValidFromdate , 8,10)+"/"+substring(ValidFromdate , 5,7)+"/"+substring(ValidFromdate , 0,4);
+	        convertedDate = strtojavadate(correctDate,"dd/MM/yyyy");		
+		TimeZone = substring(util.getUserDatePreferences(), 10);
+		Dateresult = datetostr(convertedDate, replace(util.getUserDatePreferences(),TimeZone,""), replace(util.getUserDatePreferences(),TimeZone ,"")) ;
+		append(resultarr,Dateresult);
+}
+
+return resultarr;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+starttime=getcurrenttimeinmillis();
+if(PRICING_OPTIONS == "Alliance Pricing") {
+	returnJson = json();
+	recordsJsonArr = jsonarray();
+	wherestr = ORIGIN_SITE+"= $ORIGIN_SITE";
+	lang = dict("string");
+	fields = dict("string");
+	put(fields,"$ORIGIN_SITE",ORIGIN_SITE);
+	put(fields,"$ALLIANCE",ALLIANCE);
+	if(ORIGIN_SITE == "SIN") {
+		wherestr = "SITE_SIN = $ORIGIN_SITE";
+	}else{
+		wherestr = ORIGIN_SITE +"= $ORIGIN_SITE";
+	}
+	wherestr = wherestr + " AND CUST_ID = $ALLIANCE";
+	
+	custIdsArr = string[];
+	recordSet = BMQL("Select DESCRIPTOR,DESC_ID ,DATE_CNT, DATE_CNT_HI from Alliance_Cus_Details where $wherestr",lang,fields);
+	
+	for record in recordSet{
+		dateLoStr = get(record,"DATE_CNT");
+		dateHiStr = get(record,"DATE_CNT_HI");
+		dateLo = strtojavadate(dateLoStr ,"yyyy-MM-dd");
+		dateHi = strtojavadate(dateHiStr ,"yyyy-MM-dd");
+		todaysDate = getdate();	
+		lowerDate = comparedates(dateLo , todaysDate );
+		higherDate = comparedates(todaysDate , dateHi);
+		custId = get(record,"CUST_ID");
+		if(lowerDate  == -1 AND higherDate  == -1 ) {
+			rowJson = json();
+			jsonput(rowJson ,"DESCRIPTOR",get(record,"DESCRIPTOR"));
+			jsonput(rowJson ,"DESC_ID",get(record,"DESC_ID"));
+			jsonarrayappend(recordsJsonArr ,rowJson);
+		}
+	}
+	jsonput(returnJson,"Alliance_Project_Details",recordsJsonArr);
+	return jsontostr(returnJson);
+}
+endtime=getcurrenttimeinmillis();
+logtime(_BM_USER_LOGIN+"**Recommendation to Set Alliance Project Details",endtime-starttime);
+
+return "";
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+DateArr = string[];
+result = string[];
+JSON_OBJ_STRING = lineItemJson_SO;
+JSON_GET_KEY = "Material";
+NEXT_COUNT = currentPage_SOLINE;
+RECORDS_PER_PAGE = recordsPerPage_SOLINE;
+ATTRIBUTE_NAME = "ShipDate";
+ATTRIBUTE_TYPE = "string";
+DateArr = util.getConfigArrayRecordsFromJSON(JSON_OBJ_STRING, JSON_GET_KEY, NEXT_COUNT, RECORDS_PER_PAGE, ATTRIBUTE_NAME, ATTRIBUTE_TYPE);
+for each in DateArr{
+	if(each == "0000-00-00" OR each == "-"){
+		append(result , "-");
+	}else{
+		Dateres = replace(each," 000000.000","");
+		correctDate = substring(Dateres, 6,8)+"/"+substring(Dateres, 4,6)+"/"+substring(Dateres, 0,4);
+		Dateresult = datetostr(strtojavadate(correctDate, replace(util.getUserDatePreferences()," HH:mm","")), replace(util.getUserDatePreferences()," HH:mm","")) ;
+		append(result , Dateresult);
+	}
+}
+return result;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+dateInInputFormat = strtodate(dateString,"%Y-%m-%d %H:%M:%S");
+dateStringInrequiredFormat = datetostr(dateInInputFormat,"MM/dd/yyyy HH:mm:ss");
+returnDate =  strtojavadate(dateStringInrequiredFormat, "MM/dd/yyyy HH:mm:ss");
+return returnDate;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                                              
+														  12.comparedates() in Date
+																
+Used to compare two dates based on date and time. Returns 0 if two dates are equal. Returns -1 if first date-time is before second date-time. Returns 1 if first date-time is after second date-time.
+
+
+Syntax:
+Integer comparedates(Date date1, Date date2)
+
+Behaviour/Example:
+
+1. Returns 0 if both dates are equal.
+2. Returns -1 if first date is before second date.
+3. Returns 1 if first date is after second date.
+4. Also considers time for a given date. For "11/04/2009 00:02:00" and "11/04/2009 00:01:00", the method returns 1.
+
+ret = false;
+if(NOT(isnull(rFPReceiveDate_ecpq_t)) AND rFPReceiveDate_ecpq_t<> ""){
+	strdate = strtodate(rFPReceiveDate_ecpq_t, "MM/dd/yyyy");
+	currentDate = strtodate(_system_date, "MM/dd/yyyy");
+
+	currentDate = getdate();
+
+	countDate = comparedates(strdate, currentDate);
+	if(countDate > 0){
+		ret = true;
+	}
+}
+return ret;
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+returnvalue=dict("dict<string>");
+startDateMsg="";
+endDateMsg="";
+hasStartDate=false;
+hasEndDate=false; 
+mainStartDate=getdate();
+mainEndDate=getdate();
+if(len(contractStartDate_t)>0){
+	hasStartDate=true;
+	mainStartDate=strtojavadate(contractStartDate_t , "MM/dd/yyyy HH:mm:ss");
+}
+if(len(contractEndDate_t)>0){
+	hasEndDate=true;
+	mainEndDate=strtojavadate(contractEndDate_t , "MM/dd/yyyy HH:mm:ss");
+}
+for transaction in transactionLine{
+	subStartDate=strtojavadate(transaction.contractStartDate_l , "MM/dd/yyyy HH:mm:ss");
+	subEndDate=strtojavadate(transaction.contractEndDate_l , "MM/dd/yyyy HH:mm:ss");
+	if(hasStartDate AND comparedates(mainStartDate,subStartDate) >0)
+	{
+		dateTimeArray=split(contractStartDate_t," ");
+		dateString=dateTimeArray[0];
+		startDateMsg = startDateMsg+ "(Doc # "+ transaction._document_number+
+		") : Line level contract start date should be on or after header level start date : " 
+		+dateString +"\n";
+	}
+	if(hasEndDate AND  comparedates(mainEndDate,subEndDate) <0){
+		dateTimeArray =split(contractEndDate_t," ");
+		dateString =dateTimeArray[0];
+		endDateMsg = endDateMsg+ "(Doc # "+ transaction._document_number+
+		") : Line level contract end date should be on or before header level end date : " 
+		+dateString +"\n";
+	}
+}
+if(len(startDateMsg)>0){
+	value = dict("string");
+	put(value,"message",startDateMsg);
+	put(returnvalue,"contractStartDate_t",value);
+}
+if(len(endDateMsg)>0){
+	value = dict("string");
+	put(value,"message",endDateMsg);
+	put(returnvalue,"contractEndDate_t",value);
+}
+return returnvalue;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+ret = false;
+if(NOT(isnull(rFPReceiveDate_ecpq_t)) AND rFPReceiveDate_ecpq_t<> ""){
+	strdate = strtodate(rFPReceiveDate_ecpq_t, "MM/dd/yyyy");
+
+	currentDate = strtodate(_system_date, "MM/dd/yyyy");
+	print currentDate;
+	currentDate = getdate();
+	print "currentDate";
+	print currentDate;
+	print strdate;
+	print "**************";
+	print strtodate(getstrdate(),  "MM/dd/yyyy",_system_user_time_zone);
+	print strtodate(rFPReceiveDate_ecpq_t,  "MM/dd/yyyy",_system_user_time_zone);
+	countDate = comparedates(strdate, currentDate);
+	if(countDate > 0){
+		ret = true;
+	}
+   	
+   	strdateFormatted = datetostr(strdate, "yyyyMMdd");
+   	currentDate = getdate();
+    	currentDateFormatted = datetostr(currentDate, "yyyyMMdd", _system_user_time_zone);
+    	if(strdateFormatted > currentDateFormatted){
+        	ret = true;
+    	}
+}
+return ret;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+ret = false;
+
+if(NOT(isnull(expirationDate_ecpq_t)) AND expirationDate_ecpq_t <> ""){
+	strdate = strtodate(expirationDate_ecpq_t, "MM/dd/yyyy");
+	currentDate = strtodate(_system_date, "MM/dd/yyyy");
+	countDate = comparedates(strdate, currentDate);
+	
+	if(countDate < 0){
+		ret = true;
+	}
+}
+return ret;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+customerdelivery = "";
+
+if(purchaseOrderReceivedDate_ecpq_t <> "" AND customerDeliveryDate_eCPQ_l <> "" AND quoteStatus_t == "presented"){
+	CustomerDelivery = datetostr(adddays(strtojavadate(purchaseOrderReceivedDate_ecpq_t,"MM/dd/yyyy"),(lTDays_ecpq_l)), "MM/dd/yyyy", _system_user_time_zone);
+	CustomerDelivery = commerce.addingWeekDays_ecpq(purchaseOrderReceivedDate_ecpq_t, string(lTDays_ecpq_l));
+	CompFlag = string(comparedates(strtojavadate(customerDeliveryDate_eCPQ_l,"MM/dd/yyyy"),strtojavadate(CustomerDelivery ,"MM/dd/yyyy")));
+	if(CompFlag == "-1" ){
+		return true;
+	}
+}
+return false;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+returnBoolean = false;
+if(quoteValidity_ecpq_t == "other"){
+	
+	if(comparedates(strtodate(quoteValidityDate_ecpq_t, "MM/dd/yyyy"), getdate(true))== -1){
+		returnBoolean = true;
+	}
+	if(isweekend(strtodate(quoteValidityDate_ecpq_t, "MM/dd/yyyy", _system_user_time_zone ))){
+		returnBoolean = true;
+	}
+}
+return returnBoolean;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+sourceLocation = "";
+retStr = "";
+organizationCode = "";
+if ((_system_current_step_var == "presented" OR _system_current_step_var == "presented_bmClone_1")AND purchaseOrderReceivedDate_ecpq_t <> "") {
+    startDate = datetostr(strtodate(purchaseOrderReceivedDate_ecpq_t, "yyyy-MM-dd"), "MM/dd/yyyy");
+  
+    for each in transactionLine {
+        days = each.totalLeadTime_ecpq_l_c; //lead time --> lTDays_ecpq_l;
+        endDate = adddays(strtodate(startDate, "MM/dd/yyyy"), days);
+        sourceLocation = each.sourceLocationname_l;
+        getData = bmql("select * from Holidays_Calendar where ORGANIZATION_CODE=$sourceLocation");
+        for records in getData {
+            organizationCode = get(records, "ORGANIZATION_CODE");
+           
+            break;
+        }
+
+        strDate = strtodate(startDate, "MM/dd/yyyy");
+        day = 0;
+        for eachDate in getData {
+            calendarDate = get(eachDate, "CALENDAR_DATE");
+            CalDate = strtodate(calendarDate, "MM/dd/yyyy");
+            strDate = strtodate(startDate, "MM/dd/yyyy");
+            endDate = adddays(strtodate(startDate, "MM/dd/yyyy"), days);
+            if (comparedates(CalDate, strDate) >= 0 AND comparedates(CalDate, endDate) == -1 AND Not isweekend(CalDate)) {
+                
+                day = day + 1;
+            }
+        }
+        print day;
+        retStr = retStr + each._document_number + "~calendarHolidays_c~" + string(day) + "|";
+
+    }
+}
+
+return retStr;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                                 13.getcurrenttimeinmillis() in Date
+																		
+Returns current time in milliseconds.
+
+
+Syntax:
+Integer getcurrenttimeinmillis()
+
+Behaviour/Example:
+
+Returns current time in millisecond.
+
+result = stringbuilder();
+startTime =getcurrenttimeinmillis();
+level1 = "12";
+level2counter = 1;
+level3counter = 1;
+businessProcessName = "Submit";
+suffix = "";
+levelVal  = 0;
+
+Timestamp = datetostr(getdate());
+if(isNumber(globaldictget(businessProcessName))){
+	levelVal = atoi(globaldictget(businessProcessName));
+}
+sb = stringbuilder();
+
+startTime1 =getcurrenttimeinmillis();	
+
+approvalMasterJSON = json();
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+ret = "";
+
+startTime = getcurrenttimeinmillis();
+level1 = "2";
+level2counter = 1;
+level3counter = 1;
+businessProcessName = "Send to Queue";
+suffix = "";
+levelVal  = 0;
+if(isNumber(globaldictget(businessProcessName))){
+	levelVal = atoi(globaldictget(businessProcessName));
+}
+sb = stringbuilder();
+
+
+startTime1 = getcurrenttimeinmillis();
+usersessionset("businessProcessName",businessProcessName);
+usersessionset("level2counter",string(level2counter));
+ret=ret+commerce.linesSentToQueue_c(); 
+print ret;
+endTime1 =  getcurrenttimeinmillis();
+if(levelVal   >= 2){
+	logtime(sbtostring(sbappend(sb,"L2~",level1,".",string(level2counter),"~",bs_id_c,"~",businessProcessName+suffix," ~ ","Lines Sent to Queue")), endTime1 - startTime1);
+}
+level2counter  = level2counter  + 1;
+sb = stringbuilder();
+
+startTime1 = getcurrenttimeinmillis();
+usersessionset("businessProcessName",businessProcessName);
+usersessionset("level2counter",string(level2counter));
+
+print "before quote Status "+bs_id_c;
+print quoteStatus_t;
+ret=ret+commerce.setQuoteStatus_ecpq("AddtoQueue");
+print "after quote Status "+bs_id_c;
+print quoteStatus_t;
+endTime1 =  getcurrenttimeinmillis();
+if(levelVal   >= 2){
+	logtime(sbtostring(sbappend(sb,"L2~",level1,".",string(level2counter),"~",bs_id_c,"~",businessProcessName+suffix," ~ ","Set Quote Status New")), endTime1 - startTime1);
+}
+level2counter  = level2counter  + 1;
+sb = stringbuilder();
+
+endTime = getcurrenttimeinmillis();
+if(levelVal >= 1){
+	logtime(sbtostring(sbappend(sb,"L1~",level1,"~",bs_id_c,"~",businessProcessName,suffix," - ","Send to Queue - After Formula")), endTime - startTime);
+}
+
+print "Monisha prints return sendlines to queue after";
+print ret;
+return ret;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+starttime=getcurrenttimeinmillis();
+RECORDS_PER_PAGE = atoi(PROJ_REC_PER_PAGE);
+TOTAL_RECORDS = PROJ_TOTAL_OF_RECS;
+SELECTED_RECORDS_ARR = Boolean[];
+
+selected_rec_array_size = integer(ceil(PROJ_TOTAL_OF_RECS/RECORDS_PER_PAGE));
+
+indexes = range(selected_rec_array_size);
+for i in indexes
+{
+	element = false;
+	if("page"+string(i+1) == PROJ_PAGE_NUM_HIDDEN)
+	{
+		element = true;
+	}
+	append(SELECTED_RECORDS_ARR,element);
+}
+
+CURRENT_PAGE_STR = PROJ_PAGE_NUM_HIDDEN;
+INDEX_ATTRIBUTE = "PROJ_PAGE_NUM_HIDDEN";
+
+
+retStr = util.createPaginationHTMLForConfig(TOTAL_RECORDS, RECORDS_PER_PAGE, SELECTED_RECORDS_ARR, CURRENT_PAGE_STR, INDEX_ATTRIBUTE);
+endtime=getcurrenttimeinmillis();
+logtime(_BM_USER_LOGIN+"** Set Pagination HTML For Valve Projects",endtime-starttime);
+return retStr;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+if(len(endTime6_PL) < 200){
+	return endTime6_PL+ "Latest" + string(getcurrenttimeinmillis()-atoi(initialStartTime_PF));
+}
+return string(getcurrenttimeinmillis()-atoi(initialStartTime_PF));
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+if(len(endTime3_PL) < 200){
+	return endTime3_PL+ "Latest" + string(getcurrenttimeinmillis()-atoi(initialStartTime_PF));
+}
+return string(getcurrenttimeinmillis()-atoi(initialStartTime_PF));
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+starttime=getcurrenttimeinmillis();
+retArr = string[];
+if(PROJECT_DETAILS_BACKGROUND_ATTRIBUTE<> "" AND NOT ISNULL(PROJECT_DETAILS_BACKGROUND_ATTRIBUTE)){
+	jsonIdentifier = json(PROJECT_DETAILS_BACKGROUND_ATTRIBUTE);
+	recordsJsonArr = jsonpathgetmultiple(jsonIdentifier, "$..DESC_ID",false);
+	jsonArrSize = range(jsonarraysize(recordsJsonArr));	
+	for i in jsonArrSize  {
+	
+		append(retArr,jsonarrayget(recordsJsonArr,i));
+	}	
+}
+endtime=getcurrenttimeinmillis();
+logtime(_BM_USER_LOGIN+"**Recommendation to Set Alliance Project Details",endtime-starttime);
+
+return retArr;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+starttime=getcurrenttimeinmillis();
+retArr = string[];
+if(ALLIANCE_DETAILS_BACKGROUND_ATTRIBUTE<> "" AND NOT ISNULL(ALLIANCE_DETAILS_BACKGROUND_ATTRIBUTE)){
+	jsonIdentifier = json(ALLIANCE_DETAILS_BACKGROUND_ATTRIBUTE);
+	recordsJsonArr = jsonpathgetmultiple(jsonIdentifier, "$..NPA_CUST",false);
+	jsonArrSize = range(jsonarraysize(recordsJsonArr));
+	jsonArrSize1  = range(NO_OF_ALLIANCE);
+	print recordsJsonArr;
+	for index in jsonArrSize1  {
+	
+		append(retArr,jsonarrayget(recordsJsonArr,index));
+	}	
+}
+endtime=getcurrenttimeinmillis();
+logtime(_BM_USER_LOGIN+"** Set Customer Alliance Details",endtime-starttime);
+
+return retArr;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+starttime=getcurrenttimeinmillis();
+result = string[];
+
+indexes = range(DATA_PNT_OP_ARR_CTRL);
+count = 0;
+randomValue = 0.005;
+for index in indexes 
+{
+	if(DATA_POINTS_SELECT == "Open")
+	{
+		randomValue = randomValue + 0.005;
+	}
+	else
+	{
+		randomValue = randomValue + 0.3;
+	}
+	append(result ,string(randomValue));
+	randomValue = randomValue + 0.03;
+}
+endtime=getcurrenttimeinmillis();
+logtime(_BM_USER_LOGIN+"**Set Open And Close Data Points",endtime-starttime);
+return result ;

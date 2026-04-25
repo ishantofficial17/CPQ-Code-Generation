@@ -1,0 +1,1255 @@
+                                                                      
+																	  
+															 DIRECTDB ACCESS IN ORACLE CPQ
+																	  
+									                       1.gettabledata() in DirectDBAccess
+																		
+																
+Returns a 2-D array of String containing data table data matching the condition specified.
+
+
+Syntax:
+String[][] gettabledata(String tableName, String[] selectColumns, [String[] whereClauseColumns, String[] whereClauseValues, [String[] whereClauseComps, [boolean whereClauseUseORs]]])
+
+Behaviour/Example:
+
+Deprecated: This function is vulnerable to SQL injection and its usage is discouraged. Use BMQL() instead. Please refer to the site documentation for further details.
+
+1. Following comparators are supported by the gettabledata BML function:
+"=", "<>", "<", ">", "<=", ">=", and "like".
+
+2.The gettabledata function allows direct access to the data tables. This is similar to a SQL SELECT command. See example below.
+3. The tablename and selectColumns parameters are mandatory. All other parameters are optional.
+When the whereClauseComps parameter is not specified, it is assumed to the "="
+4. whereClauseUseORs: When this is false (default) all the conditions are logically AND'ed i.e. they form (condition1 AND condition2 AND condition3...). When this parameter is true then the conditions are logically OR'ed i.e. they form (condition1 OR condition2 OR condition3...)
+
+Example:
+Assume you have a data table with four columns: color, shape, length and area. To get data from this table, frame your query as follows
+selectColumns = string[]{"color","shape"};
+whereClauseColumns = string[]{"length", "area"};
+whereClauseValues = integer[]{10, 300};
+whereClauseComps = string[]{">", "<"};
+doubleArr = gettabledata("my_table", selectColumns, whereClauseColumns, whereClauseValues, whereClauseComps);
+This will return a 2-D array with the color and the shape columns when length > 10 and area < 300
+
+t = "FCTempPressureRating";
+s = string[]{"MAWT", "MAWP"};
+
+w = string[]{"MAWT"};
+wv = string[]{"-100"};
+c = string[]{">"};
+intMawpPSIDict = util.interpolateTableData(mAWTF, t, s, w, wv, c);
+intMawpPSI = atof(get(intMawpPSIDict, "value"));
+return (intMawpPSI < mAWPPSI);
+
+mawtfValue = string(integer(mAWTF));
+print mawtfValue;
+selectColumns = string[]{"MAWP"};
+whereClauseColumns = string[]{"MAWT"};
+whereClauseValues = string[]{mawtfValue};
+whereClauseComps = string[]{"="};
+result = gettabledata("FCTempPressureRating", selectColumns, whereClauseColumns, whereClauseValues, whereClauseComps);
+if(sizeofarray(result) > 0){
+	if( atof(result[0][0]) > mAWPPSI){
+		return true;
+	}
+}
+
+
+ret="";
+select1 = String[] {"RowName","DisplayName"};
+Display = gettabledata("RowDisplayName", select1);
+Display = bmql("Select RowName,DisplayName from RowDisplayName");
+RowDict=dict("string");
+for row in Display{
+	put(RowDict,get(row,"RowName"),get(row,"DisplayName"));
+}
+
+data = "DuraClearPartsInfo";
+data = data + "$$Type = " + TYPE;
+data = data + "$$FoodGrade = " + FOOD_GRADE;
+data = data + "$$Grade = " + GRADE;
+data = data + "$$Volume = " + VOLUME;
+select = String[]{"GroupName","PartNumber","Price"};
+print data;
+ret= ret+util.tableBOMToDataDelim(data,select,RowDict);
+print ret;
+
+return ret;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+result = String[][];
+selectCol = String[] {"StdSleeveLength"};
+whereCol = String[] {"Size"};
+
+whereColVal=string[];
+
+if(atof(sleeveOD)>atof(maxSleeveOD)){
+	whereColVal=string[]{sleevePricingSize};
+}else{
+	whereColVal = string[] {string(size_QB)};
+}
+
+
+whereClauseComps = string[]{"="};
+result = gettabledata("StdDimensions", selectCol, whereCol, whereColVal, whereClauseComps); 
+result = util.replaceGetTabledata("StdDimensions", selectCol, whereCol, whereColVal, whereClauseComps,false);
+result[0][0] = "";
+if(sizeofarray(result)<>1){
+	print "PROBLEM";
+}
+
+return result[0][0];
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retStr = "";
+tableName = "PressureIndicatorBOM";
+selectColumn = string[]{"PILiquidFill"};
+whereColumn = string[]{"PIManufacturer","maxOperatingTemp"};
+whereClauseValue = string[]{pressureIndicatorManufacturer,string(operatingTemperatureF)};
+whereClauseComp = string[]{"=","<"};
+result = gettabledata(tableName,selectColumn,whereColumn,whereClauseValue,whereClauseComp);
+result = util.replaceGetTabledata(tableName, selectColumn, whereColumn, whereClauseValue, whereClauseComp,false);
+if(sizeofarray(result)>0){
+	for validOpts in result{
+		if(find(retStr, validopts[0] + "|^|" ) == -1) {
+			retStr = retStr + validOpts[0] + "|^|";
+		}
+	}
+}
+return retStr;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+result="";
+selectColumns = string[]{"groupName","flowservePart","description","qty"};
+
+resultArr = gettabledata("cWIPipe1", selectColumns);
+if (sizeofArray(resultArr) > 0){
+ for record in resultArr {  
+  result = result + record[0] + "**" + record[1] + "**" + record[2] + "**" + record[3] + "~~";
+ }
+}
+
+return result;
+
+data = "cWIPipe1";
+data = data + "$$BASE";
+
+Select=string[]{"groupName","flowservePart", "description", "qty","manufacturerPart"};
+return util.fetchStringResultByStringAndSelect(data, Select);
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+select = string[] {"pressureIndicWinMat"};
+where = string[] {"aNSITankDesign", "pressureIndicManufac", "pressureIndicRange", "pressureIndicDiametr"};
+whereVals = string[] {tankDesign, piManufacturer, piRange, piDiameter};
+WhereClauseComparison = String[]{"LIKE","LIKE","LIKE","LIKE"};
+ret = "";
+
+result = gettabledata("PressureIndicator", select, where, whereVals);
+result = util.replaceGetTabledata("PressureIndicator", select, where, whereVals, WhereClauseComparison,false);
+
+
+materials = string[] {"Glass", "Polycarbonate", "Safety Glass", "Acrylic"};
+available = string[];
+
+for row in result {
+	append(available, row[0]);
+}
+
+for material in materials {
+	if(findinarray(available, material) == -1) {
+		ret = ret + material + "|^|";
+	}
+}
+
+return ret;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+select = String[] {"PIRange", "mawp"};
+where = String[] {"PIManufacturer", "PIUnits", "pipingPlan"};
+whereVals = String[] {piManufacturer, piUnits, pipingPlan};
+comps = String[] {"=", "=", "LIKE"};
+
+result = gettabledata("PIMAWPCheck", select, where, whereVals, comps);
+result = util.replaceGetTabledata("PIMAWPCheck", select, where, whereVals, comps, false);
+ret = "";
+
+for row in result {
+	mawp = atof(row[1]);
+	if(not ((mawp/3) < nitrogenPressure and nitrogenPressure < ((2*mawp)/3))) {
+		ret = ret + row[0] + "|^|";
+	}
+}
+
+return ret;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+select = String[] {"PIRange"};
+where = String[] {"PIManufacturer", "pipingPlan", "PIUnits", "burst"};
+whereVals = String[] {piManufacturer, pipingPlan, piUnits, string(mawpPsi)};
+comps = String[] {"=", "LIKE", "=", "<"};
+
+result = gettabledata("PIMAWPCheck", select, where, whereVals, comps);
+result = util.replaceGetTabledata("PIMAWPCheck", select, where, whereVals, comps, false);
+ret = "";
+
+for row in result {
+	ret = ret + row[0] + "|^|";
+}
+
+return ret;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+selectColumns = string[]{"PPV"};
+whereClauseColumns = string[]{"productPhase", "pedHazardous"};
+whereClauseValues = string[]{phase, pedHazard};
+WhereClauseComparison = String[]{"LIKE","LIKE"};
+resArray = gettabledata("PEDGroup", selectColumns, whereClauseColumns, whereClauseValues); 
+resArray = util.replaceGetTabledata("PEDGroup", selectColumns, whereClauseColumns, whereClauseValues, WhereClauseComparison,false); 
+if(sizeofarray(resArray) > 0){
+	return resArray[0][0];
+}
+
+return "";
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                              2.getpartsdata() in DirectDBAccess
+																	 
+Returns a 2-D array of String containing Parts data for valid PartNumbers passed in.
+
+
+Syntax:
+String[][] getpartsdata(String[] userSelectFields, String[] partNumbers, String currencyCode, [String priceBookVarName])
+
+Behaviour/Example:
+
+Deprecated: This function is vulnerable to SQL injection and its usage is discouraged. Use BMQL() instead. Please refer to the site documentation for further details.
+
+1. If a partNumber that does not exist is passed as a parameter to this function, then the 2-D array returned will not contain a row with the invalid partNumber
+2. If the same partNumber is included multiple times in the partNumbers input array, then only 1 row with the partNumber and the related information is returned.
+For Example, result = getpartsdata (string [] {"part_custom_field1"}, string [] {"part1, part1"}, "USD", "pb1"). Here, result is a 2-D array with 1 row and contains the partNumber and the part_custom_field1 information
+3. The mandatory parameters are userSelectFields and partNumbers.Example:
+Assume the fields you are attempting to retrieve are part_number and part_custom_field_1 and your query is based on specific part numbers, currency code and a price book.
+userSelectFields = string[]{"part_custom_field_1","part_number"};
+partNumbers = string[]{"pno1", "pno2"};
+currencyCode = "USD";
+priceBookVarName = "pb1";
+doubleArr = getpartsdata(userSelectFields, partNumbers, currencyCode, priceBookVarName);
+Note that the first field for every row in the 2-D array returned by this function will be the part number followed by the specified user select fields.
+
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                                  3.bmql() in DirectDBAccess
+																		 
+Queries a data table to retrieve records, insert new rows, change existing rows or delete rows.
+
+
+Syntax:
+RecordSet bmql(String sqlQuery [, String Dictionary contextOverride, String Dictionary fieldMap])
+
+Behaviour/Example:
+
+Usage (Select Example):
+    results = bmql("select part_number from _parts where part_number = 'part%'");
+    for result in results {
+        partno = get(result, "part_number");
+        ...
+    }
+
+For SELECT statements, 'results' is returned by bmql which contains the list of data that matched the query.
+for loop can be used on 'results' to go through all the rows of data returned.
+'get' function can be used to get the specific column from each row we iterate.
+
+
+Usage (Insert Example):
+    results = bmql("insert into table1 (column1, column2) values ('value1', 11),('value2', 22)");
+    for result in results {
+        insert_count_integer = get(result, "records_inserted");
+        records_error_string = get(result, "records_error");
+    }
+
+For INSERT statements, 'results' is a record set with one integer entry that indicates the number of rows added. This is usually the same as the number of records in the VALUES part of the BMQL statement, but sometimes a row may fail due to duplicate natural key entries.
+When this occurs, a 'records_error' key will be added, showing the first record that blocks the insertion, as a JSON string.
+
+
+Usage (Delete Example):
+    results = bmql("delete from table1 where column1 = 'value2'");
+    for result in results {
+        deletion_count_integer = get(result, "records_deleted");
+    }
+
+For DELETE statements, 'results' is a record set with one integer entry that indicates the number of rows deleted.
+Executing a DELETE statement without a WHERE clause will clear all of the data in the table.
+
+
+Usage (Update Example):
+    results = bmql("update table1 set colum1 = 'new_value1', column2 = 'new_value2' where column1 = 'old_value1'");
+    for result in results {
+        update_count_integer = get(result, "records_updated");
+        records_error_string = get(result, "records_error");
+    }
+
+Results will be a record set with one integer entry, showing the number of rows modified.
+A 'records_error' entry also appears when the query is valid, but table state blocks the update.
+Executing an UPDATE statement without a WHERE clause will update all of the rows in the table.
+
+
+Usage (Modify Example):
+    results = bmql("modify table1 set colum1 = 'new_value1', column2 = 'new_value2' where column1 = 'old_value1'");
+    for result in results {
+        insert_count_integer = get(result, "records_inserted");
+        update_count_integer = get(result, "records_updated");
+        records_error_string = get(result, "records_error");
+    }
+
+Results will be a record set with two integer entries, one with the number of rows modified and one with the number of rows added.
+A 'records_error' entry also appears when the query is valid, but table state blocks the modification.
+The above query will change all records matching the WHERE condition; if no rows match the condition, it will instead add a new row.
+Executing a MODIFY statement without a WHERE clause will update all of the rows in the table.
+
+Variables in Query:
+
+    BML variables can be used in the WHERE clause conditions.
+
+    pno = "part123";
+    lead = int[] { 3, 4, 5 };
+    results = bmql("select part_number from _parts where part_number = $pno and lead_time in $lead");
+
+    1. '$' symbol has to be prepended to the variable name when used in the query string.
+    2. The datatypes of the variables should be string, integer or float.
+    3. For IN condition the datatypes of the variables should be string[], integer[] or float[].
+    4. Line item variables cannot be used in the query.
+
+Select Query:
+    SELECT [DISTINCT] field1[, field2, ..., fieldn]
+    FROM dataBaseObject
+    [WHERE condition]
+    [ORDER BY field1 [ASC|DESC],[ field2 [ASC|DESC], ..., fieldn [ASC|DESC]]]
+
+Insert Query:
+    INSERT INTO dataBaseObject (column1 [, column2, ..., columnn])
+    VALUES (record1_column1 [, record1_column2, ..., record1_columnN])[, (record2_column1 [, record2_column2, ..., record2_columnN)]])
+
+Delete Query:
+    DELETE FROM dataBaseObject
+    [WHERE condition]
+
+UPDATE Query:
+    UPDATE dataBaseObject
+    SET field1 = value1 [, field2 = value2, ..., fieldn = valuen]
+    [WHERE condition]
+
+MODIFY Query:
+    MODIFY dataBaseObject
+    SET field1 = value1 [, field2 = value2, ..., fieldn = valuen]
+    [WHERE condition]
+
+SELECT, INSERT, DELETE, UPDATE and MODIFY keywords indicate the type of query to be executed.
+
+DISTINCT keyword can be used in the SELECT clause to return distinct values.
+    Example:
+    select distinct custom_field1 from _parts
+
+FROM dataBaseObject:
+    Which object to retrieve the data from. See link below for a list of available objects.
+
+SET condition is used to change field values.
+    The format is the name of the column followed by the "=" operator and then the value to set it to.
+    Example:
+    string1 = 'ABC-112A'
+
+WHERE condition:
+    Condition is field operator <field | value>
+    Example:
+    part_number = 'BL-5C'
+
+    Logical operators can be used to group the conditions
+    Example: field1 < 500 AND field2 = 'USD' OR field2 = 'EUR'
+
+    Parenthesis can be used to change the precedence
+    Example:
+    field1 < 500 AND (field2 = 'USD' OR field2 = 'EUR')
+
+    Conditional evaluation - a boolean value can be used with the AND to conditionally evaluate the predicate in the WHERE clause.
+    Syntax: $eval AND field = value
+    where 'eval' is a boolean variable in the script
+    When 'eval' is true the predicate 'field = value' is used in the criteria
+    When 'eval' is false the prediacate is ignored
+    Example:
+    e1 = true;
+    e2 = false;
+    rs = bmql("select... where $e1 AND f1 = v1 OR $e2 AND f2 = v2");
+
+Operators:
+    Relational operators: =, <>, <, >, <=, >=, LIKE, NOT LIKE, IN, NOT IN, IS NULL, IS NOT NULL
+    Logical operators: AND, OR
+
+ORDER BY clause is used to sort the data returned on the fields provided.
+    Example:
+    select part_number from _parts order by part_number
+
+DESC keyword can be used to reverse the sort order to descending.
+    Example:
+    select part_number from _parts order by part_number desc
+
+ASC can be used, optionally, to mean ascending sort order.
+
+INTO is followed by a data table and then a list of columns (in parentheses and without quotes).
+    These are the columns which the later values statement will populate.
+
+VALUES prefixes a list of records to be inserted.
+    Each record is bracketed by parentheses and contains a list of values to be inserted; the values must be given in the same order as the columns.
+    String values must be single quoted.
+
+    contextOverride (optional second parameter):
+    This dictionary can be populated with the language context variable as a key and an
+    overriding language as the value. When pulling data from the _parts table, this will
+    substitute this language in, rather than the user's preferred language.
+
+Supported Language Codes:
+    Please see the product documentation for a complete list of supported languages and their corresponding codes.
+
+    If the value for the requested language is blank, the site base language will be used instead. Additionally,
+    if the requested language is not enabled or not found, the context variable will be ignored.
+
+    Example:
+    bmqlReturn = "nothing";
+    Lang = dict("string");
+    x_var = "de";
+    put(Lang, "language", x_var);
+
+    results = bmql("select description from _parts where part_number = 'Translations'", Lang);
+    for result in results {
+        bmqlReturn = get(result, "description");
+    }
+    return bmqlReturn;
+
+    This will return the German description of the part Translations.
+
+fieldMap (optional third parameter)
+    This dictionary is a required field if variables are used within a where clause that is also a variable. Any variable used within a where clause that is a variable must also be defined in this parameter and referenced by the variable's key within the where clause.
+
+    Example:
+    lang = dict("string");
+    fields = dict("string");
+    x_var = "6.08";
+    put(fields, "$field1", x_var);
+    where = "float1 = $field1";
+    results = bmql("select columnName from tableName where $where", lang, fields);
+
+    Note: If the third parameter is used, the second parameter must also be defined.
+
+Dynamic BMQL:
+    You can use variables in the SELECT, FROM, VALUES and WHERE clause using $var syntax.
+    Alternatively the entire WHERE clause can be a variable, as can the list of columns to be updated in an INTO statement. It must be a string.
+    If there are variables in the WHERE clause variable, you must define these variables in a string Dictionary and pass them as a third parameter. In this case, you must also define a second parameter.
+
+    Example:
+    In this example, everything that can be dynamic is dynamic.
+
+    bmqlReturn = "nothing";
+    select = "string1,int1";
+    from = "uploadXMLtable";
+    lang = dict("string");
+    fields = dict("string");
+    x_var = "6.08";
+    y_var = "2.03";
+    a_var = 2;
+    b_var = 1;
+    put(fields, "$field1", x_var);
+    set1 = "string1 = 'Platypus'";
+    set2 = "string1 = 'Platypodes'";
+    where = "float1 = $field1";
+    where_delete = "string1 = $field1";
+    results = bmql("insert into $from ($select) values ($x_var, $a_var),($y_var, $b_var)");
+    results = bmql("delete from $from where $where_delete", lang, fields);
+    results = bmql("update $from set $set1 where $where", lang, fields);
+    results = bmql("modify $from set $set2 where $where", lang, fields);
+    results = bmql("select $select from $from where $where", lang, fields);
+    for result in results {
+        bmqlReturn = get(result, "string1");
+    }
+    return bmqlReturn;
+
+Click here to see table names and associated column details.
+Note that INSERT, DELETE, UPDATE and MODIFY queries will only work on live data tables.
+
+NOTE: BMQL does not support a parts query that retrieves more than 500 parts from a non-default pricebook.
+
+
+email = "";
+resultset = bmql("select email from accesscontrol where group = 'Admin'");
+for data in resultset {
+email = get(data ,"email");
+}
+return email;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+customerDataRecordset = bmql("select SAPID,SalesOrg,DefaultCustomer from CustomerFavorites where UserLogin=$_system_user_login");
+defaultCustExist = false;
+sapid = "";
+salesOrg = "";
+for rec in customerDataRecordset{
+	defCust = get(rec,"DefaultCustomer");
+	if(NOT ISNULL(defCust) AND defCust <> "" AND upper(defCust) == "TRUE"){
+		defaultCustExist = true;
+		sapid = get(rec,"SAPID");
+		salesOrg = get(rec,"SalesOrg");
+		break;
+	}
+}
+if(defaultCustExist){
+	uncheckTabData = bmql("modify CustomerFavorites set DefaultCustomer = 'FALSE' where SAPID=$sapid AND SalesOrg=$salesOrg AND UserLogin=$_system_user_login");
+}
+updateData = (customerSearchAddToFavourites_c);
+index = range(jsonarraysize(updateData));
+for i in index{
+	currJson = jsonarrayget(updateData, i,"json");
+	if(jsonget(currJson,"defaultCustomerCustResult_ecpq_c","boolean") == true){
+		sapid = jsonget(currJson,"sAPCustResult_ecpq_c","string");
+		salesOrg = jsonget(currJson,"salesOrgCustResult_ecpq_c","string");
+		checkTabData = bmql("modify CustomerFavorites set DefaultCustomer = 'TRUE' where SAPID=$sapid AND SalesOrg=$salesOrg AND UserLogin=$_system_user_login");
+		break;
+	}
+}
+return "";
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+ret = "";
+userLogin = _system_user_login;
+userOrg = _system_supplier_company_name;
+if (find(userOrg, "flowserve") > -1) {
+	userOrg = "flowserve";
+}
+recordSet = bmql("SELECT Brand from UserPreference1 where UserName = $_system_user_login and UserOrg = $userOrg");
+for record in recordSet {
+	ret = get(record,"Brand");
+}
+
+return ret;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+sb = stringbuilder();
+erpDestination = "";
+resultSet  =  bmql("select ERP from BusinessUnit where SITE_CODE = $bookingSite1_t"); 
+for eachRecord in resultSet{
+	if(erpDestination == ""){
+		erpDestination = get(eachRecord, "ERP");
+	}
+	if (erpDestination<>"") {
+		break;
+	}
+}
+sbappend(sb, "1", "~quoteERPDestination_ecpq_t~",erpDestination, "|");
+return sbtostring(sb);
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retStr = "";
+upperLogin = upper(_system_user_login);
+recordSet = bmql("SELECT USER_PHONE FROM UserRoles WHERE USER_ID = $upperLogin");
+for record in recordSet {
+	retStr = get(record, "USER_PHONE");
+	break;
+}
+return retStr;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                            4.haserror() in DirectDBAccess
+																		  
+Returns true if fetching the given RecordSet failed and has errors with query execution; false otherwise.
+
+
+Syntax:
+Boolean haserror(RecordSet recordSet)
+
+Behaviour/Example:
+
+1. Returns true if the query execution failed and the RecordSet has errors.
+
+Example:
+
+rows = bmql("select col... ");
+if(haserror(rows)) {
+     ... ; // comes in here if the query execution failed
+}
+
+result = "";
+whereCondition =  "UserId = '"+_BM_USER_LOGIN+"' and ProjectId = '"+ARR_SET_SEL_PROJ_ID+"'";
+results = bmql("delete from UserProject where $whereCondition");
+if(haserror(results))
+{
+	msg = getmessage(results);
+	print(msg);
+}
+resultsExt = bmql("delete from UserProjectExt where $whereCondition");
+if(haserror(resultsExt))
+{
+	msg = getmessage(results);
+	print(msg);
+}
+
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+jsonArrResult = jsonArray();
+allApprovals = recordset();
+filterStatus = "";
+
+if(Filter == "Pending Approvals")
+{
+	filterStatus = "PendingApproval";
+}
+elif(Filter == "Rejected Approvals")
+{
+	filterStatus = "Rejected";
+}
+elif(Filter == "Accepted Approvals")
+{
+	filterStatus = "Accepted";
+}
+
+if(UserName <> "")
+{
+	allApprovals = bmql("select * from QuoteApprovers where ApproverName = $UserName AND Status = $filterStatus");
+}
+
+if(NOT haserror(allApprovals))
+{
+	for approvals in allApprovals
+	{
+	        jsonRow = json();
+		quoteNumber = get(approvals,"QuoteNumber");
+	        jsonput(jsonRow, "QuoteNumber", quoteNumber);
+	        jsonput(jsonRow, "Approver", UserName);
+	        if(quoteNumber <> "")
+	        {
+	            allQuotes = bmql("select * from ApprovalQuotes where QuoteBuySideID = $quoteNumber AND Status = $filterStatus");
+	            if(NOT haserror(allQuotes))
+	            {
+	            	for quotes in allQuotes
+	            	{
+		                jsonput(jsonRow, "BookingSite", get(quotes,"BookingSite"));
+		                jsonput(jsonRow, "Region", get(quotes,"Region"));
+		                jsonput(jsonRow, "CustomerName", get(quotes,"CustomerName"));
+		                jsonput(jsonRow, "SubmittedBy", get(quotes,"SubmittedBy"));
+		                jsonput(jsonRow, "ApprovalReason", get(quotes,"ApprovalReason"));
+		                jsonput(jsonRow, "Status", get(quotes,"Status"));
+		                jsonput(jsonRow, "Version", get(quotes, "QuoteNumberVersion"));
+	                }
+	            }
+	        }        
+	        jsonarrayappend(jsonArrResult , jsonRow);
+	}
+}
+
+return jsonArrResult;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                                   5.getmessage() in DirectDBAccess
+																   
+Returns the error message in the given RecordSet if it has errors with query execution; empty otherwise.
+
+
+Syntax:
+String getmessage(RecordSet recordSet)
+
+Behaviour/Example:
+
+1. Returns the error message if the query execution failed and the RecordSet has errors.
+2. Returns empty string if there are no errors.
+
+Example:
+
+rows = bmql("select col... ");
+if(haserror(rows)) {
+     msg = getmessage(rows); 
+}
+
+result = "";
+whereCondition =  "UserId = '"+_BM_USER_LOGIN+"' and ProjectId = '"+ARR_SET_SEL_PROJ_ID+"'";
+results = bmql("delete from UserProject where $whereCondition");
+if(haserror(results))
+{
+	msg = getmessage(results);
+	print(msg);
+}
+resultsExt = bmql("delete from UserProjectExt where $whereCondition");
+if(haserror(resultsExt))
+{
+	msg = getmessage(results);
+	print(msg);
+}
+
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+results_ext =  bmql("Insert into UserProjectExt($colString_ext) values ($_BM_USER_LOGIN,$PROJECT_NAME,$EnggUnits,$LiquidFlowRate,$Viscosity,$GasFlowRate,$Velocity,$Temperature,$Pressure,$GagePresAdj,$GagePresAdjUOM,$DrivingCondition,$Fluid,$MinDesPressure,$MaxDesPressure,$DesPressureUOM,$MinDesTemp,$MaxDesTemp,$DesTempUOM)");
+	
+	if(haserror(results))
+	{
+		whereCondition =  "UserId = '"+_BM_USER_LOGIN+"' and ProjectId = '"+PROJECT_NAME+"'";
+		del_results = bmql("delete from UserProjectExt where $whereCondition");
+		msg = getmessage(results);
+		print(msg);
+		result = result + "<h4><span style='color: #808080;'>"+msg+"</span></h4>";
+	}
+	elif(haserror(results_ext))
+	{
+		whereCondition =  "UserId = '"+_BM_USER_LOGIN+"' and ProjectId = '"+PROJECT_NAME+"'";
+		del_results = bmql("delete from UserProject where $whereCondition");
+		msg = getmessage(results_ext);
+		print(msg);
+		result = result + "<h4><span style='color: #808080;'>"+msg+"</span></h4>";
+	}
+	else
+	{
+		for rec in results 
+		{
+			insert_count_integer = get(rec, "records_inserted");
+			records_error_string = get(rec, "records_error");
+		}
+		if(atoi(insert_count_integer)== 1)
+		{
+			result = result + "<h4><span style='color: #808080;'>"+PROJECT_NAME+" Saved Successfully. Erase Project Name to see Edit/Delete Options.</span></h4>";
+			existingRecordCount = 0;
+			whereCondition =  "UserId = '"+_BM_USER_LOGIN+"' and IsDefaultProj= 'Y'";
+			whereConditionForUpdate =  "UserId = '"+_BM_USER_LOGIN+"' and ProjectId = '"+PROJECT_NAME+"'";
+			existingDefaultProjectRecords = bmql("select * from UserProject Where $whereCondition");
+			for each_rec in existingDefaultProjectRecords
+			{
+				existingRecordCount = existingRecordCount + 1;
+			}
+			if(existingRecordCount == 0)
+			{
+				updateDefProjectRecords = bmql("Update UserProject Set IsDefaultProj= 'Y' Where $whereConditionForUpdate");
+				if(haserror(updateDefProjectRecords))
+				{
+					msg = getmessage(updateDefProjectRecords);
+					print(msg);
+					result = result + "<h4><span style='color: #808080;'>"+msg+"</span></h4>";
+				}
+			}
+			else
+			{
+				if(isDefaultProj == "Y")
+				{
+					updateDefProjectRecords = bmql("Update UserProject Set IsDefaultProj= 'N' Where $whereCondition");
+					if(haserror(updateDefProjectRecords))
+					{
+						msg = getmessage(updateDefProjectRecords);
+						print(msg);
+						result = result + "<h4><span style='color: #808080;'>"+msg+"</span></h4>";
+					}
+					else
+					{
+						updateDefProjectRecords = bmql("Update UserProject Set IsDefaultProj= 'Y' Where $whereConditionForUpdate");
+						if(haserror(updateDefProjectRecords))
+						{
+							msg = getmessage(updateDefProjectRecords);
+							//print(msg);
+							result = result + "<h4><span style='color: #808080;'>"+msg+"</span></h4>";
+						}
+					}
+				}
+			}
+		}
+	
+     }
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                                     
+															  6.getint() in DirectDBAccess
+																	 
+Returns the integer value in the Record for the provided field name.
+
+
+Syntax:
+Integer getint(Record record, String fieldName)
+
+Behaviour/Example:
+
+1. Returns the integer value in the Record given the field name
+
+Example:
+
+rows = bmql("select intcol... ");
+for row in rows {
+    val = getint(row, "intcol");
+    val2 = val + 10; // can do integer operations
+}
+
+
+esults="";
+matgrp ="";
+rowdelim="|^|";
+grprank=0;
+yieldStrength=yieldStrength_Float_VALB;
+
+records=bmql("select GroupRanking from RuleTable_StemMat where GroupName=$materialGroup_VALB AND YieldStrength=$yieldStrength AND AttributeVarName='ballMaterial_VALB'");
+for rank in records{
+ grprank=getint(rank ,"GroupRanking");
+ print grprank;
+}
+records1=bmql("select distinct GroupRanking from RuleTable_StemMat where GroupName=$materialGroup_VALB");
+if(grprank == 0){
+for each in records1{
+	grprank=getint(each,"GroupRanking");
+	print grprank;
+}
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+results="";
+matgrp ="";
+rowdelim="|^|";
+grprank=0;
+yieldStrength=yieldStrength_Float_VALB;
+
+records=bmql("select GroupRanking from RuleTable_StemMat where GroupName=$materialGroup_VALB AND YieldStrength>=$yieldStrength AND AttributeVarName='stemMaterial_VALB'");
+for rank in records{
+ grprank=getint(rank ,"GroupRanking");
+ print grprank;
+}
+records1=bmql("select distinct GroupRanking from RuleTable_StemMat where GroupName=$materialGroup_VALB");
+if(grprank == 0){
+for each in records1{
+	grprank=getint(each,"GroupRanking");
+	print grprank;
+}
+}
+  
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+resultDict=dict("dict<string>");
+fieldNames=input;
+tableRecords=bmql("select * from FIELD_LIMIT_ERR_MSG where FieldName in $fieldNames AND (Active is null OR Active='YES')");
+for record in tableRecords
+{
+	message=get(record,"Message");
+	field=get(record,"FieldName");
+	operator=get(record,"Operator");
+	value=getint(record,"LimitVal");
+	if(message<>"" AND field<>"" AND operator<>"" AND string(value)<>"")
+	{
+		attrDict=dict("string");
+		put(attrDict, BM_CM_RULES_MESSAGE,message);
+		put(attrDict, BM_CM_RULES_LOCATION, "Top");
+		put(attrDict, BM_CM_RULES_OPERATOR, operator);
+		put(attrDict, BM_CM_RULES_VALUES, string(value));
+		put(resultDict,field,attrDict);
+	}
+}
+return resultDict;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+lenDict=dict("integer");
+lenTableDict=dict("integer");
+operatorDict=dict("string");
+messageDict=dict("string");
+
+tableRecords=bmql("select * from FIELD_LIMIT_ERR_MSG where FieldName in $fieldNames AND (Active is null OR Active='YES')");
+for record in tableRecords
+{
+    message=get(record,"Message");
+	field=get(record,"FieldName");
+	operator=get(record,"Operator");
+	value=getint(record,"LimitVal");
+    put(lenTableDict,field,value);
+    put(operatorDict,field,operator);
+    put(messageDict,field,message);
+} 
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+UOMGRPDict = dict("string");
+/*put(UOMGRPDict,"Differential Head","DH");
+put(UOMGRPDict,"Liquid Flow Rate","VF");
+put(UOMGRPDict,"Temperature","TE");
+put(UOMGRPDict,"Viscosity","VU");
+put(UOMGRPDict,"Pressure","PR");
+put(UOMGRPDict,"Percentage","%");
+put(UOMGRPDict,"NPSH","NP");
+put(UOMGRPDict,"Power","PO");
+
+retVal = integer[];
+for each in uOMDecimals_PF{
+	unitGroup = get(UOMGRPDict,each);
+	unitCode = get(UOMCodeDict,each);
+	DecimalPrecision = 0;
+	DecimalPrecisionRS = BMQL("SELECT DecimalPrecision from UnitConversion WHERE UnitGroup = $unitGroup AND UnitCode = $unitCode");
+	for rec in DecimalPrecisionRS{
+		DecimalPrecision = getint(rec,"DecimalPrecision");
+	}
+	append(retVal,DecimalPrecision);
+}
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                                7.getfloat() in DirectDBAccess
+																	 
+Returns the float value in the Record for the provided field name.
+
+
+Syntax:
+Float getfloat(Record record, String fieldName)
+
+Behaviour/Example:
+
+1. Returns the float value in the Record given the field name
+
+Example:
+
+rows = bmql("select intcol... ");
+for row in rows {
+    val = getfloat(row, "intcol");
+    val2 = val * 0.1; // can do float operations
+}
+
+BMYS=0.0;
+res=0.0;
+results=false;
+
+results_BMYS=bmql("select YieldStrength from TempPressureMat_VALB where AttributeVarName='bodyMaterial_VALB' and VariableValue=$bodyMaterial_VALB");
+
+for row in results_BMYS
+{
+BMYS=getfloat(row,"YieldStrength");
+}
+print BMYS;
+if(BMYS <> 0.0){
+res=pup_Material_Strength_VALB/BMYS;
+}
+print res;
+if(res<=1.5)
+{
+  results=true;
+}
+else
+{
+results=false;
+}
+return results;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+optemp=util.convertTempUnits(temperatureUnits_AP, "C", operatingTemperature_PF);
+
+Max_Temp=0.0;
+
+recordset=BMQL("select Max_Temp from Paint_FCO  where ModelName='argusTMBV' and PaintCycleNumber=$PaintingProcedure_M_Args");
+
+for item in recordset
+{
+  maxtemp=getfloat(item,"Max_Temp");
+  print maxtemp;
+  
+  if(optemp>maxtemp) 
+  {
+     return false;
+  }
+  else
+  {
+    return true;
+  }
+}
+return true;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Ms= 0.0;
+
+sealRing =sealRing_TX3;
+
+results = bmql("select Ms from FrictionCoEffValues where SealRingMat=$sealRing");
+
+
+print results;
+
+for row in results {
+
+       	Ms =getfloat(row, "Ms");     		
+}
+return Ms ;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Mp= 0.0;
+
+PackingMat =packingMaterial_TX3;
+
+results = bmql("select Mp from FrictionCoEffValues where PackingMaterial=$packingMat");
+
+
+print results;
+
+for row in results {
+
+       	Mp=getfloat(row, "Mp");     		
+}
+return Mp ;
+
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+TTOC=0;
+stroke = 0.0;
+pitch = 0.0;
+results=bmql("select Stroke,P from ForceCalcData_RSBV where BoreSize=$boreSize_PF and PressureClass=$pressureClass_PF");
+for each in results{
+	stroke = getfloat(each,"Stroke");
+	pitch = getfloat(each,"P");
+}
+temp=25.4/pitch;
+TTOC = ((stroke/temp)*noOfStarts_V_RSBV);
+
+return integer(ceil(TTOC));
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+c=0.0;
+
+recordSet=bmql("select c from TorqueCoeff_TMBV where Size=$boreSize_PF and Class=$pressureClass_PF");
+
+for item in recordSet
+  {
+    c=getfloat(item,"c");
+  }
+  
+  return c;
+
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+pipeWallThkIn=0.0;
+if(endConnection_VALB == "ButtWeld"){
+	records=bmql("select ThicknessANSI from PipeDataANSI_FCO where PipeSizeANSI=$pipeSizeInIn_VALB AND PipeSchANSI=$pipeScheduleIn_VALB");
+	for each in records{
+		pipeWallThkIn=getfloat(each,"ThicknessANSI");
+	}
+}else{
+	pipeWallThkIn=0.0;
+}
+return pipeWallThkIn;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                          8.getboolean() in DirectDBAccess
+
+Returns the boolean value in the Record for the provided field name.
+
+
+Syntax:
+Boolean getboolean(Record record, String fieldName)
+
+Behaviour/Example:
+
+1. Returns the boolean value in the Record given the field name
+
+Example:
+
+rows = bmql("select intcol... ");
+for row in rows {
+    val = getboolean(row, "intcol");
+    if(val); 
+}
+
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                                9.getdate() in DirectDBAccess
+																	  
+Returns the date value in the Record for the provided field name.
+
+
+Syntax:
+Date getdate(Record record, String fieldName)
+
+Behaviour/Example:
+
+1. Returns the date value in the Record given the field name
+
+Example:
+
+rows = bmql("select datecol... ");
+for row in rows {
+    val = getdate(row, "datecol");
+    isweekend(val); 
+}
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                                    10.recordset() in DirectDBAccess
+																	
+Returns a new RecordSet.
+
+
+Syntax:
+RecordSet recordset()
+
+Behaviour/Example:
+
+1. Returns a new RecordSet to be used for later assignments.
+
+Example:
+
+rs = recordset();
+if(...) {
+    rs = bmql(query1);
+} else {
+    rs = bmql(query2);
+}
+
+retFlag = true;
+recSet = recordset();
+
+if(bookingSite_t <> ""){
+
+	recSet = bmql("SELECT BOOKING_LOCATION FROM BusinessUnit WHERE SITE_CODE = $bookingSite_t AND BU_TYPE = 'BOOKINGSITE' AND STATUS = 'ACTIVE' AND ITEMOWNINGGROUP = 'VALVES' AND BOOKING_LOCATION = 'Y'");
+	for eachRecord in recSet{
+		retFlag = false;
+		break;
+	} 
+}
+
+return retFlag;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+if(orderNumber_ecpq_t <> "" AND quoteERPDestination_ecpq_t == "ORASTAR"){
+sourceLocation = "";
+
+	for line in transactionLine {
+		if (NOT(ISNULL(line.sourceLocation_l)) AND line.sourceLocation_l <> "") {
+			sourceLocation = line.sourceLocation_l;
+			break;
+		}
+		else {
+			continue;
+		}
+	}
+	
+data = recordset();
+returnSB = stringbuilder();
+sbappend(returnSB, "ShipFrom = '"+sourceLocation+"'",",");
+set1 = sbtostring(returnSB);
+data = bmql("MODIFY Order_Details SET $set1 WHERE SalesOrderNo = $orderNumber_ecpq_t AND ERPID = 'ORASTAR'");
+}
+return "";
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retStr = "";
+resultSet = recordset();
+i =0;
+indus = string[];
+if(equipmentType_Broc_Seals == ""){
+ 
+ resultSet  =  bmql("select DISTINCT INDUSTRY from Broc_Guided_Selling");
+	for rec in resultSet {
+	        indus= get(rec,"INDUSTRY");
+	        append(indus,get(rec,"INDUSTRY"));
+	
+	}
+		
+}
+
+retStr = join(indus, "~");
+return retStr ;
+
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+ret = "";
+results = recordset();
+results = bmql("select DISTINCT ShaftSize from HPX_ISC2_MATERIALS where InnerSealType=$innerSeal_PF_HPX");
+
+for result in results {
+  ret = get(result, "ShaftSize");
+}
+
+return ret;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+record = "";
+result = "";
+recordSet=recordset();
+recordSet = bmql("Select distinct ValveSize from ValveMaster_EDW where SiteCode=$siteCode_AP");//added for sprint 23
+for each in recordSet{
+   record = get(each, "ValveSize");
+   result = result  + "|^|" + record;
+    }
+
+    
+return result;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                      11.gettransaction() in DirectDBAccess
+																		 
+Retrieves, as a string, the transaction XML for a given transaction Id.
+
+
+Syntax:
+String gettransaction(Long bsId [, Json filterCriteria, Boolean includeRuleData])
+
+Behaviour/Example:
+
+1. First parameter - bsId is a required parameter and refers to a transaction Id. If transaction with given Id doesn't exist, it throws an exception.
+
+2. Second parameter - filterCriteria is an optional parameter in Json format. It can be used to return specific attributes for the main document and sub document respectively under <data_xml> node. It can also be used to return specific document numbers returned under <sub_documents> node.
+The sample format of the optional Json parameter filterCriteria is as follows: json("{\"mainDoc\":{\"variableName\":\"quote\",\"returnSpecificAttributes\":\"quoteNum,quoteTotal\"},\"subDoc\":{\"variableName\":\"lineItem\",\"returnSpecificAttributes\":\"_price_quantity,_price_subtotal\",\"returnSpecificDocumentNumbers\":\"4,8,10\"}}").
+If the optional parameter is passed in, then under mainDoc and subDoc, variableName of the mainDoc and subDoc is required. The specific attributes to be included in the transaction XML should be specified under returnSpecificAttributes. The specific documentNumbers that have to be returned in the transaction XML should be specified under returnSpecificDocumentNumbers.
+If the optional parameter is not passed in, then the entire transaction is returned in the transaction XML.
+
+3. Third parameter - includeRuleData, is an optional boolean parameter. If set to true, the evaluation data for constraints and access rules will be included in the transaction XML. If the parameter is not specified, its value defaults to false.
+4. Transaction XML will be contained in <transaction> node. The result string will look like,
+<?xml version="1.0" encoding="UTF-8"?>
+<transaction><category>bm_cm_bs_data</category>...<num_transitions>5</num_transitions></transaction>
+
+Example:
+
+transactionXML = gettransaction(12345); 
+

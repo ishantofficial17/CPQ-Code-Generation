@@ -1,0 +1,2279 @@
+                                                               
+															   
+														  MATH METHODS IN ORACLE CPQ
+															   
+															   
+															   1.acos() in Math
+															   
+
+Returns the arc cosine of the number/angle, in the range of 0.0 through pi.
+
+
+Syntax:
+Float acos(Float x)
+
+Behaviour/Example:
+
+1. acos(num) where num > 1 or num = NaN, returns NaN.
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                               2.asin() in Math
+															   
+Returns the arc sine of the number/angle, in the range of -pi/2 through pi/2.
+
+
+Syntax:
+Float asin(Float x)
+
+Behaviour/Example:
+
+1. asin(num) where num > 1 or num = NaN, returns NaN.
+
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                              3.atan() in Math
+														
+Returns the arc tangent of the number/angle, in the range of -pi/2 through pi/2.
+
+
+Syntax:
+Float atan(Float x)
+
+Behaviour/Example:
+
+1. atan(NaN) returns -1.5707953267938966 since value for NaN is -999999.0)
+
+
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                             4.ceil() in Math
+
+Converts a number with fraction to a next whole number.
+
+
+Syntax:
+Float ceil(Float x)
+
+Behaviour/Example:
+
+1. ceil(NaN) returns -999999.0 since the value for NaN is -999999.0
+
+
+2. ceil(num), if num is less than zero but greater than -1.0, then the result is negative zero.
+
+ret = string[];
+ret2 = string[];
+if (MS_magnetSystemString=="[]"){
+	ret2[0] = "0.0";
+	return ret2;
+}else{
+
+	ConfigurationJson = jsonarray(MS_magnetSystemString);
+	arraySize = range(jsonarraysize(ConfigurationJson));
+	countno = jsonarraysize(ConfigurationJson);
+	
+
+	for each in arraySize{
+		localJson = jsonarrayget(ConfigurationJson, each);
+		localJsonObj = json(localJson);
+	
+		ret1 = jsonget(localJsonObj,"Price");
+		
+		ret3 = atof(ret1); 
+		ret4 = integer(ret3);
+		
+		
+		
+		ret3 = ceil(atof(ret1));
+	
+		append(ret,ret1);
+	}
+print ret;
+}
+return ret;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+starttime=getcurrenttimeinmillis();
+RECORDS_PER_PAGE = atoi(PROJ_REC_PER_PAGE);
+TOTAL_RECORDS = PROJ_TOTAL_OF_RECS;
+SELECTED_RECORDS_ARR = Boolean[];
+
+selected_rec_array_size = integer(ceil(PROJ_TOTAL_OF_RECS/RECORDS_PER_PAGE));
+
+indexes = range(selected_rec_array_size);
+for i in indexes
+{
+	element = false;
+	if("page"+string(i+1) == PROJ_PAGE_NUM_HIDDEN)
+	{
+		element = true;
+	}
+	append(SELECTED_RECORDS_ARR,element);
+}
+
+CURRENT_PAGE_STR = PROJ_PAGE_NUM_HIDDEN;
+INDEX_ATTRIBUTE = "PROJ_PAGE_NUM_HIDDEN";
+
+retStr = util.createPaginationHTMLForConfig(TOTAL_RECORDS, RECORDS_PER_PAGE, SELECTED_RECORDS_ARR, CURRENT_PAGE_STR, INDEX_ATTRIBUTE);
+endtime=getcurrenttimeinmillis();
+logtime(_BM_USER_LOGIN+"** Set Pagination HTML For Valve Projects",endtime-starttime);
+return retStr;
+
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+roundValueDigits = 1000;
+
+return string(round(ceil(atof(input)/roundValueDigits)*roundValueDigits,2));
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+returnSB = stringbuilder();
+startDate = strtodate(startDateStr_param,"MM/dd/yyyy", _system_user_time_zone);
+startDate = strtojavadate(startDateStr_param, "yyyy-MM-dd HH:mm:ss");
+startDate = strtojavadate(startDateStr_param, "MM/dd/yyyy", _system_user_time_zone);
+numOfdaysToAdd = 0;
+count = 2;
+endDate = "";
+newDate = "";
+
+if(isNumber(numOfdaysToAddStr_param)){
+	numOfdaysToAdd = atoi(numOfdaysToAddStr_param);
+	numOfDaysArr = range(integer(ceil(numOfdaysToAdd*1.5)) + 1);
+	remove(numOfDaysArr,0);//Want the array to start from 1
+	for each in numOfDaysArr{
+		newDate = datetostr(adddays(startDate,each), "MM/dd/yyyy", _system_user_time_zone);
+		newDate = datetostr(adddays(startDate,each), "MM/dd/yyyy", _system_user_time_zone);
+		if(isweekend(strtodate(newDate,"MM/dd/yyyy", _system_user_time_zone))){
+		if(isweekend(strtojavadate(newDate,"MM/dd/yyyy", _system_user_time_zone))){
+			continue;
+		}
+		elif(count <= numOfdaysToAdd){
+			count = count + 1;
+			endDate = newDate;
+		}
+		elif(count > numOfdaysToAdd){
+			break;
+		}
+	}
+}
+
+
+if(isNumber(numOfdaysToAddStr_param)){
+numOfdaysToAdd = atoi(numOfdaysToAddStr_param);
+newDate = datetostr(adddays(startDate,numOfdaysToAdd), "MM/dd/yyyy", _system_user_time_zone);
+}
+return newDate;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+result = json();
+
+if(inputJsonStr <> "" and not isnull(inputJsonStr))
+{
+	inputJson = json(inputJsonStr);
+	pageSize = noOfRecordsPerPage;
+	inputJsonKeys = jsonkeys(inputJson);
+	
+	print("inputJsonKeys");
+	print(inputJsonKeys);
+	overallSize = sizeofarray(inputJsonKeys);
+	
+	pageString = "page";
+	elementCount = 0;
+	
+	numberOfPages = ceil(fabs(overallSize) / pageSize);
+	
+	indexes = range(integer(numberOfPages));
+	
+	for index in indexes
+	{
+		
+		innerIndexes = range(pageSize);
+		innerJson = json();
+		for innerIndex in innerIndexes
+		{
+			if(elementCount < overallSize)
+			{
+				key = inputJsonKeys[elementCount];
+				jsonput(innerJson, key, jsonget(inputJson, key, "json"));
+				elementCount = elementCount + 1;
+			}
+		}
+		jsonput(result,"page"+string(index+1),innerJson);
+	}
+}
+
+return result;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+ret = string[];
+ret2 = string[];
+if (SS_shaftSealingString=="[]"){
+	ret2[0] = "0.0";
+	return ret2;
+}else{
+	ConfigurationJson = jsonarray(SS_shaftSealingString);
+	arraySize = range(jsonarraysize(ConfigurationJson));
+	countno = jsonarraysize(ConfigurationJson);
+	
+	print countno;
+	for each in arraySize{
+		localJson = jsonarrayget(ConfigurationJson, each);
+		localJsonObj = json(localJson);
+		print localJsonObj;
+		ret1 = jsonget(localJsonObj,"Price");
+		
+		ret3 = atof(ret1); 
+		ret4 = integer(ret3);
+		print ret1;
+		
+		
+		ret3 = ceil(atof(ret1));
+		print ret2;
+		append(ret,ret1);
+	}
+print ret;
+}
+return ret;
+
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+LatheODLookup=(ceil(FlangeLength_Mach/0.5)-1)/2;
+LatheODLookup=(ceil(FlangeOD_Mach*2)-1)/2;
+print LatheODLookup;
+data = "LatheRunFactor";
+data = data + "$$OD = " +string(LatheODLookup);
+select = String[]{"Factor"};
+
+result= util.fetchArrayResultByStringAndSelect(data, select);
+print result;
+if(sizeofarray(result)==0 or isnumber(result[0][0])==False){
+	return 10000000;
+}
+LatheRunFactor=atof(result[0][0]);
+if(GlandStyle_Mach=="-StyleA-"){
+	LatheStyleFactor=0.75;
+}else{
+	LatheStyleFactor=1;
+}
+LengthFactor=0.2;
+
+LatheRunTime=(LengthFactor*FlangeLength_Mach+LatheRunFactor*FlangeOD_Mach)*LatheStyleFactor;
+MatMult=1000;
+if(GlandMat_Mach=="-SS316-"){
+	MatMult=1;
+}elif(GlandMat_Mach=="-Alloy400-" or GlandMat_Mach=="-Alloy20-" or GlandMat_Mach=="-Duplex-" or GlandMat_Mach=="-SuperDuplexXX13-"){
+	MatMult=1.4;
+}elif(GlandMat_Mach=="-Alloy276-"){
+	MatMult=1.5;
+}
+
+return LatheRunTime*MatMult;
+
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                               5.cos() in Math
+															   
+Returns the trigonometric cosine of the number/angle.
+
+
+Syntax:
+Float cos(Float x)
+
+Behaviour/Example:
+
+1. cos(NaN) returns 0.21161995758460128, since value of NaN is -999999.0
+
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                               6.cosh() in Math
+															  
+Returns the hyperbolic cosine.
+
+
+Syntax:
+Float cosh(Float x)
+
+Behaviour/Example:
+
+1. cosh(NaN) returns infinity.
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                              7.exp() in Math
+															  
+Returns Euler's number e raised to the power of the number passed.
+
+
+Syntax:
+Float exp(Float x)
+
+Behaviour/Example:
+
+1. exp(NaN) returns 0.0
+
+Example: exp (1) returns 2.7182818284590455, which is Euler's number e
+
+coOrdinatesJson = json();
+outputJsonArray = jsonarray();
+VapourPressure = 0.0;
+inputJson = json(inputJsonStr);
+
+
+Vpc = jsonget(inputJson,"VPC","float");
+Vpa = jsonget(inputJson,"VPA","float");
+Vpb = jsonget(inputJson,"VPB","float");
+Tc = jsonget(inputJson,"TC","float");
+standard = jsonget(inputJson, "FluidDB", "string");
+minimumTemp = jsonget(inputJson, "TMin", "float");
+maximumTemp = jsonget(inputJson, "TC", "float");
+minimumTemp = integer(minimumTemp);
+maximumTemp = integer(maximumTemp);
+interval = (maximumTemp - minimumTemp+1);
+			
+temperatures = range(interval);
+			
+
+if(standard == "STANDARD" or standard == "CUSTOM")
+{
+	for temp in temperatures
+	{
+		dTempR = temp+minimumTemp;
+		print (minimumTemp + temp);
+		if(not isnull(Vpa) and not isnull(Vpb) and not isnull(Vpc))	
+		{
+			if (dTempR + Vpc == 0.0)
+			{
+				dTempR = dTempR + 1.0;
+			}
+			if (dTempR > Tc)
+			{
+				VapourPressure = 0.0; // GAS
+			}
+			else
+			{
+				print("block3");
+				step1 = round(Vpa, 4) - round(Vpb, 4) / (dTempR + Vpc);
+				VapourPressure = exp(step1);
+				if (VapourPressure < .00001)
+				{
+					VapourPressure = .00001; 
+				}
+			}
+			
+			jsonput(coOrdinatesJson,"x",dTempR);
+			jsonput(coOrdinatesJson,"y",VapourPressure);
+			jsonarrayappend(outputJsonArray, coOrdinatesJson);
+		}
+	}
+}
+return outputJsonArray;
+
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+inputJson = json(inputJsonStr);
+
+coOrdinatesJson = json();
+resultArray = jsonarray();
+
+if(inputJsonStr <> "" and not isnull(inputJsonStr))
+{
+	step1 = 0.0;
+	x = 0.0;
+	Tcr = jsonget(inputJson,"TC","float");
+	Tc = jsonget(inputJson,"TC","float");
+	Pcr = jsonget(inputJson,"PC","float");
+	Pc = jsonget(inputJson,"PC","float");
+
+	VapourPressure = 0.0;
+
+	Vpa = jsonget(inputJson,"VPA","float");
+	Vpb = jsonget(inputJson,"VPB","float");
+	Vpc = jsonget(inputJson,"VPC","float");
+	Vpd = jsonget(inputJson,"VPD","float");
+	units = jsonget(inputJson,"Units");
+
+	standard = jsonget(inputJson, "FluidDB", "string");
+
+	minimumTemp = jsonget(inputJson, "TMin", "float");
+	maximumTemp = jsonget(inputJson, "TC", "float");
+	minimumTemp = integer(minimumTemp);
+	maximumTemp = integer(maximumTemp);
+	interval = (maximumTemp - minimumTemp + 1);
+
+	temperatures = range(interval);
+
+	for temp in temperatures
+	{
+		dTempR = temp + minimumTemp;
+		
+		if(not isnull(units) and units <> "")
+		{
+			if(lower(units) == "metric")
+			{
+				Pcr = Pc / 14.5;
+				Tcr = Tc / 1.8;
+			}
+		}
+
+		if (dTempR > Tc)
+		{
+			VapourPressure = 0.0;  
+		}
+		else
+		{
+			x = (1.0 - (dTempR / Tcr));
+			if (x < 0)
+			{
+				VapourPressure = 0.0;
+			}
+			else
+			{
+				if (x == 1)
+				{
+					x = 0.98; //prevent divide by zero
+				}
+				else
+				{
+					step1 = ((round(Vpa,4) * x) + (round(Vpb,4) * pow(x, 1.5)) + (Vpc * pow(x, 3.0)) + (Vpd * pow(x, 6.0))) / (1.0 - x);
+					VapourPressure = (exp(step1)) * (Pcr);
+					
+					if (VapourPressure < 0.00001) 
+					{
+						VapourPressure = 0.00001;
+					} 
+				}
+			}
+			if(not isnull(units) and units <> "")
+			{
+				if(lower(units) == "metric")
+				{
+					 VapourPressure = util.vlv_ConvertPressureToPSIA(VapourPressure, "bar (a)", 0.0);
+				}
+			}
+		}
+		
+		jsonput(coOrdinatesJson, "x", dTempR);
+		jsonput(coOrdinatesJson, "y", VapourPressure);
+		
+		jsonarrayappend(resultArray, coOrdinatesJson);
+		
+
+	}
+
+}
+
+return resultArray;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+inputJson = json();
+outputJsonArray = jsonarray();
+coOrdinatesJson = json();
+
+if(inputJsonStr <> "" and not isnull(inputJsonStr))
+{
+	inputJson = json(inputJsonStr);
+	fluidName = jsonget(inputJson, "FluidName");
+	nistRecords = bmql("select * from NistFluidEquation where Fluid = $fluidName");
+	maxTemp = 0.0;
+	minTemp = 0.0;
+	
+	for each_rec in nistRecords
+	{
+		innerJson = json();
+		
+		jsonput(innerJson, "C1", get(each_rec,"C1"));
+		jsonput(innerJson, "E1", get(each_rec,"E1"));
+		jsonput(innerJson, "C2", get(each_rec,"C2"));
+		jsonput(innerJson, "E2", get(each_rec,"E2"));
+		jsonput(innerJson, "C3", get(each_rec,"C3"));
+		jsonput(innerJson, "E3", get(each_rec,"E3"));
+		jsonput(innerJson, "C4", get(each_rec,"C4"));
+		jsonput(innerJson, "E4", get(each_rec,"E4"));
+		jsonput(innerJson, "C5", get(each_rec,"C5"));
+		jsonput(innerJson, "E5", get(each_rec,"E5"));
+		jsonput(innerJson, "C6", get(each_rec,"C6"));
+		jsonput(innerJson, "E6", get(each_rec,"E6"));
+		criticalTemperature = atof(get(each_rec,"TC"));
+		criticalPressure = atof(get(each_rec,"PC"));
+		
+		minimumTemp = atof(get(each_rec,"TempLow"));
+		maximumTemp = atof(get(each_rec,"TempHigh"));
+		equation =  lower(get(each_rec,"Equation"));
+		
+		//print(equation);
+		
+		minimumTemp = integer(minimumTemp)+1;
+		maximumTemp = integer(maximumTemp)+1;
+		
+		interval = (maximumTemp - minimumTemp);
+		
+		temperatures = range(interval);
+		
+		terms = atoi(get(each_rec,"Terms"));
+		
+		constantsArray = float[];
+		exponentsArray = float[];
+		
+		indexes = range(terms);
+		for index in indexes
+		{
+			append(constantsArray,jsonget(innerJson,"C"+string(index+1),"float"));
+			append(exponentsArray,jsonget(innerJson,"E"+string(index+1),"float"));
+		}
+		
+		for temp in temperatures
+		{
+			temp = temp+minimumTemp;
+			
+			tempInKelvin = temp;
+			vapPresUom = "psi (a)";
+			
+			if(tempInKelvin >= minimumTemp and tempInKelvin <= maximumTemp)
+			{
+				result = "0.0";
+				if(equation == "antoine")
+				{
+						
+					computedValue=(constantsArray[0]-(constantsArray[1]/(tempInKelvin+constantsArray[2])));
+					pressureInBarA = pow(10,computedValue);
+						
+					pressureInPSIA = util.vlv_ConvertPressureToPSIA(pressureInBarA,"bar (a)",0.0);
+					result = string(pressureInPSIA);
+					
+				}
+				elif(equation == "lemmon" or equation == "cullimore" or equation == "herrig")
+				{
+					theta = (1 - (tempInKelvin/criticalTemperature));
+					multiplier = (criticalTemperature/tempInKelvin);
+						
+					endResult = 0.0;
+					counter = 0;
+						
+					for each_constant in constantsArray
+					{
+						endResult = endResult+(each_constant*pow(theta,exponentsArray[counter]));
+						counter = counter + 1;
+					}
+					
+					pressureinKiloPascal = exp(endResult * multiplier)*criticalPressure;
+					
+					pressureInPSIA = util.vlv_ConvertPressureToPSIA(pressureinKiloPascal,"kPa (a)",0.0);
+					result = string(pressureInPSIA);
+				}
+				temperatureInFahrenheit 	= util.vlv_GetConvertedTemperature(tempInKelvin, "K" , "F");
+				temperatureInRankineScale 	= util.vlv_GetConvertedTemperature(temperatureInFahrenheit, "F", "R");
+				jsonput(coOrdinatesJson,"x",temperatureInRankineScale);
+				jsonput(coOrdinatesJson,"y",result);
+				jsonarrayappend(outputJsonArray, coOrdinatesJson);
+			}
+		}
+		
+	}
+}
+
+return outputJsonArray;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                              8.fabs() in Math
+															  
+Returns the absolute value.
+
+
+Syntax:
+Float fabs(Float x)
+
+Behaviour/Example:
+
+1. fabs(NaN) returns 999999.0
+
+result = json();
+
+if(inputJsonStr <> "" and not isnull(inputJsonStr))
+{
+	inputJson = json(inputJsonStr);
+	pageSize = noOfRecordsPerPage;
+	inputJsonKeys = jsonkeys(inputJson);
+	
+	print("inputJsonKeys");
+	print(inputJsonKeys);
+	overallSize = sizeofarray(inputJsonKeys);
+	
+	pageString = "page";
+	elementCount = 0;
+	
+	numberOfPages = ceil(fabs(overallSize) / pageSize);
+	
+	indexes = range(integer(numberOfPages));
+	
+	for index in indexes
+	{
+		
+		innerIndexes = range(pageSize);
+		innerJson = json();
+		for innerIndex in innerIndexes
+		{
+			if(elementCount < overallSize)
+			{
+				key = inputJsonKeys[elementCount];
+				jsonput(innerJson, key, jsonget(inputJson, key, "json"));
+				elementCount = elementCount + 1;
+			}
+		}
+		jsonput(result,"page"+string(index+1),innerJson);
+	}
+}
+
+return result;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+maxDepth = 50;
+if (containsKey(extraParams, "maxDepthDelta")) {
+   maxDepth = get(extraParams, "maxDepthDelta", "integer");
+}
+
+parentDocNumberMap = get(quoteData, "parentDocNumberMap", "dict<string>");
+rollupDeltaPriceMap = get(quoteData, "rollupDeltaPriceMap", "dict<anytype>");
+deltaPriceMap = get(quoteData, "deltaPriceMap", "dict<anytype>");
+
+its = range(integer(maxDepth));
+
+v__parent_doc_number = get(lineDict, "_parent_doc_number", "string");
+v__document_number = get(lineDict, "_document_number", "string");
+v_oRCL_ABO_ActionCode_l = get(lineDict, "oRCL_ABO_ActionCode_l", "string");
+
+    if ((v__parent_doc_number == "" AND v_oRCL_ABO_ActionCode_l <> "ADD" AND v_oRCL_ABO_ActionCode_l <> "")
+        OR containskey(parentDocNumberMap, v__parent_doc_number)) {
+        put(parentDocNumberMap, v__document_number, v__parent_doc_number);
+        if (v__parent_doc_number == "") {
+            put(rollupDeltaPriceMap, v__document_number, get(lineDict, "_rollup_delta_price", "float"));
+        }
+        v__delta_price = get(lineDict, "_delta_price", "float");
+        deltaPrice = get(lineDict, "netAmount_l", "float") - get(lineDict, "_prior_price", "float");
+        deltaChange = deltaPrice - v__delta_price;
+        
+        if (fabs(deltaChange) > 0.00001 or fabs(v__delta_price) < 0.00001) {
+            put(deltaPriceMap, v__document_number, deltaPrice);
+            str = str + v__document_number + "~_delta_price~" + string(deltaPrice) + "|";  
+        }
+       
+        if (fabs(deltaChange) > 0.00001) {
+            
+            docNumber = v__document_number;
+            for it in its {
+                parentDocNumber = get(parentDocNumberMap, docNumber);
+                if (parentDocNumber == "" or isnull(parentDocNumber)) {
+                    break;  
+                }
+                docNumber= parentDocNumber;
+            } 
+           
+            if (containskey(rollupDeltaPriceMap, docNumber)) {
+                price = deltaChange + get(rollupDeltaPriceMap, docNumber, "float");
+                put(rollupDeltaPriceMap, docNumber, price);
+            }
+        }
+    } end if (fabs(deltaChange) > 0.00001)
+  
+
+return "";
+
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+maxDepth = 50;
+if (containsKey(extraParams, "maxDepthDelta")) {
+   maxDepth = get(extraParams, "maxDepthDelta", "integer");
+}
+
+parentDocNumberMap = get(quoteData, "parentDocNumberMap", "dict<string>");
+rollupDeltaPriceMap = get(quoteData, "rollupDeltaPriceMap", "dict<anytype>");
+deltaPriceMap = get(quoteData, "deltaPriceMap", "dict<anytype>");
+
+its = range(integer(maxDepth));
+
+v__parent_doc_number = get(lineDict, "_parent_doc_number", "string");
+v__document_number = get(lineDict, "_document_number", "string");
+v_oRCL_ABO_ActionCode_l = get(lineDict, "oRCL_ABO_ActionCode_l", "string");
+
+    if ((v__parent_doc_number == "" AND v_oRCL_ABO_ActionCode_l <> "ADD" AND v_oRCL_ABO_ActionCode_l <> "")
+        OR containskey(parentDocNumberMap, v__parent_doc_number)) {
+        put(parentDocNumberMap, v__document_number, v__parent_doc_number);
+        if (v__parent_doc_number == "") {
+            put(rollupDeltaPriceMap, v__document_number, get(lineDict, "_rollup_delta_price", "float"));
+        }
+        v__delta_price = get(lineDict, "_delta_price", "float");
+        deltaPrice = get(lineDict, "netAmount_l", "float") - get(lineDict, "_prior_price", "float");
+        deltaChange = deltaPrice - v__delta_price;
+       
+        if (fabs(deltaChange) > 0.00001 or fabs(v__delta_price) < 0.00001) {
+            put(deltaPriceMap, v__document_number, deltaPrice);
+            str = str + v__document_number + "~_delta_price~" + string(deltaPrice) + "|";  
+        }
+      
+        if (fabs(deltaChange) > 0.00001) {
+            
+            docNumber = v__document_number;
+            for it in its {
+                parentDocNumber = get(parentDocNumberMap, docNumber);
+                if (parentDocNumber == "" or isnull(parentDocNumber)) {
+                    break;  
+                }
+                docNumber= parentDocNumber;
+            } 
+            
+            if (containskey(rollupDeltaPriceMap, docNumber)) {
+                price = deltaChange + get(rollupDeltaPriceMap, docNumber, "float");
+                put(rollupDeltaPriceMap, docNumber, price);
+            }
+        }
+    } end if (fabs(deltaChange) > 0.00001)
+  
+
+return "";
+
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+data = "GasPac_CMP";
+if(LengthUnits == "in-"){
+	data = data + "$$Shaftdiameter_inch LIKE " +maxShaftDiameterInches;
+}elif(LengthUnits=="mm-"){
+	data = data + "$$Shaftdiameter_mm LIKE " +maxShaftDiameterMM;
+}
+if(sealModel == "-TurboPac-"){
+	data = data + "$$GasPac_T LIKE " +"TurboPac";
+}
+select2 = String[]{"KZ"};
+
+result= util.fetchArrayResultByStringAndSelect(data, select2);
+
+select=String[]{result[0][0]};
+
+return select[0];
+
+data = "GasPac_CMP";
+recordSet = recordset();
+
+shaftDiameterInchArr=string[];
+shaftDiameterMMArr=string[];
+
+recordSet = BMQL("select Shaftdiameter_inch,Shaftdiameter_mm  from GasPac_CMP");
+for eachRec in recordSet{
+shaftDiameterInch = get(eachRec,"Shaftdiameter_inch");
+shaftDiameterMM = get(eachRec,"Shaftdiameter_mm");
+append(shaftDiameterInchArr,shaftDiameterInch);
+append(shaftDiameterMMArr,(shaftDiameterMM));
+}
+if(LengthUnits == "in-"){
+	
+    closest_value = atof(shaftDiameterInchArr[0]);
+    minDifference =fabs(maxShaftDiameterInches_CMP -closest_value);
+}elif(LengthUnits=="mm-"){
+
+    closest_value =atoi(shaftDiameterMMArr[0]);
+    minDifference =fabs(maxShaftDiameterMM_CMP - closest_value);
+}
+
+
+for each in recordSet{
+    if(LengthUnits == "in-"){
+        shaftVal = get(each,"Shaftdiameter_inch");
+        difference = fabs((maxShaftDiameterInches_CMP) - atof(shaftVal));
+       
+	    if(difference < minDifference){
+	        minDifference = difference;       
+	        closest_value =atof(shaftVal);         
+	    }
+    }elif(LengthUnits=="mm-"){
+	    if(get(each,"Shaftdiameter_mm") <> "" AND NOT ISNULL(get(each,"Shaftdiameter_mm"))){
+	        shaftVal =(get(each,"Shaftdiameter_mm"));
+	        difference = fabs((maxShaftDiameterMM_CMP) -atoi(shaftVal));
+	       
+		    if(difference < minDifference){
+		        minDifference = difference;       	      
+		        closest_value =atoi(shaftVal);
+		    }
+	    	}
+	} 
+}
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                                   9.fmod() in Math
+															
+Returns remainder after division.
+
+
+Syntax:
+Float fmod(Float x, Float y)
+
+Behaviour/Example:
+
+1. fmod(0,0) returns NaN
+
+2. fmod(NaN, 0) returns NaN
+
+3. fmod(0, NaN) returns 0.0
+
+if(LengthUnits=="in-"){
+	decimalloc=find(string(customBoreSize_bg_ecpq),".");
+	TestString=substring(string(customBoreSize_bg_ecpq),decimalloc+1,10);
+	print TestString;
+	if(len(testString)>3){
+		return true;
+	}
+	return false;
+}
+elif(LengthUnits=="mm-"){
+	if(fmod(customBoreSize_bg_ecpq,1)<>0){
+		return true;
+	}
+	return false;
+}
+
+return false;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+ret = false;
+
+res =requiredStemExtension_VALB;
+divBy=6.0;
+
+results =fmod(res, divBy);
+
+print results;
+
+if ((results<>0) AND (siteCode_AP=="SSP") AND (stemExtension_PF==true) AND (lengthUnits_AP=="inches") AND ((res >=60) OR (res <=114)))
+{
+ret=true;
+}
+else
+{
+ret=false;
+}
+return ret;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+if(sealModel=="BearingGardII-"){
+	return false;
+}
+
+if(LengthUnits=="in-"){
+	decimalloc=find(string(ShaftSizeInput),".");
+	TestString=substring(string(ShaftSizeInput),decimalloc+1,10);
+	print TestString;
+	if(len(testString)>3){
+		return true;
+	}
+	if(sealModel=="-NewBearingGard-" and (ShaftSizeInput>8 or ShaftSizeInput<0.625)){
+		return true;
+	}
+	if((sealModel=="-SteamTurbineBearingGard-" or sealModel=="-BearingGardElectricalGround-") and (ShaftSizeInput>6 or ShaftSizeInput<0.875)){
+		return true;
+	}
+	return false;
+}elif(LengthUnits=="mm-"){
+	if(fmod(ShaftSizeInput,1)<>0){
+		return true;
+	}
+	if(sealModel=="-NewBearingGard-" and (ShaftSizeInput>203.2 or ShaftSizeInput<23)){
+		return true;
+	}
+	if((sealModel=="-SteamTurbineBearingGard-" or sealModel=="-BearingGardElectricalGround-") and (ShaftSizeInput>152 or ShaftSizeInput<23)){
+		return true;
+	}
+	return false;
+}
+
+return false;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+ret="";
+
+ret=ret + "<table cellspacing='0' cellpadding='0' border='1'><tbody>";
+ret=ret+"<tr><td><span style='font-weight: bold;'>  Code    </span></td>";
+ret=ret+"<td align='center'><span style='font-weight: bold;'>Impeller Body</span><br /></td>";
+ret=ret+"<td align='center'><span style='font-weight: bold;'>Casing Casting / Lining</span><br /></td>";
+ret=ret+"<td align='center'><span style='font-weight: bold;'>Casing Drain</span><br /></td>";
+ret=ret+"<td align='center'><span style='font-weight: bold;'>Retaining Rings</span><br /></td>";
+ret=ret+"<td align='center'><span style='font-weight: bold;'>Containment Shell Lining / Composite</span><br /></td>";
+ret=ret+"<td align='center'><span style='font-weight: bold;'>Impeller Torque</span><br /></td></tr>";
+
+
+
+ModelTable=string[][]{	
+	{"0","CF-ETFE","D.I./ETFE","Yes","CF-ETFE","CF-ETFE/Aramid","Standard"},
+	{"1","CF-ETFE","D.I./ETFE","No","CF-ETFE","CF-ETFE/Aramid","Standard"},
+	{"2","CF-ETFE","D.I./Unfilled PFA","No","CF-ETFE","CF-ETFE/Aramid","Standard"},
+	{"3","CF-ETFE","D.I./Unfilled PFA","Yes","CF-ETFE","CF-ETFE/Aramid","Standard"},
+	{"4","CF-ETFE","D.I./ETFE","Yes","CF-ETFE","CF-ETFE/Aramid","Ultra"},
+	{"5","CF-ETFE","D.I./ETFE","No","CF-ETFE","CF-ETFE/Aramid","Ultra"},
+	{"F","GF-ETFE","D.I./ETFE","Yes","GF-ETFE","GF-ETFE/Aramid","Standard"},
+	{"G","GF-ETFE","D.I./ETFE","No","GF-ETFE","GF-ETFE/Aramid","Standard"},
+	{"6","CF-ETFE","316SS Unlined","No","CF-ETFE","CF-ETFE/Aramid","Standard"},
+	{"7","CF-ETFE","316SS Unlined","1/4 inch NPT","CF-ETFE","CF-ETFE/Aramid","Standard"},
+	{"T","CF-ETFE","D.I./ETFE ‡","Yes","CF-ETFE","CF-ETFE/Aramid","Standard"},
+	{"R","CF-ETFE¥","D.I./ETFE","Yes","CF-ETFE","CF-ETFE/Aramid","Standard"},
+	{"X","CF-ETFE£","D.I./ETFE","Yes","CF-ETFE","CF-ETFE/Aramid","Standard"}
+
+};
+counter=0;
+
+for row in ModelTable{	
+	if(row[0]=="" or isnull(row[0])){
+		continue;
+	}
+	ret=ret+"<tr";
+	if(fmod(counter,2)==0){
+		ret=ret+" BGCOLOR='#CCCC99'";
+	}
+	counter=counter+1;
+	ret=ret+">";
+	for value in row{
+		ret=ret+"<td align='center'>"+value+"</td>";
+	}
+	ret=ret+"</tr>";
+}
+
+ret=ret +"</tbody></table>";
+
+return ret;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                                        10.hypot() in Math
+													 
+Returns sqrt(x2 +y2) without intermediate overflow or underflow.
+
+
+Syntax:
+Float hypot(Float x, Float y)
+
+Behaviour/Example:
+
+1. hypot (jNAN, jNAN) returns NaN.
+
+2. hypot (NAN, NAN) returns 1414212.1481595326
+
+3. Negative numbers can be passed as parameters to this function. For example, hypot (-3, -4) returns 5.0
+
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                                       11.integer() in Math
+												   
+Returns the integer part of the number.
+
+
+Syntax:
+Integer integer(Float x)
+
+Behaviour/Example:
+
+1. integer (NAN) returns -999999
+
+integer (jNAN) returns 0
+
+ret = string[];
+ret2 = string[];
+if (MS_magnetSystemString=="[]"){
+	ret2[0] = "0.0";
+	return ret2;
+}else{
+
+	ConfigurationJson = jsonarray(MS_magnetSystemString);
+	arraySize = range(jsonarraysize(ConfigurationJson));
+	countno = jsonarraysize(ConfigurationJson);
+	
+	print countno;
+	for each in arraySize{
+		localJson = jsonarrayget(ConfigurationJson, each);
+		localJsonObj = json(localJson);
+		print localJsonObj;
+		ret1 = jsonget(localJsonObj,"Price");
+		
+		ret3 = atof(ret1); 
+		ret4 = integer(ret3);
+		print ret1;
+		
+		
+		ret3 = ceil(atof(ret1));
+		print ret2;
+		append(ret,ret1);
+	}
+print ret;
+}
+return ret;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+ret = "";
+diameterRounded = string(integer(atof(shaftDiameterMotor_pl)));
+
+shaftDiameterRes = BMQL("select Code from MotorIDForPIC where Type = 'Shaft' AND Diameter = $diameterRounded");
+for each in shaftDiameterRes{
+	ret = get(each,"Code");
+}
+
+return ret;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retArr = String[];
+
+for leadTime in leadTime_containmentShellProbeArray_PF {
+	if (NOT(isnull(leadTime)) AND leadTime <> "" AND isnumber(leadTime)) {
+		append(retArr, string(integer(atof(leadTime) / 5)));
+	}
+	else {
+		append(retArr, "LT Weeks Not Found.");
+	}
+}
+
+return retArr;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+leadTimeWeeksArr = string[];
+
+for leadTime in leadTime_Bearing_Vibration{
+	if (NOT(isnull(leadTime)) AND leadTime <> "" AND isnumber(leadTime)) {
+		append(leadTimeWeeksArr , string(integer(atof(leadTime) / 5)));
+	}
+	else {
+		append(leadTimeWeeksArr, "LT Weeks Not Found.");
+	}
+}
+
+return leadTimeWeeksArr;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Quantityarr = string[];
+retStr = string[];
+JSON_OBJ_STRING = whereUsedJsonArraysetData;
+JSON_GET_KEY = "WhereUsedArrayData";
+NEXT_COUNT = currentPage_whereUsed_FBOM;
+RECORDS_PER_PAGE = atoi(rECORDSPERPAGE_WhereUsed_FBOM);
+ATTRIBUTE_NAME = "ComponentQuantity";
+ATTRIBUTE_TYPE = "string";
+
+Quantityarr= util.getConfigArrayRecordsFromJSON(JSON_OBJ_STRING, JSON_GET_KEY, NEXT_COUNT, RECORDS_PER_PAGE, ATTRIBUTE_NAME, ATTRIBUTE_TYPE);
+print Quantityarr;
+
+for qty in Quantityarr{
+
+	append(retStr,string(integer(atof(qty))));
+
+}
+
+return retStr ;
+
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+minTemp = -20;
+maxTemp = 120;
+
+if(temperatureUnits_AP <> "C"){
+	minTemp = util.convertTempUnits("C", temperatureUnits_AP, minTemp);
+	maxTemp = util.convertTempUnits("C", temperatureUnits_AP, maxTemp);
+}
+
+ambientTempRange = string[];
+uomLabel = util.getUnitLabel("TE", temperatureUnits_AP, "");
+Str=gearBoxString_VALB;
+strSplit=split(Str,"@@");
+
+for index in strSplit
+{
+	rangeStr = string(integer(minTemp)) + uomLabel + " to " + string(integer(maxTemp)) + uomLabel;
+	append(ambientTempRange, rangeStr);
+}
+
+return ambientTempRange;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+counter=round(recordCount/1000,1)+1;
+print counter;
+arrayVar=range(integer(counter));
+updatedRecords=0;
+errorMsg="";
+print counter;
+print arrayVar;
+for each in arrayVar{
+	results =bmql("UPDATE BU_ITEM_DETAILS SET STATUS='Inactive' WHERE STATUS='Active' and SHIP_FROM='ALK' and SITE_CODE='8358' and SOURCESYSTEM='ORASTAR' and PARTNUMBER='5011710120'");
+	print results ;
+	for result in results 
+	{
+		update_count_integer = get(result, "records_updated");
+		records_error_string = get(result, "records_error");
+		updatedRecords=updatedRecords+atoi(update_count_integer);
+		errorMsg=errorMsg+"$$"+records_error_string ;
+	}
+}
+return "TotalRecordsUpdated:"+string(updatedRecords)+" - Error:"+errorMsg;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                             12.ln() in Math
+																		
+Returns the natural logarithm (base e) of the number.
+
+
+Syntax:
+Float ln(Float x)
+
+Behaviour/Example:
+
+1. ln(NaN) returns NaN.
+
+2. ln(0) or ln(-0) is Negative infinity.
+
+3. ln(infinity) is infinity.
+
+VapourPressure = 0.0;
+inputJson = json(inputJsonStr);
+resultArray = jsonarray();
+
+Tc = jsonget(inputJson,"TC","float");
+
+Vpa = jsonget(inputJson,"VPA","float");
+Vpb = jsonget(inputJson,"VPB","float");
+Vpc = jsonget(inputJson,"VPC","float");
+Vpd = jsonget(inputJson,"VPD","float");
+
+standard = jsonget(inputJson, "FluidDB", "string");
+
+minimumTemp = jsonget(inputJson, "TMin", "float");
+maximumTemp = jsonget(inputJson, "TC", "float");
+minimumTemp = integer(minimumTemp);
+maximumTemp = integer(maximumTemp);
+interval = (maximumTemp - minimumTemp + 1);
+
+temperatures = range(interval);
+
+
+for temp in temperatures
+{
+	coOrdinatesJson = json();
+	dTempR = minimumTemp + temp;
+	if (dTempR == 0.0) 
+	{
+		dTempR = 1.0;
+		
+	}
+	if (dTempR > Tc) 
+	{
+		VapourPressure = 0.0;
+		
+	}
+	else
+	{
+		A = Vpd / (dTempR * dTempR);
+		B = (round(Vpa, 4) - (round(Vpb, 4) / dTempR)) + (Vpc * ln(dTempR));
+		start = .0005;
+		VapourPressure = start;
+		maximumValue = start + 2000;
+		step = 0.05;
+		
+		
+		
+		vapourPressureSampleToCheck = float[][];
+		rowsLimit = 5000;
+		columnsLimit = 9;
+		rowIndexes = range(rowsLimit);
+		colIndexes = range(columnsLimit);
+		
+		for i in rowIndexes
+		{
+			for j in colIndexes
+			{
+				VapourPressure = VapourPressure + 0.05;
+				vapourPressureSampleToCheck[i][j] = VapourPressure;
+			}
+		}
+		VapourPressure = 0.0;
+		for i in rowIndexes 
+		{
+			vapourPressureFound = false;
+			for j in colIndexes
+			{
+				if ((ln(vapourPressureSampleToCheck[i][j]) - (A * vapourPressureSampleToCheck[i][j])) > B)
+				{
+					VapourPressure = vapourPressureSampleToCheck[i][j];
+					vapourPressureFound = true;
+					break;
+				}
+			}
+			if(vapourPressureFound)
+			{
+				break;
+			}
+		}
+		
+		if (VapourPressure < .00001) 
+		{
+			
+			VapourPressure = .00001;
+		}
+	}
+	jsonput(coOrdinatesJson, "x", dTempR);
+	jsonput(coOrdinatesJson, "y", VapourPressure);
+	jsonarrayappend(resultArray,coOrdinatesJson);
+}
+
+return resultArray;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+VaporPressureJson = json();
+VaporPressurePsia = json(); 
+inputJson = json(inputJsonStr);
+ExistCondition = jsonget(inputJson, "ExistCondition", "json");
+
+Tc = jsonpathgetsingle(inputJson,"$.SELECTED_FLUIDS_DETAILS.FLUID1.TC","float",0.0);
+units = jsonpathgetsingle(inputJson,"$.SELECTED_FLUIDS_DETAILS.FLUID1.Units","string","");
+
+Vpa = jsonpathgetsingle(inputJson,"$.SELECTED_FLUIDS_DETAILS.FLUID1.VPA","float",0.0);
+Vpb = jsonpathgetsingle(inputJson,"$.SELECTED_FLUIDS_DETAILS.FLUID1.VPB","float",0.0);
+Vpc = jsonpathgetsingle(inputJson,"$.SELECTED_FLUIDS_DETAILS.FLUID1.VPC","float",0.0);
+Vpd = jsonpathgetsingle(inputJson,"$.SELECTED_FLUIDS_DETAILS.FLUID1.VPD","float",0.0);
+fluidName = jsonpathgetsingle(inputJson,"$.SELECTED_FLUIDS_DETAILS.FLUID1.FluidName","string","");
+
+displayVapPressUOM = jsonpathgetsingle(inputJson,"$.SIZING_GRID_JSON.GRID_DATA_INPUTS.GRID_VAP_PRES_UOM", "string", "");
+
+gageAdj = jsonpathgetsingle(inputJson,"$.SIZING_GRID_JSON.GRID_DATA_INPUTS.PROJ_GAGE_PRESS_ADJ", "float", 0.0);
+gageAdjUOM = jsonpathgetsingle(inputJson,"$.SIZING_GRID_JSON.GRID_DATA_INPUTS.PROJ_GAGE_PRES_AD_UOM", "string", "");
+
+if(gageAdjUOM <> "psi")
+{
+	gageAdj  = util.vlv_ConvertPressureToPSIA(gageAdj, gageAdjUOM , 0.0);
+}
+
+OtherCondition = jsonget(inputJson, "OtherCondition", "json");
+otherConditionKeys = jsonkeys(OtherCondition);
+if(sizeofarray(otherConditionKeys) > 0)
+{
+	VaporPressureJson = jsonpathgetsingle(inputJson, "$.SIZING_GRID_JSON.GRID_DATA_INPUTS.VaporPressure", "json");
+	for each_condition in otherConditionKeys
+	{
+		vpInput = jsonget(VaporPressureJson, each_condition, "float");
+		jsonput(VaporPressurePsia,each_condition,vpInput);
+		VapourPressureinPsia = vpInput;
+		if(displayVapPressUOM <> "psi (a)")
+		{
+			VapourPressureinPsia = util.vlv_ConvertPressureToPSIA(vpInput, displayVapPressUOM, gageAdj);
+		}
+		jsonput(VaporPressurePsia, each_condition, VapourPressureinPsia);
+	}
+}
+
+EmptyCondition = jsonget(inputJson, "EmptyCondition", "json");
+conditions = jsonkeys(EmptyCondition);
+for cond in conditions
+{
+	jsonput(VaporPressureJson, cond, "");
+}
+
+conditions = jsonkeys(ExistCondition);
+for each_condition in conditions
+{
+	VapourPressure = 0.0;
+	tempInNumerics = jsonpathgetsingle(inputJson,"$.SIZING_GRID_JSON.GRID_DATA_INPUTS.TEMPERATURE_COND."+each_condition,"float",0.0);
+	tempInRankine = 0.0;
+	oldUnit = jsonpathgetsingle(inputJson,"$.SIZING_GRID_JSON.GRID_DATA_INPUTS.GRID_TEMP_UOM","string","");
+	if(oldUnit <> "R")
+	{
+		tempInFahrenHeit =  util.vlv_GetConvertedTemperature(tempInNumerics, oldUnit, "F");
+		tempInRankine = util.vlv_GetConvertedTemperature(tempInFahrenHeit, "F", "R");
+	}
+	dTempR = tempInRankine;
+	
+	if(lower(units) <> "imperial")
+	{
+		TcInF = util.vlv_GetConvertedTemperature(Tc, "K", "F");
+		Tc = util.vlv_GetConvertedTemperature(Tc, "F", "R");
+	}
+
+	if (dTempR == 0.0) 
+	{
+		dTempR = 1.0;
+	}
+	if (dTempR > Tc or lower(fluidName) == "hydrogen chloride") 
+	{
+		VapourPressure = 0.0;
+	}
+	else
+	{
+		A = Vpd / (dTempR * dTempR);
+		B = (round(Vpa, 4) - (round(Vpb, 4) / dTempR)) + (Vpc * ln(dTempR));
+		start = .0005;
+		VapourPressure = start;
+		maximumValue = start + 2000;
+		step = 0.05;
+					
+		vapourPressureSampleToCheck = float[][];
+		rowsLimit = 5000;
+		columnsLimit = 9;
+		rowIndexes = range(rowsLimit);
+		colIndexes = range(columnsLimit);
+		
+		for i in rowIndexes
+		{
+			for j in colIndexes
+			{
+				VapourPressure = VapourPressure + 0.05;
+				vapourPressureSampleToCheck[i][j] = VapourPressure;
+			}
+		}
+		
+		VapourPressure = 0.0;
+		for i in rowIndexes 
+		{
+			vapourPressureFound = false;
+			for j in colIndexes
+			{
+				if ((ln(vapourPressureSampleToCheck[i][j]) - (A * vapourPressureSampleToCheck[i][j])) > B)
+				{
+					VapourPressure = vapourPressureSampleToCheck[i][j];
+					vapourPressureFound = true;
+					break;
+				}
+			}
+			if(vapourPressureFound)
+			{
+				break;
+			}
+		}
+		
+		if (VapourPressure < .00001) 
+		{
+			
+			VapourPressure = .00001;
+		}
+	}
+	jsonput(VaporPressurePsia, each_condition, VapourPressure);
+	if(displayVapPressUOM <> "psi (a)")
+	{
+		VapourPressure = util.vlv_ConvertPressureFromPSIA(VapourPressure, displayVapPressUOM, gageAdj);
+	}
+	
+	jsonput(VaporPressureJson, each_condition, VapourPressure);
+}
+
+jsonput(inputJson, "VaporPressure", VaporPressureJson);
+jsonput(inputJson, "VaporPressurePsia", VaporPressurePsia);
+return inputJson;
+
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                            13.log() in Math
+													
+Returns the base 10 logarithm of the number.
+
+
+Syntax:
+Float log(Float x)
+
+Behaviour/Example:
+
+1. log(NaN) returns NaN in 8.0.0.
+
+2. log(0) or log(-0) is Negative infinity.
+
+3. log(infinity) is infinity.
+
+if (Rev >= 10.0 and (Ci_3 / (sizmm * sizmm) >= 0.016))
+							{
+								FR1_lv2 = 0.0;
+								FL_lv2 = 0.98;
+								Ci_lv2 = Ci_3;
+								sizmm_lv2 = jsonget(SizeAndDiameterJson, maxTrimSize, "float") * 25.4;
+								cid_lv2 = (Ci_lv2 * Ci_lv2) / (sizmm_lv2 * sizmm_lv2 * sizmm_lv2 * sizmm_lv2);
+								n1_lv2 = 0.00214 / cid_lv2;
+								Rev_lv2 = Rev;
+								temp1_lv2 = 0.33 * (sqrt(FL_lv2) / pow(n1_lv2, 0.25));
+								temp2_lv2 = log(Rev / 10000.0);
+								FR1_lv2 = 1.0 + (temp1 * temp2);
+								
+								FR2_lv2 = 0.0;
+								FL2_lv2 = 0.98;
+								n2_lv2 = n1_lv2;
+								Rev2_lv2 = Rev;
+								//endregion Variables declaration/Initialization
+
+								//region FR Calculation
+								FR2_lv2 = (0.026 / FL2_lv2) * sqrt(n2_lv2 * Rev2_lv2);
+								if (FR2_lv2 > 1.0)
+								{
+									FR2_lv2 = 1.0;
+								}
+								
+								Fr1 = FR1_lv2;
+								Fr2 = FR2_lv2;
+								if (Fr1 < Fr2)
+								{
+									Fr = Fr1;
+								}
+								else
+								{
+									Fr = Fr2;
+								}
+							}
+
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+inputJson = json(inputJsonStr);
+if(
+	jsonpathcheck(inputJson,"$.TrimSelected") 
+	and jsonpathcheck(inputJson,"$.LiquidNoiseCalculationConditions") 
+	and jsonpathcheck(inputJson,"$.SelectedValveSize")
+	and jsonpathcheck(inputJson,"$.mdot")
+	and jsonpathcheck(inputJson,"$.dpa")
+   )
+{
+	conditions =  jsonkeys(jsonget(inputJson,"LiquidNoiseCalculationConditions","json"));
+	Flashing = jsonget(inputJson, "Flashing", "json");
+	flashingErrors = jsonkeys(Flashing);
+	
+	P1P2Errors = jsonpathgetsingle(inputJson, "P1P2Errors", "json");
+	p1p2ErrorConditions = jsonkeys(P1P2Errors);
+	
+	mdot = jsonget(inputJson,"mdot", "json");
+	dpa = jsonget(inputJson,"dpa", "json");
+	density_metric = jsonget(inputJson,"Density", "json");
+	lwi_nocav = json();
+	for cond in conditions
+	{
+		if(findinarray(p1p2ErrorConditions, cond) == -1 and findinarray(flashingErrors, cond) == -1)
+		{
+			Lwi = 0.0;
+			Nf = 0.000000010;
+			Flow = jsonget(mdot,cond,"float");
+			Deltap = jsonget(dpa,cond,"float");               
+		        Density = jsonget(density_metric,cond,"float");                        
+		        TempLwiNoCav = (10.0 * log(Deltap)) - (10.0 * log(Density));
+		        Lwi = 120.0 + (10.0 * log(Nf)) + (10.0 * log(Flow)) + TempLwiNoCav;
+		        jsonput(lwi_nocav,cond, Lwi);
+		}
+	}
+        
+	jsonput(inputJson,"lwi_nocav",lwi_nocav);
+}
+return inputJson;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+inputJson = json(inputJsonStr);
+if(
+	jsonpathcheck(inputJson,"$.TrimSelected") 
+	and jsonpathcheck(inputJson,"$.LiquidNoiseCalculationConditions") 
+	and jsonpathcheck(inputJson,"$.SelectedValveSize")
+	and jsonpathcheck(inputJson,"$.xf")
+	and jsonpathcheck(inputJson,"$.xfz")
+   )
+{
+	conditions =  jsonkeys(jsonget(inputJson,"LiquidNoiseCalculationConditions","json"));
+	xfJson = jsonget(inputJson,"xf", "json");
+	xfzJson = jsonget(inputJson,"xfz", "json");
+	
+	lwi_cav = json();
+	
+	
+	for cond in conditions
+	{
+		Lwi = 0.0;
+		Xf = jsonget(xfJson,cond,"float");       
+		Xfz = jsonget(xfzJson,cond,"float");
+		
+		if (Xf >= Xfz) 
+		{
+			if (Xf == 1)
+			{
+				Xf = 0.99;
+			}
+			Temp = pow(Xfz, 0.0625);
+			Temp2 = pow(Xf, Xfz);
+			Temp3 = pow((1.0 - Xf), 0.80);
+			Temp4 = (1.0 - Xfz) / (1.0 - Xf);
+			
+			Lwi = (180.0 * (Temp / Temp2) * Temp3 * log(Temp4));
+			
+		}
+		else
+		{
+			Lwi = 0.0;
+		}
+		
+        jsonput(lwi_cav,cond, Lwi);
+	}
+	jsonput(inputJson,"lwi_cav",lwi_cav);
+}
+return inputJson;
+
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                               14.pow() in Math
+
+Returns the value of the first argument raised to the power of the second argument.
+
+
+Syntax:
+Float pow(Float x, Float y)
+
+Behaviour/Example:
+
+1. pow(0,NaN) is infinity.
+
+pressureDrop  =0.0;
+
+if(wCH_EDW >= flowRate_EDW){
+print "Yes";
+pressureDrop = (1/density_EDW)*pow((flowRate_EDW/(63.3*fP_EDW*cvpctx_EDW)),2);
+
+}elif(wCH_EDW < flowRate_EDW){
+print "No";
+pressureDrop  =0.0;
+}
+
+
+return round(pressureDrop,2);
+
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+DynamicTorque = 0.0;
+DN = 0.0;
+Do=sealMajorAxis_PF;
+VS = substring(valveSize_PF,3); 
+DN = atof(VS);
+DeltaP = pressureDropForDTAt75DeltaP_PF;
+Ct = dynamicFactorAt75Ct_PF;
+
+DynamicTorque = (pow(DN,3))*DeltaP*Ct;
+return DynamicTorque ;
+
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+estWeight = 0.0;
+density = 0.0;
+if(castingMaterial_PL == ""){
+	density = 1.0;
+}
+impLen = impellerLength_PL;
+impDia = impellerDiameterMax_PL;
+multFactor = 0.0;
+
+if(suction_PL == "146"){
+	multFactor = 0.5;
+}
+elif(suction_PL == "147"){
+	multFactor = 0.25;
+}
+
+density_RecSet = bmql("select DENSITY from ABT_MassDensity D INNER JOIN ABT_LOV L ON D.DISPLAY_VALUE = L.DISPLAY_VALUE where L.SEQUENCE_ID = $castingMaterial_PL");
+for each in density_RecSet{
+	if(NOT(ISNULL(get(each,"DENSITY"))) AND ISNUMBER(get(each,"DENSITY"))){
+		density = atof(get(each,"DENSITY"));
+	}
+}
+print "density = " + string(density);
+estWeight = pow(impDia,2)*impLen*0.785*density*multFactor;
+
+return round(estWeight,0);
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+FHO=0.0;
+pi=3.141592654;
+NPPE=0.0;
+forceCalcDataString = forceCalcValues_V_RSBV;
+forceCalcDataArray = string[];
+if(operatingPressure_PF == differentialPressureInNPPE_V_RSBV){
+NPPE = -operatingPressure_PF;
+}else{
+NPPE = -differentialPressureInNPPE_V_RSBV;
+}
+NPPE = util.convertPressureUnits("kPa(g)", pressureUnits_AP, NPPE)/1000;
+
+if(forceCalcDataString <> ""){
+	forceCalcDataArray = split(forceCalcDataString,"#");
+}
+if(findinarray(forceCalcDataArray,"0.0")== -1){
+db=atof(forceCalcDataArray[1]);
+print db;
+rs=atof(forceCalcDataArray[2]);
+print rs;
+temp = db +(2*rs);
+FHO=NPPE*(pi/4)*pow(temp,2);
+}
+return FHO;
+
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+pi=3.14159265359;
+
+Volume = (pow((BodyOD_Mezzago+BodyODTol_Mezzago)/2,2)-pow((BodyID_Mezzago+BodyIDTol_Mezzago)/2,2))*pi*(BodyHeight_Mezzago+BodyHeightTol_Mezzago);  //mm^3
+
+
+Weight=BodyDensity_Mezzago*Volume/1000/1000;  
+
+print Weight;
+
+
+
+return Weight;
+
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                             15.sin() in Math
+															 
+Returns the trigonometric sine of the number/angle
+
+
+Syntax:
+Float sin(Float x)
+
+Behaviour/Example:
+
+1. sin (NAN) returns 0.9773520315382229
+
+2. sin (jNAN) returns NAN
+
+CCmin=100000000;
+	CO1min=100000000;
+	CO3min=100000000;
+	CO3max=0.0;
+	Int=0.0;
+	FinalInt=0.0;
+	FinalFM=0.0;
+	MaxDegree=0;
+	print FA;
+	for Angle in AngleArray{
+		AngleRad=Angle*PI/180;
+		X[Angle]=1.214 * Armmm - (sin(0.7854-AngleRad) + (1-COS(0.7854 - AngleRad)) * Tan(1.0472-AngleRad)) * Armmm;
+		FM[Angle]=X[Angle]*SpringRateNmm/SpringPackageNum+SpringStartThrustN;
+		G[Angle]=(COS(0.2618)/COS(1.0472 - AngleRad)) + ((1-COS(0.7854 - AngleRad))/pow(COS(1.0472-AngleRad),2));
+		CC[Angle]=(FM[Angle]*0.95-FA)*Armmm/1000*G[Angle]*Efficiency*Atof(EffData[Angle][3])*Atof(EffData[Angle][5])*LPCEff*.95;
+		Int=Armmm/1000*G[Angle]*Efficiency*Atof(EffData[Angle][4])*Atof(EffData[Angle][6])*LPCEff*0.95;
+		CO1[Angle]=(FA1-FM[Angle]*1.05-FA)*Int;
+		CO3[Angle]=(FA3-FM[Angle]*1.05-FA)*Int;
+		
+		if(Angle==90){
+		FM_ETO=FM[Angle];
+		}
+		
+		if(CC[Angle]<CCmin){
+			CCmin=CC[Angle];}
+		if(CO1[Angle]<CO1min){
+			CO1min=CO1[Angle];
+			FM_RTO=FM[Angle];}
+		if(CO3[Angle]<CO3min){
+			CO3min=CO3[Angle];}
+		if(CO3[Angle]>CO3max){
+			CO3max=CO3[Angle];
+			MaxDegree = Angle;
+			FinalFM = FM[Angle];
+			FinalInt = Int;
+			
+			}	
+	}
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                              16.sinh() in Math
+															  
+Returns the hyperbolic sine of the number.
+
+
+Syntax:
+Float sinh(Float x)
+
+Behaviour/Example:
+
+1. sinh(NaN) returns -Infinity.
+
+2. sinh (jNAN) returns NAN
+
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                             17.sqrt() in Math
+
+Returns the correctly rounded positive square root of the number.
+
+
+Syntax:
+Float sqrt(Float x)
+
+Behaviour/Example:
+
+1. sqrt(num) where num < 0 (negative) and sqrt(NaN) returns NaN.
+
+Cvr=0.0;
+FinalCvr=0.0;
+Fr=1;
+p=util.convertDensityUnitsFCO(uOMDensity_EDW, "lb/cu Ft", density_EDW, "");
+DeltaP=util.convertPressureUnits("Bar(g)", pressureUnits_AP, allowableMaximumPressureDrop_EDW);
+Wmax=util.convertFlowRateUnits_FCO(uOMMaxFR_EDW, "lb/hr", maxFlowRate_EDW, "");
+CV=0.0;
+Valsize="";
+
+if(figureNumberAlreadyAvailable_EDW)
+{
+	Valsize=valveSize_EDW;
+}else{
+	Valsize=valveSize2_EDWD;
+}
+Valsize=valveSize2_EDWD;
+if((NOT figureNumberAlreadyAvailable_EDW) AND ((valveType_EDW=="Check Valve") OR (valveType_EDW=="Stop Check Valve")) AND ((density_EDW > 0.0)) AND ((maxFlowRate_EDW > 0.0)) AND ((minFlowRate_EDW > 0.0)) AND ((allowableMaximumPressureDrop_EDW > 0.0)) AND ((turnDownRatio_EDW > 0.0))){
+if(DeltaP > 0.0 AND p > 0.0){
+	Cvr=Wmax/(6.33*Fr*(sqrt(DeltaP*p)));
+}
+print Cvr;
+results=bmql("select Cv from ValveMaster_EDW where ValveType=$valveType_EDW AND ValveSize=$Valsize AND PressureRCConc=$pressureClass_EDW AND BodyMaterial=$valveMaterial_EDW AND ValveStyle=$valveStyle_EDW AND EndConnection=$inletPipeEndConnection_EDW AND EndConnectionOut=$outletPipeEndConnection_EDW");
+print results;
+for r in results{
+	CV=getfloat(r,"Cv");
+	Cvr1=0.9*Cvr; print Cvr1;
+	Cvr2=3.0*Cvr; print Cvr2;
+	if(Cvr1<=CV AND Cvr2 >= CV){
+		FinalCvr=round(CV,2);
+		print FinalCvr;
+	}else{
+		FinalCvr=0.0;
+	}
+}
+
+if(((valveType_EDW=="Check Valve") OR (valveType_EDW=="Stop Check Valve")) AND ((density_EDW > 0.0)) AND ((maxFlowRate_EDW > 0.0)) AND ((minFlowRate_EDW > 0.0)) AND ((allowableMaximumPressureDrop_EDW > 0.0)) AND ((turnDownRatio_EDW > 0.0)) AND (FinalCvr<=0.0)){
+if(FinalCvr<=0.0){
+	return true;
+}
+}
+return false;
+
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Cvr=0.0;
+FinalCvr=0.0;
+Fr=1;
+p=util.convertDensityUnitsFCO(uOMDensity_EDW, "lb/cu Ft", density_EDW, "");
+DeltaP=util.convertPressureUnits("Bar(g)", pressureUnits_AP, allowableMaximumPressureDrop_EDW);
+Wmax=util.convertFlowRateUnits_FCO(uOMMaxFR_EDW, "lb/hr", maxFlowRate_EDW, "");
+CV=0.0;
+Valsize="";
+if((figureNumberAlreadyAvailable_EDW) AND ((valveType_EDW=="Check Valve") OR (valveType_EDW=="Stop Check Valve")) AND ((density_EDW > 0.0)) AND ((maxFlowRate_EDW > 0.0)) AND ((minFlowRate_EDW > 0.0)) AND ((allowableMaximumPressureDrop_EDW > 0.0)) AND ((turnDownRatio_EDW > 0.0))){
+Valsize=valveSize_EDW;
+if(DeltaP > 0.0 AND p > 0.0){
+	Cvr=Wmax/(6.33*Fr*(sqrt(DeltaP*p)));//Required Flow Coefficient
+}
+print Cvr;
+results=bmql("select Cv from ValveMaster_EDW where ValveType=$valveType_EDW AND ValveSize=$Valsize AND PressureRCConc=$pressureClass_EDW AND BodyMaterial=$valveMaterial_EDW AND ValveStyle=$valveStyle_EDW AND EndConnection=$inletPipeEndConnection_EDW AND EndConnectionOut=$outletPipeEndConnection_EDW");
+print results;
+for r in results{
+	CV=getfloat(r,"Cv");
+	Cvr1=0.9*Cvr; print Cvr1;
+	Cvr2=3.0*Cvr; print Cvr2;
+	if(Cvr1<=CV AND Cvr2 >= CV){
+		FinalCvr=round(CV,2);
+		
+	}else{
+		FinalCvr=0.0;
+	}
+}
+
+if(((valveType_EDW=="Check Valve") OR (valveType_EDW=="Stop Check Valve")) AND ((density_EDW > 0.0)) AND ((maxFlowRate_EDW > 0.0)) AND ((minFlowRate_EDW > 0.0)) AND ((allowableMaximumPressureDrop_EDW > 0.0)) AND ((turnDownRatio_EDW > 0.0)) AND (FinalCvr<=0.0)){
+if(FinalCvr<=0.0){
+	return true;
+}
+}
+return false;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+RFopen=0.0;
+FlowRate=util.convertFlowRateUnits_FCO(uOMMaxFR_EDW,"lb/hr",flowRate_EDW, "EdwardGGC");
+p=util.convertDensityUnitsFCO(uOMDensity_EDW, "lb/cu Ft", density_EDW, "EdwardGGC");
+if(p > 0.0){
+	RFopen=FlowRate/sqrt(p);
+}else{
+	RFopen=0.0;
+}
+return round(RFopen,3);
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Wmin=0.0;
+p=util.convertDensityUnitsFCO(uOMDensity_EDW, "lb/cu Ft", density_EDW, "EdwardGGC");
+Wmin=sPLmin_EDW*sqrt(p);
+Wmin=util.convertFlowRateUnits_FCO("lb/hr", uOMMaxFR_EDW, Wmin, "EdwardGGC");
+return round(Wmin,1);
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+ret = "";
+oilSpeed = string[];
+if(portNMinFlowRate_LFPS<>""){
+	hydraulicFlow = atof(portNMinFlowRate_LFPS);
+}
+else{
+	hydraulicFlow = 0.0;
+}
+oilSpeed = split(oilSpeedCCW_LFPS," ");
+tubeSection = ((hydraulicFlow/1000)/60)/atof(oilSpeed[0]);
+tubeInternalDia = sqrt((tubeSection*4)/3.14)*1000;
+
+if(tubeInternalDia<=7){
+	ret = "1/4\" NPT";
+}
+elif(tubeInternalDia>7 and tubeInternalDia<=10){
+	ret = "1/2\" NPT";
+}
+elif(tubeInternalDia>10 and tubeInternalDia<=14){
+	ret = "3/4\" NPT";
+}
+elif(tubeInternalDia>14 and tubeInternalDia<=20){
+	ret = "1\" NPT";
+}
+else{
+	ret = "2 x 1\" NPT";
+}
+
+if(requiredStrokingTimeCCW_LFPS=="" or portNMinFlowRate_LFPS==""){ret = "";}
+return ret;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                              18.tan() in Math
+															  
+Returns the trigonometric tangent of the number/angle.
+
+
+Syntax:
+Float tan(Float x)
+
+Behaviour/Example:
+
+1. tan (NAN) returns 4.618430334707433
+
+2. tan(jNAN) returns NAN
+
+RVC=0.0;
+pi=3.141592654;
+forceCalcDataString = forceCalcValues_V_RSBV;
+forceCalcDataArray = string[];
+if(forceCalcDataString <> ""){
+	forceCalcDataArray = split(forceCalcDataString,"#");
+}
+if(findinarray(forceCalcDataArray,"0.0")== -1 AND isempty(forceCalcDataArray)==false){
+alpha=atof(forceCalcDataArray[3]);
+print alpha;
+mu1=atof(forceCalcDataArray[4]);
+print mu1;
+mu2=atof(forceCalcDataArray[5]);
+print mu2;
+temp = (pi/180)* alpha;
+print tan(temp);
+RVC = fSC_V_RSBV*(tan(temp)+mu1+mu2);
+}
+return RVC;
+
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+RVO=0.0;
+pi=3.141592654;
+forceCalcDataString = forceCalcValues_V_RSBV;
+forceCalcDataArray = string[];
+if(forceCalcDataString <> ""){
+	forceCalcDataArray = split(forceCalcDataString,"#");
+}
+if(findinarray(forceCalcDataArray,"0.0")== -1 AND isempty(forceCalcDataArray)==false){
+alpha=atof(forceCalcDataArray[3]);
+print alpha;
+mu1=atof(forceCalcDataArray[4]);
+print mu1;
+mu2=atof(forceCalcDataArray[5]);
+print mu2;
+temp = (pi/180)* alpha;
+print tan(temp);
+RVO = fSO_V_RSBV*(tan(temp)+mu1+mu2);
+}
+return RVO;
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+RVC=0.0;
+pi=3.141592654;
+forceCalcDataString = forceCalcValues_V_RSBV;
+forceCalcDataArray = string[];
+if(forceCalcDataString <> ""){
+	forceCalcDataArray = split(forceCalcDataString,"#");
+}
+if(findinarray(forceCalcDataArray,"0.0")==-1 OR isnull(forceCalcDataArray)==false){
+alpha=atof(forceCalcDataArray[3]);
+print alpha;
+mu1=atof(forceCalcDataArray[4]);
+print mu1;
+mu2=atof(forceCalcDataArray[5]);
+print mu2;
+temp = (pi/180)* alpha;
+print tan(temp);
+RVC = fSC_V_RSBV*(tan(temp)+mu1+mu2);
+}
+return RVC;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+RVO=0.0;
+pi=3.141592654;
+forceCalcDataString = forceCalcValues_V_RSBV;
+forceCalcDataArray = string[];
+if(forceCalcDataString <> ""){
+	forceCalcDataArray = split(forceCalcDataString,"#");
+}
+if(findinarray(forceCalcDataArray,"0.0")== -1 AND isempty(forceCalcDataArray)==false){
+alpha=atof(forceCalcDataArray[3]);
+print alpha;
+mu1=atof(forceCalcDataArray[4]);
+print mu1;
+mu2=atof(forceCalcDataArray[5]);
+print mu2;
+temp = (pi/180)* alpha;
+print tan(temp);
+RVO = fSONPPE_V_RSBV*(tan(temp)+mu1+mu2);
+}
+return RVO;
+
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                         19.tanh() in Math
+													
+Returns the hyperbolic tangent of the number.
+
+
+Syntax:
+Float tanh(Float x)
+
+Behaviour/Example:
+
+1. tanh(NaN) returns -1.0
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                        20.round() in Math
+														
+Returns rounded value of number up to a specific decimal point.
+
+
+Syntax:
+Float round(Float x, Integer y)
+
+Behaviour/Example:
+
+1. round(num, NaN) returns NaN.
+
+returnSB = stringbuilder();
+for line in transactionLine{
+	if (line.customerNetPrice_float_ecpq_l > 0 AND NOT(line.certsPartFlag_ecpq_l)) {
+	  discountVal = line.customerNetPrice_float_ecpq_l - line.unitSellPrice_Float_ecpq_l;
+	  discountPercent = (discountVal / line.customerNetPrice_float_ecpq_l) * 100;
+	  sbappend(returnSB, line._document_number +"~discountPercentage_ecpq_l~" + string(round(discountPercent,2)) + "|");
+	  sbappend(returnSB, line._document_number +"~discountValue_Float_ecpq_l~" + string(round(discountVal,2)) + "|");
+	}
+}
+return  sbtostring(returnSB);
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Exchangerate = 1.0;
+retSB = stringbuilder();
+print "quoteCurrency_ecpq_t";
+print quoteCurrency_ecpq_t;
+print "purchaseOrderValue_c";
+print purchaseOrderValue_c;
+
+print "quoteExchangeRate_ecpq_t";
+print quoteExchangeRate_ecpq_t;
+sbappend(retSB, "1~openBlanketPopup_c~false", "|");
+
+sbappend(retSB, "1~quoteCurrency_ecpq_t~", purchaseOrderCurrency_c, "|");
+
+
+Exchangerate  = atof(util.getCurrencyConversionRate(quoteCurrency_ecpq_t+"~TotalPrice"));
+
+print "Exchangerate  from local";
+print Exchangerate  ;
+
+print string(purchaseOrderValue_popup_c*( 1.0 / Exchangerate));
+sbappend(retSB, "1~quoteExchangeRate_ecpq_t~",string(Exchangerate),"|");
+
+sbappend(retSB, "1~purchaseOrderValue_c~",string(purchaseOrderValue_popup_c),"|");
+sbappend(retSB, "1~purchaseOrderValueUSD_blanketorder_c~",string(round((purchaseOrderValue_popup_c*( 1.0 / Exchangerate)),2)),"|");
+
+
+
+return sbtostring(retSB)+commerce.getPriceCall_ecpq("allLines");
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+return "<b>Attribute Based Pricing Details (Total Price: " + totalPrice_attributeBasedPrice_ecpq_l + ")</b>";
+return "<b>Pricing Details (Total Price: " + string(customerNetPrice_float_ecpq_l) + ")</b>";
+return "<b>Pricing Details (Total Price Before Multipliers: " + string(globalListPrice_float_ecpq_l) + ")</b>";
+
+
+enabledCurrArr = String[]{"USD", "EUR", "GBP", "JPY", "CAD", "AUD"};
+
+priceStr = "";
+if (findinarray(enabledCurrArr, quoteCurrency_ecpq_t) > -1) {
+	priceStr = formatascurrency(round(globalListPrice_float_ecpq_l, 2), quoteCurrency_ecpq_t) + " " + quoteCurrency_ecpq_t;
+}
+else {
+	priceStr = string(round(globalListPrice_float_ecpq_l, 2)) + " " + quoteCurrency_ecpq_t;
+}
+
+retStr = "<b>Pricing Details (Total Price Before Multipliers: " + priceStr + ")</b>";
+
+return retStr;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+minTemp = round(util.convertTempUnits("F", mawtUnits, -20),1);
+maxTemp = round(util.convertTempUnits("F", mawtUnits, 600),1);
+
+if(mawt < minTemp or mawt > maxTemp) {
+	return true;
+}
+return false;
+
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+enabledCurrArr = String[]{"USD", "EUR", "GBP", "JPY", "CAD", "AUD"};
+
+priceStr = "";
+if (findinarray(enabledCurrArr, quoteCurrency_ecpq_t) > -1) {
+	priceStr = formatascurrency(round(customerNetPrice_float_ecpq_l, 2), quoteCurrency_ecpq_t) + " " + quoteCurrency_ecpq_t;
+}
+else {
+	priceStr = string(round(customerNetPrice_float_ecpq_l, 2)) + " " + quoteCurrency_ecpq_t;
+}
+
+retStr = "<b>Pricing Waterfall (Total Price After Multipliers: " + priceStr + ")</b>";
+
+return retStr;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+returnValue = float[];
+inputJson = json(CUSTOM_FLD_DATA_JSON);
+if(PROJ_ENGG_UNITS == "metric")
+{
+	inputJson = json(CUSTOM_FLD_LIBMTRC_JSON);
+}
+
+allRecords = json();
+allRecords = jsonget(inputJson,"CUSTOM","json");
+allRecordKeys = jsonkeys(allRecords);
+print(allRecordKeys);
+indexes = range(FLUID_LIBRARY);
+sizeOfKeys = sizeofarray(allRecordKeys);
+for i in indexes
+{
+	if(i < sizeOfKeys)
+	{
+		key = allRecordKeys[i];
+		print(key);
+		fldRecord = jsonget(allRecords,key,"json");
+		tcVal = jsonget(fldRecord,"TMax");
+		if(PROJ_ENGG_UNITS == "metric")
+		{
+			tcVal = jsonget(fldRecord,"TMaxInK");
+		}
+		append(returnValue, round(atof(tcVal),4));
+	}
+}
+return returnValue;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+RTC=0.0;
+RTC1=0.0;
+forceCalcDataString = forceCalcValues_V_RSBV;
+forceCalcDataArray = string[];
+
+if(forceCalcDataString <> ""){
+	forceCalcDataArray = split(forceCalcDataString,"#");
+}
+if(findinarray(forceCalcDataArray,"0.0")==-1 AND isempty(forceCalcDataArray)==false){
+bf=atof(forceCalcDataArray[11]);
+print bf;
+pf=atof(forceCalcDataArray[10]);
+print pf;
+RTC=pf+bf;
+}
+RTC1 = round((RTC/1000),2);
+if(forceUnit_V_RSBV == "N"){
+RTC1 = RTC;
+}elif(forceUnit_V_RSBV == "lbf"){
+RTC1 = util.convertForceUnits("N",forceUnit_V_RSBV,RTC);
+}
+return round(RTC1,2);
+return round((RTC/1000),2);
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SeatTorque=0.0;
+
+Moment_arm=(integerValveSize_PF* 0.637)/2;
+
+SeatTorque=sealingArea_PF*(shutoffPressureAtAmbTemp_PF + 3.0) * Moment_arm  *coefficientOfSealingFriction_PF;
+SeatTorque = pow(sealMajorAxis_PF,2)*(sealRingThickness_PF *0.75)*(shutoffPressureAtAmbTemp_PF*1.15)*coefficientOfSealingFriction_PF;
+
+return round(SeatTorque,0);
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+ret = "";
+CLP_Factor = 1.0;
+
+CLP_PriceUSD = "0.0";
+CLP_Price = "0.0";
+
+Customer_NetPrice = "0.0";
+userDiscountValue = "0.0";
+UnitSellPrice = "0.0";
+TotalLineSellPrice = "0.0";
+TotalCustomerNetPrice = "0.0";
+TotalLineSellPriceUSD = "0.0";	
+for line in transactionLine{
+print "transactionLine in updatePricesFromQueue_c";
+print line;
+	Quantity = line._price_quantity;
+	CLP_Multiplier = line.customerListPriceMultiplier_l;
+	docNum = line._document_number;
+	SrcLoc = line.sourceLocation_c;
+	if(CLP_Multiplier > 1.0)
+	{	CLP_Factor = 1 - (CLP_Multiplier /100);	}
+	else{	CLP_Factor = 1;	}
+		
+	Customer_NetPrice = string(round(atof(CLP_Price) * (CLP_Factor ), 2));
+	
+
+	if (NOT(isnull(line.modifiedCustomerNetPrice_float_l_c)) AND line.modifiedCustomerNetPrice_float_l_c > 0) {
+		Customer_NetPrice = string(round(line.modifiedCustomerNetPrice_float_l_c, 2));
+	}
+	
+	
+	userDiscountValue = string(line.discountPercentage_ecpq_l / 100 * atof(Customer_NetPrice));
+	UnitSellPrice = string(round(atof(Customer_NetPrice) - atof(userDiscountValue), 2));
+	TotalLineSellPrice = string(round(atof(UnitSellPrice) * Quantity, 2));
+	TotalCustomerNetPrice = string(round(atof(Customer_NetPrice) * Quantity, 2));
+	
+	ret = ret + docNum +"~customerListPriceMultiplier_l~"+string(CLP_Factor )+"|";
+	ret = ret + docNum +"~customerNetPrice_float_ecpq_l~"+Customer_NetPrice +"|";
+	ret = ret + docNum +"~discountValue_Float_ecpq_l~"+userDiscountValue+"|";
+	ret = ret + docNum +"~unitSellPrice_Float_ecpq_l~"+UnitSellPrice +"|";
+	ret = ret + docNum +"~totalCustomerNetPrice_float_ecpq_l~"+TotalCustomerNetPrice+"|";
+	ret = ret + docNum +"~totalLineSellPrice_Float_ecpq_l~"+TotalLineSellPrice+"|";
+	
+}
+print "ret in updatePricesFromQueue_c";
+print ret;
+return ret;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                         21.NAN in Math
+
+Legacy Constant for Not a Number. This constant is deprecated as it is not consistent with java behavior.
+
+
+Syntax:
+NaN
+
+Behaviour/Example:
+
+This is a constant value. It is recommended that jNAN be used instead of NAN.														 
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+                                                   22.jNAN in Math
+												   
+Java Constant for Not a Number. This constant is recommended instead of NaN.
+
+
+Syntax:
+jNaN
+
+Behaviour/Example:
+
+jNAN is a constant that stands for Not a Number
+

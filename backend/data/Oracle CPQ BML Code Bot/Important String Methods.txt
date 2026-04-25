@@ -1,0 +1,3450 @@
+                                                                      
+														        STRING METHODS IN ORACLE CPQ			  
+																	  
+																	  
+																	  1.atof() in String
+
+Converts text that represents a number into a float number
+
+
+Syntax:
+Float atof(String str)
+
+Behaviour/Example:
+
+1. atof("") throws an exception.
+
+retSB= stringbuilder();
+Exchangerate = 1.0;
+sbappend(retSB, "1~openBlanketPopup_c~false", "|");
+sbappend(retSB, "1~quoteCurrency_ecpq_t~", purchaseOrderCurrency_c, "|");
+if(purchaseOrderCurrency_c <> "USD"){
+Exchangerate  = atof(util.getCurrencyConversionRate(purchaseOrderCurrency_c+"~TotalPrice"));
+}
+sbappend(retSB, "1~purchaseOrderValue_c~",string(purchaseOrderValue_popup_c),"|");
+sbappend(retSB, "1~purchaseOrderValueUSD_blanketorder_c~",string(purchaseOrderValue_popup_c*( 1.0 / Exchangerate)),"|");
+
+if(purchaseOrderReceivedDate_blanket_c <> ""){
+sbappend(retSB, "1~purchaseOrderReceivedDate_ecpq_t~",purchaseOrderReceivedDate_blanket_c,"|");
+}
+sbappend(retSB, "1~quoteDisposition_ecpq_t~won", "|");
+sbappend(retSB, "1~quoteDispositionReason_ecpq_t~Direct Order", "|");
+sbappend(retSB, "1~quoteDispositionSubReason_ecpq_t~n/a", "|");
+
+directPOCheck = commerce.checkOrderDetails_c(false, "directPO");
+
+sbappend(retSB, directPOCheck);
+
+
+return sbtostring(retSB);
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+ret = "0";
+if(priority_c == "emergency"){
+	if(quoteCluster_t_c == "NA Pumps"){
+		ret = "18";
+	}
+	elif(quoteCluster_t_c == "EMA Pumps"){
+		ret = "25";
+	}
+	elif(quoteCluster_t_c == "LA Pumps"){
+		ret = "25";
+	}
+	elif(quoteCluster_t_c == "APAC Pumps"){
+		ret = "10";
+	}
+}
+
+return atof(ret);
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+ret = "0";
+if(priority_c == "emergency"){
+	if(quoteCluster_t_c == "NA Pumps"){
+		ret = "18";
+	}
+	elif(quoteCluster_t_c == "EMA Pumps"){
+		ret = "25";
+	}
+	elif(quoteCluster_t_c == "LA Pumps"){
+		ret = "25";
+	}
+	elif(quoteCluster_t_c == "APAC Pumps"){
+		ret = "10";
+	}
+}
+
+return atof(ret);
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retFlag=true;
+result=options_c;
+if(options_c<>""){
+	if(isnumber(options_c)){		
+		value=atof(options_c);
+		if(value >=0.0){
+			retFlag=false;			
+		}		
+	}	
+	if(retFlag == true){
+		result = "";
+	}	
+}
+return result;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retFlt = 1.0;
+if (quoteCurrency_ecpq_t<>"") {
+	exchangeRateStr = util.getCurrencyConversionRate(quoteCurrency_ecpq_t+"~TotalPrice");
+	if (isnumber(exchangeRateStr)) {
+		retFlt = atof(exchangeRateStr);
+	}
+}
+return retFlt;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+ 
+if(IS_CONFIG_LOADED_FOR_FIRST_TIME)
+{
+	return true;
+}
+if(CONVERSION_HISTORY <> "" and not isnull(CONVERSION_HISTORY))
+{
+	inputJson = json(CONVERSION_HISTORY);
+	previousValue = jsonget(inputJson,"VOLUME_TANK_SIZE");
+	currentValue = VOLUME_TANK_SIZE;
+	if(atof(previousValue) <> currentValue)
+	{
+		return true;
+	}
+}
+return false;
+
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+if(isnumber(GlandOD_SngGld)==false or isnumber(MaxOD_SngGld)==false){
+	return false;
+}
+
+if((atof(GlandOD_SngGld)<=atof(MaxOD_SngGld)) AND Style_SngGld<>"None"){
+	return true;
+}else{
+	return false;
+}
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+result=false;
+if(startswith(nominalDiameter_ARGS,"DN")==true){
+	valveSize = replace(nominalDiameter_ARGS,"DN","");
+	valveSizeInt = atof(valveSize);
+}
+else{
+	valveSizeInt = atof(nominalDiameter_ARGS);
+}
+if((modelNumber_ARGS<>"") AND ((faceToFaceDimension_ARGS=="ASME" AND valveSizeInt<=12) OR (faceToFaceDimension_ARGS=="Din" AND valveSizeInt<=300)) AND operator_PF=="Gear")
+   {  result=true; } 
+   
+if(modelNumber_ARGS=="FK 79")
+{
+   result=false;
+} 
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+result=false;
+if(startswith(nominalDiameter_ARGS,"DN")==true){
+	valveSize = replace(nominalDiameter_ARGS,"DN","");
+	valveSizeInt = atof(valveSize);
+}
+else{
+	valveSizeInt = atof(nominalDiameter_ARGS);
+}
+if((faceToFaceDimension_ARGS=="ASME" AND valveSizeInt<=12) OR (faceToFaceDimension_ARGS=="Din" AND valveSizeInt<=300) AND operator_PF=="Gear")
+   {  result=true; }
+   
+return result;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+data="RegionLaborFactors";
+data = data + "$$Region = " + Region_API;
+select = String[]{"MaterialMult"};
+print data;
+result= util.fetchArrayResultByStringAndSelect(data, select);
+
+if(sizeofarray(result)==0 or isnumber(result[0][0])==false){
+	return 10000000;
+}
+
+return atof(result[0][0]);
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+BodyOptions=util.dataToArray(BodyOptionsDelimData);
+BodyOptionSplit=split(BodyOptionsDelimData,"[][]");
+MinPrice=10000000;
+SelectionRow=10000;
+rowcount=0;
+
+For Row in BodyOptions{
+	print Row[6];
+	if(find(ApprovedProcurementCountry_Mezzago,Row[7])>-1){
+		
+		if(atof(Row[6])<MinPrice){
+			MinPrice=atof(Row[6]);
+			SelectionRow=rowcount;
+		}
+	}
+	rowcount=rowcount+1;
+}
+
+return BodyOptionSplit[SelectionRow];
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+data = "MezzagoPartDim";
+data = data + "$$PartType = "+ClosurePartType_Mezzago;
+data = data + "$$Size = "+Size_Mezzago;
+data = data + "$$Class = "+Class_Mezzago;
+select = String[]{"OuterDiameter"};
+print data;
+result= util.fetchArrayResultByStringAndSelect(data, select);
+
+print result;
+
+OuterDiameter=result[0][0];
+
+return atof(OuterDiameter);
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+                                                              2.atoi() in String
+								
+Converts text that represents a number into an integer number
+
+
+Syntax:
+Integer atoi(String str)
+
+Behaviour/Example:
+
+1. atoi("") throws an exception.
+
+userIdUpper = upper(_system_user_login);
+today = atoi(datetostr(getdate(), "yyyyMMdd"));
+
+isSkipQueueAllowed = "N";
+recordSet = bmql("SELECT SKIP_QUEUE FROM SkipQueueUserInfo WHERE USER_ID = $userIdUpper AND DATE_FROM <= $today AND DATE_TO >= $today");
+for record in recordSet {
+	isSkipQueueAllowed = get(record, "SKIP_QUEUE"); 
+	break;
+}
+
+if (isSkipQueueAllowed == "Y") {
+	return false; 
+}
+
+return true; 
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+if(versionInfo_c<>"" AND versionInfo_c<>"null" AND NOT isnull(versionInfo_c)){
+  Versions=sort(split(versionInfo_c,"@@"),"asc", "numeric");
+   Length=sizeofarray(Versions);
+    if(atoi(Versions[Length-1])== (version_ecpq_t)){
+      return true;
+    }
+}
+return false;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+if(isnumber(version_number_createNewVersionInternal_c)){
+	return atoi(version_number_createNewVersionInternal_c) -1;
+}
+if(version_number_createNewVersionInternal_c == ""){
+	return 0;
+}
+return versionInternal_ecpq_t_c+1;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+returnSB = stringbuilder();
+retJSONArr = jsonarray();
+companyName = _system_company_name;
+count = 0;
+resultSet = BMQL("SELECT * FROM DistributorDetails WHERE COMPANY_NAME=$companyName ORDER BY PRIORITY ASC");
+for each in resultSet{
+	if(ISNUMBER(get(each,"PRIORITY"))){
+		priority = atoi(get(each,"PRIORITY"));
+	}
+	if(priority>0){
+             row = json();
+             jsonput(row, "select_bookingSite_c",false);
+	     jsonput(row, "bookingSite_booking_c", get(each,"SITE_CODE_DISPLAY"));
+	     jsonarrayappend(retJSONArr, row);
+	     count = count + 1;
+	}
+}
+sbappend(returnSB, "1~bookingSiteArrayController_c~", string(count), "|");
+sbappend(returnSB, "1~bookingDetails_c~", jsonarrayrefid(retJSONArr), "|");
+return sbtostring(returnSB);
+
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retJSON=json();
+userId=upper(_system_user_login);
+today= atoi(datetostr(getdate(), "yyyyMMdd"));
+results=bmql("select CNUMBER,ENG_REVIEW,CUSTOMER_DRAWING from ForcedQueueUserInfo where USER_ID=$userId AND DATE_FROM <= $today AND DATE_TO >= $today");
+for each in results{
+	jsonput(retJSON,"CNUMBER",get(each,"CNUMBER"));
+	jsonput(retJSON,"ENG_REVIEW",get(each,"ENG_REVIEW"));
+	jsonput(retJSON,"CUSTOMER_DRAWING",get(each,"CUSTOMER_DRAWING"));
+}
+return jsontostr(retJSON);
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retStr = approvalRevision_ecpq_t;
+
+if (approvalRevision_ecpq_t<>"" AND isnumber(approvalRevision_ecpq_t)) {
+	newRev = atoi(approvalRevision_ecpq_t) + 1;
+	retStr = string(newRev);
+}
+
+return retStr;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+createdDateStr = getdate();
+monthNum = 3;
+if(createdDate_t <> ""){
+	createdDateStr = strtodate(createdDate_t,"MM/dd/yyyy", _system_user_time_zone);
+	monthNumStr = datetostr(createdDateStr , "MM", _system_user_time_zone);
+	if(ISNUMBER(monthNumStr)){
+		monthNum = atoi(monthNumStr);
+	}
+}
+
+return monthNum;
+
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+defLT = "30";
+  model = _parent_line_item;
+  attr = "";
+  val = "";
+
+  defAttrRS = bmql("SELECT DefaultAttrValue FROM DefaultAttrValues WHERE AttrVarName = 'lTDays_ecpq_l' AND (Model = 'DEF' OR Model = $model)");
+  for record in defAttrRS {
+    modelRS = get(record, "Model");
+    if (modelRS == model) { 
+      defLT = get(record, "DefaultAttrValue");
+    } else { 
+      defLT = get(record, "DefaultAttrValue");
+    }
+  }
+  
+  
+
+if(itemOwningGroup_t_c == "VALVES" and lTDays_ecpq_l == 0){
+	defLT = "0";
+}
+
+  return atoi(defLT);
+
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retVal = false;
+size = 0;
+size = atoi(substring(size_VALB,3));
+if(size >=10 AND upstreamSeatBallSealingType_VALB=="MetalMetal"){
+ retVal = true;
+ }
+return retVal ;
+
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retval=false;
+Valsize=atoi(replace(size_VALB,"NPS",""));
+if(ballMaterial_VALB <> "" AND Valsize<10){
+	retval=true;
+}else{
+	retval=false;
+}
+return retval;
+
+
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+if(find(selectionData_NRBO,"#")>=0){
+	torque = atoi(torqueActuatorSize_NRBO);
+}
+else{
+	torque = 0;
+}
+
+if(torque>45 and lockoutModuleMB_NRBO=="None"){
+	return true;
+}
+else{
+	return false;
+}
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                                    3.decodebase64() in String
+
+
+Takes an encoded Base64 string and returns it as a plain text string.
+
+
+Syntax:
+String decodebase64(String str)
+
+Behaviour/Example:
+
+1. This function parses the string parameter which has been encoded into a Base64 format and decodes it into plain text string.
+
+Example: decodebase64("YWJj"); will return the plain text format of String "abc".
+
+retStr =  "";
+decodedstring  = "";
+getdetailsArr= jsonarray();
+responsePayload = json();
+getdetailsJson= json();
+inputMaterial = json();
+Drawing = json();
+MtrlNo = "";
+integrationInfo = dict("string");
+selectedBOMidx = -1;
+
+
+if (selectionJSON_NPS <> "") { 
+	selectionJSON = json(selectionJSON_NPS);
+	selectedBOMidx = jsonget(selectionJSON, "selectedBOMidx", "integer", -1);
+	}
+print "selectedBOMidx ";
+print selectedBOMidx ;
+if(selectedBOMidx <> -1){
+	MtrlNo= number_NPS[selectedBOMidx];
+	MtrlNo = "10130626";
+	 jsonput(inputMaterial , "MaterialNumber", MtrlNo);
+	 jsonput(Drawing, "Drawing", inputMaterial );
+integrationInfo = util.getIntegrationServerInfo_v1("DrawingWebstore");
+serviceURL = get(integrationInfo, "server_url");
+print serviceURL ;
+userName = get(integrationInfo, "username");
+password = get(integrationInfo, "password");
+header = dict("string");
+encodecredential = encodebase64(userName + ":" + password);
+authStr = "Basic " + encodecredential;
+put(header, "Authorization", authStr);
+put(header, "Accept", "application/json");
+put(header, "Content-Type", "application/json");
+print "Drawing";
+print Drawing;
+response = urldatabypost(serviceURL, jsontostr(Drawing), "ERROR", header, true);
+print response ;
+
+if (find(response, "AllErrors") == -1 OR find(response, "AllErrors") == -1) {
+        responsePayload = json(response);
+       getdetailsArr = jsonget(responsePayload, "Drawing", "jsonarray",jsonarray());
+       getdetailsJson = jsonarrayget(getdetailsArr , 0, "json");
+    }
+    else{
+    
+      return  "Error Received";
+    }
+    retStr = jsonget(getdetailsJson ,"EncodedFileContent","string");
+   retStr = jsontostr(getdetailsJson);
+
+}
+retStr = decodebase64(retStr);
+return retStr ;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+returnSB = stringbuilder();
+retJSONArr = technicalSurvey_array_c;
+
+varDict = dict("string");
+typeDict = dict("string");
+recordSet = bmql("SELECT SurveyAttrName, SurveyAttrVar, SurveyAttrType FROM TechSurveyDataMap");
+for record in recordSet {
+    columnName = trim(get(record, "SurveyAttrName"));
+    put(varDict, columnName, trim(get(record, "SurveyAttrVar")));
+    put(typeDict, columnName, trim(get(record, "SurveyAttrType")));
+}
+
+inValidData = stringbuilder();
+invalidDataFlag = false;
+invalidCount = 0;
+successCount = 0;
+errorDetails = json();
+
+
+file = getattachmentdata(importTechnicalSurveyData_file_c);
+fileBase64 = get(file, "filecontent", "string");
+fileContent = decodebase64(fileBase64);
+
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+username = ""; password = "";
+auth = decodebase64(cPQAPIUserAuth_ecpq_t);
+if (find(auth, ":") > -1) {
+	authSplit = split(auth, ":");
+	username = authSplit[0];
+	password = authSplit[1];
+}
+
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+retVal = "";
+
+rowDelim = "$$$";
+colDelim = "###";
+doubleQuoteDelim = "(double quote)";
+completeLine  = "";
+endPos = 0;
+
+attachmentData = getattachmentdata(uploadCSVParts_eCPQ_c);
+
+fileData = get(attachmentData,"filecontent", "string");
+decodebase64() is needed because filecontent returns it as a base64 encoded string.
+outputData = decodebase64(fileData);
+
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+                                                                 4.encodebase64() in String
+
+Takes a string and returns it as a Base64 encoded string.
+
+
+Syntax:
+String encodebase64(String str)
+
+Behaviour/Example:
+
+1. This function parses the string parameter and converts it into its Base64 equivalent.
+
+Example: encodebase64("abc"); will return the Base64 format of String "abc".
+
+result = "";
+transactionID = transactionID_t;
+ApprovalStringRequired = false;
+version = 0;
+
+result = result + commerce.setLineStatus_eCPQ("convertToFirmQuote"); //UDAY_JOGI - 29225
+
+if(quoteType_eCPQ_t == "Budgetary" /*AND opportunityID_ecpq_t<> "" AND NOT ISNULL(opportunityID_ecpq_t)*/){
+	result = result + "1" + "~quoteType_eCPQ_t~"+"Firm"+ "|";
+} 
+if(quoteType_eCPQ_t == "Direct/BPO" /*AND opportunityID_ecpq_t<> "" AND NOT ISNULL(opportunityID_ecpq_t)*/){
+	result = result + "1" + "~quoteType_eCPQ_t~"+"Firm"+ "|";
+} 
+
+username = "";
+password = "";
+headers = dict("string");
+
+credentials = bmql("select username, password from Integrations where site = $_system_company_name and service_name = 'RESTAPI' ");
+for data in credentials {
+	username = get(data, "username");
+	password = get(data, "password");
+}
+
+encodecredential = encodebase64(username+":"+password);
+authStr = "Basic " + encodecredential;
+put(headers , "Authorization", authStr);
+put(headers, "Content-Type", "application/json");
+
+activateURL = "https://"+_system_company_name+".bigmachines.com/rest/v12/commerceDocumentsECPQTransaction/" + _system_buyside_id + "/actions/createRevision_ecpq_t";
+
+print activateURL;
+activateResult = urldatabypost(activateURL, "", "ERROR", headers, true); */
+print activateResult ;
+version = version_ecpq_t + 1;
+result = result + "1" + "~version_ecpq_t~"+ string(version) + "|";
+end
+return result;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+result=stringbuilder();
+authorization = "";
+baseUrl="https://"+ _system_company_name +".bigmachines.com/rest/v16/commerceDocumentsECPQTransaction";
+userInfo = bmql("select username, password from Integrations where site = $_system_company_name and service_name = 'RESTAPI' ");
+for data in userInfo {
+	username = get(data, "username");
+	password = get(data, "password");
+	authorization = "Basic "+ encodebase64(username+":"+password);
+}
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+if ((_system_selected_document_number=="" OR _system_selected_document_number=="1")) {
+	throwerror("Please select a line item to update Technical Data");
+}
+selectedDocNumArr=split(_system_selected_document_number,"~");
+if(sizeofarray(selectedDocNumArr) > 1){
+	throwerror("Please select only one line item");
+}
+sb=stringbuilder();
+companyName=_system_supplier_company_name;
+if(companyName==""){
+	companyName="devflowserve";
+}
+credentials = bmql("select username, password from Integrations where site = $companyName and service_name = 'RESTAPI' ");
+encodecredential="";
+for data in credentials {
+	username = get(data, "username");
+	password = get(data, "password");
+	encodecredential = "Basic "+ encodebase64(username+":"+password);
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+id = substring(relatedPumpQuote_c, -9);
+print id;
+authorization = "";
+
+userInfo = bmql("select username, password from Integrations where site = $_system_company_name and service_name = 'RESTAPI' ");
+for data in userInfo {
+	username = get(data, "username");
+	password = get(data, "password");
+	authorization = "Basic "+ encodebase64(username+":"+password);
+}
+
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+authorization = "";
+
+userInfo = bmql("select username, password from Integrations where site = $_system_company_name and service_name = 'RESTAPI' ");
+for data in userInfo {
+	username = get(data, "username");
+	password = get(data, "password");
+	authorization = "Basic "+encodebase64(username+":"+password);
+}
+endPoint="https://"+_system_company_name+".bigmachines.com/rest/v16/eCPQ/actions/_new_transaction";
+https://sitename.oracle.com/rest/v18/commerceDocumentsOraclecpqoTransaction/actions/_new_transaction
+headers = dict("string");
+put(headers, "Content-Type", "application/json");
+put(headers, "Accept", "application/json");
+put(headers , "Authorization", authorization);
+
+itemsJSONArr=jsonarray();
+requestBody=json();
+responseDict = urldatabypost(endPoint, jsontostr(requestBody), "ERROR", headers, true);
+print responseDict;	
+
+
+return "";
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+base64 = "";
+base64 = encodebase64("CPQRESTAPI_2:Flowserve123!");
+
+recordSet = bmql("SELECT username, password FROM Integrations WHERE site = $_system_supplier_company_name AND service_name = 'RESTAPI'");
+for record in recordSet {
+	username = get(record, "username");
+	password = get(record, "password");
+	base64 = encodebase64(username + ":" + password);
+	break;
+}
+
+return base64;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+authorization = "";
+retStr = false;
+Supplier = util.mySupplierCompany_util();
+userInfo = bmql("select username, password from Integrations where site = $Supplier and service_name = 'RESTAPI' ");
+for data in userInfo {
+	username = get(data, "username");
+	password = get(data, "password");
+	authorization = "Basic "+ encodebase64(username+":"+password);
+}
+headers = dict("string");
+put(headers, "Content-Type", "application/json");
+put(headers, "Accept", "application/json");
+put(headers, "Authorization", authorization);	
+
+endPoint="https://"+ Supplier +".bigmachines.com/rest/v16/commerceDocumentsECPQTransaction/" + quoteNum_CommerceAttr+ "/actions/createQuote_ecpq_t";
+response = urldatabypost(endPoint,"", "ERROR", headers, true);
+print "response from transaction create API ";
+print response ;
+print "*****************";
+if(find(response ,"ERROR") == -1){
+print "error found ";
+retStr  = true;
+
+}
+print retStr;
+return retStr;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                                   5.endswith() in String
+																   
+Checks whether a string ends with a provided substring
+
+
+Syntax:
+Boolean endswith(String str, String substring)
+
+Behaviour/Example:
+
+1. This function is case-sensitive.
+
+2. If string ends with provided substring, the function returns true, false if not
+
+ret = "";
+columnDelimiter = "**";
+rowDelimiter = "##";
+auditTrailStringVar = auditTrailInputStringForArraySet_ecpq_t;
+
+rowsArray = string[];
+finalArray = jsonarray();
+if(endswith(auditTrailStringVar,rowDelimiter)){
+	
+	auditTrailStringVar = substring(auditTrailStringVar,0,len(auditTrailStringVar) - len(rowDelimiter));
+	
+	if(find(auditTrailStringVar,rowDelimiter) <> -1){
+		
+		rowsArray = split(auditTrailStringVar,rowDelimiter);
+	}
+	elif(find(auditTrailStringVar,columnDelimiter) <> -1){
+		rowsArray[0] = auditTrailStringVar;
+	}
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+if(speedCriteria_PF == "Number of poles" AND NOT ISNULL(speedPoleSetDriverConstraint)){
+	if(speedPoleSetDriverConstraint < 2){
+		return true;
+	}else{
+		even_check = string(speedPoleSetDriverConstraint);
+		if(endswith(even_check, "0") OR endswith(even_check, "2") OR endswith(even_check, "4") OR endswith(even_check, "6") OR endswith(even_check, "8")){
+			return false;
+		}else{
+			return true;
+		}
+	}
+}
+return false;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+ValOptions="";
+FigNum="";
+if(endswith(figureNumber2Hidden_EDW,"Y")){ 
+FigNum=substring(figureNumber2Hidden_EDW,0,-1);
+}else{
+FigNum=figureNumber2Hidden_EDW;
+}
+if( (figureNumberAlreadyAvailable_EDW == false) AND ((valveType_EDW<>""))){
+	records=bmql("select Options from OptionsMatrix_EDW where ValveSize=$valveSize2_EDWD AND FigureNumber=$FigNum");
+	for each in records{
+		ValOptions=get(each,"Options");
+	}
+	print ValOptions;
+	if(ValOptions <> ""){
+		return false;
+	}else{
+		return true;
+	}
+}
+return true;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+record = "";
+results = "";
+recordSet = recordset();
+recordArray = string[];
+
+
+recordSet = bmql("Select FigureNumber,Special from ValveMaster_EDW where ValveSize = $valveSize_EDW AND SiteCode=$siteCode_AP");//added for sprint23
+
+
+recordSet = bmql("Select FigureNumber from OptionsMatrix_EDW where ValveSize = $valveSize_EDW");
+if(siteCode_AP == "SUZ" OR siteCode_AP == "MMN"){
+recordSet = bmql("Select distinct FigureNumber from ValveMaster_EDW where ValveSize = $valveSize_EDW AND SiteCode=$siteCode_AP");//added for sprint23
+}else{
+recordSet = bmql("Select distinct FigureNumber from ValveMaster_EDW where ValveSize = $valveSize_EDW");
+}
+for each in recordSet{
+	results = results + get(each, "FigureNumber") + "|^|";
+   append(recordArray, get(each, "FigureNumber"));
+}
+
+return results;
+   
+   
+   if(endswith(record,"Y") AND get(each,"Special") == "Yes"){
+   	result = result  + "|^|" + substring(record,0,-1);
+   }else{
+   	result = result  + "|^|" + record;
+   }
+   result = result  + "|^|" + record;
+   }
+
+    
+return substring(result,3);
+
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+ValOptions="";
+FigNum="";
+if(endswith(figureNumber2Hidden_EDW,"Y")){
+FigNum=substring(figureNumber2Hidden_EDW,0,-1);
+}else{
+FigNum=figureNumber2Hidden_EDW;
+}
+if( (figureNumberAlreadyAvailable_EDW == false) AND ((valveType_EDW<>""))){
+	records=bmql("select Options from OptionsMatrix_EDW where ValveSize=$valveSize2_EDWD AND FigureNumber=$FigNum");
+	print records;
+	for each in records{
+		ValOptions=get(each,"Options");
+	}
+	print ValOptions;
+}
+if(ValOptions <> ""){
+	return ValOptions;
+}else{
+	return "";
+}
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+pipe_schedule="";
+pclass="";
+pipeSch="";
+pressureClass="";
+results1 = bmql("select Pipeschedule,Pressureclass from Endconnection_EDW where Pipesize= $inletPipeSize_EDW"); //and Pressureclass= $pressureClass_EDW");
+
+print results1;
+if(endswith(pressureClass_EDW,"(Special)"))
+ {
+	pressureClassStr = substring(pressureClass_EDW,0);
+	pressureClass = (substring(pressureClassStr,0,-9));
+}
+elif(endswith(pressureClass_EDW,"Limited)"))
+{
+	pressureClassStr = substring(pressureClass_EDW,0);
+	pressureClass = (substring(pressureClassStr,0,-9));
+}
+elif(endswith(pressureClass_EDW,"(SER)"))
+{
+	pressureClassStr = substring(pressureClass_EDW,0);
+	pressureClass = (substring(pressureClassStr,0,-5));
+}
+else
+{
+	pressureClass = (substring(pressureClass_EDW,0));
+}
+
+
+
+for row in results1 
+{  	   		
+	pipe_schedule =get(row, "Pipeschedule");
+        pclass =get(row, "Pressureclass"); 
+        if(find(pclass,pressureClass)>=0)
+        {
+        	pipeSch = pipe_schedule;
+        	break;
+        }
+}
+
+Print pipeSch;
+
+return pipeSch;
+
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+rowDelimiter = "$$$";
+colDelimiter = "###";
+retString = "";
+indexes = range(noOfItemsInHoldingTable_PF);
+for index in indexes{
+	if(select2_PF[index] == true) {
+		retString = retString + ItmitemSearch_PF[index] + colDelimiter +
+				quantity_PF[index] + colDelimiter +
+				Itmsource_PF[index] + colDelimiter +
+				ItmpartCode_PF[index] + colDelimiter +
+				ItmorganizationKey_PF[index] + colDelimiter +
+				Itmseldescription_PF[index] + colDelimiter + string(index) + rowDelimiter;
+	}
+}
+
+if(endswith(retString,rowDelimiter)) {
+	retString = substring(retString,0,len(retString)-len(rowDelimiter));
+}
+if(finalSelectedPartsFromHoldingTable_PF<> "") {
+return finalSelectedPartsFromHoldingTable_PF+ rowDelimiter + retString;
+}
+return retString;
+
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+rowDelimiter = "$$$";
+colDelimiter = "#@#@#@";
+resultArray = string[];
+
+if(selectedPartsString_PF<> "" AND NOT ISNULL(selectedPartsString_PF)) {
+	if(endswith(selectedPartsString_PF,rowDelimiter)) {
+		tempString = substring(selectedPartsString_PF,0,len(selectedPartsString_PF)-len(rowDelimiter));
+		resultsArray = split(tempString ,rowDelimiter);
+		for item in resultsArray{
+			eachItem = split(item,colDelimiter);
+			append(resultArray ,eachItem[25]);
+			
+		}
+	}
+	
+}
+
+return resultArray;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+rowDelimiter = "$$$";
+colDelimiter = "%%%";
+colDelimiter = "#@#@#@";
+resultArray = string[];
+
+if(selectedPartsString_PF <> "" AND NOT ISNULL(selectedPartsString_PF)) {
+	if(endswith(selectedPartsString_PF,rowDelimiter)) {
+		tempString = substring(selectedPartsString_PF,0,len(selectedPartsString_PF)-len(rowDelimiter));
+		resultsArray = split(tempString ,rowDelimiter);
+		for item in resultsArray{
+			eachItem = split(item,colDelimiter);
+			append(resultArray ,eachItem[23]);
+			
+		}
+	}
+	
+}
+
+return resultArray;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+loginUrl = "";
+if(endswith(baseUrl, "/") == startswith(loginEndpoint, "/")){ 
+	loginUrl = baseUrl + "/" + loginEndpoint;
+} else {
+	loginUrl = baseUrl + loginEndpoint;
+} 
+oauthBody = "grant_type=client_credentials";
+headersDict = dict("string");
+put(headersDict, "Content-Type", "application/x-www-form-urlencoded");
+put(headersDict, "Authorization", "Bearer " + appKey);
+
+oauthResponse = urldata(loginUrl, "POST", headersDict, oauthBody);
+print oauthResponse;
+statusCode = get(oauthResponse,"Status-Code");
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                                  6.formatascurrency() in String
+
+Takes a number and returns it as a formatted currency string.
+
+
+Syntax:
+String formatascurrency(Float x, [String currencyCode])
+
+Behaviour/Example:
+
+1. This function takes the first parameter and formats that number to the transaction's currency if used within a commerce transaction or the current user's currency otherwise.
+2. The second parameter can be included to format the value to a different currency if desired.
+
+Example: formatascurrency(32.15, "EUR"); will return the string "€32,15".
+
+
+enabledCurrArr = String[]{"USD", "EUR", "GBP", "JPY", "CAD", "AUD"};
+
+priceStr = "";
+if (findinarray(enabledCurrArr, quoteCurrency_ecpq_t) > -1) {
+	priceStr = formatascurrency(round(customerNetPrice_float_ecpq_l, 2), quoteCurrency_ecpq_t) + " " + quoteCurrency_ecpq_t;
+}
+else {
+	priceStr = string(round(customerNetPrice_float_ecpq_l, 2)) + " " + quoteCurrency_ecpq_t;
+}
+
+retStr = "<b>Pricing Waterfall (Total Price After Multipliers: " + priceStr + ")</b>";
+
+return retStr;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+enabledCurrArr = String[]{"USD", "EUR", "GBP", "JPY", "CAD", "AUD"};
+
+priceStr = "";
+if (findinarray(enabledCurrArr, quoteCurrency_ecpq_t) > -1) {
+	priceStr = formatascurrency(round(globalListPrice_float_ecpq_l, 2), quoteCurrency_ecpq_t) + " " + quoteCurrency_ecpq_t;
+}
+else {
+	priceStr = string(round(globalListPrice_float_ecpq_l, 2)) + " " + quoteCurrency_ecpq_t;
+}
+
+retStr = "<b>Pricing Details (Total Price Before Multipliers: " + priceStr + ")</b>";
+
+return retStr;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retArr = String[];
+currency = "USD"; 
+
+i = 0;
+for priceStr in price_abp_array_AP{
+	retStr = "Check"; 
+	if (NOT(isnull(priceStr)) AND priceStr<>"") {
+		priceFlt = getcurrencyvalue(priceStr, currency_AP);
+		exchangeRateStr = exchangeRate_abp_array_AP[i];
+		if (NOT(isnull(exchangeRateStr)) AND exchangeRateStr<>"" AND isnumber(exchangeRateStr)) {
+			exchangeRateFlt = atof(exchangeRateStr);
+			priceUSD = round(priceFlt * (1.0/exchangeRateFlt), 2);
+			retStr = formatascurrency(priceUSD, currency);
+		}
+	}
+	append(retArr, retStr);
+	i = i + 1;
+}
+
+return retArr;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+finalPrice = "";
+priceArr = util.getABPArrayFromABPString(priceUSD_CouplingGuard1_PF, "PRICE", currency_AP, "", ""); 
+If(NOT isnull(priceArr[0])){
+finalPrice = priceArr[0];
+}
+return formatascurrency(price,currency_AP); 
+return finalPrice ;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+quoteCurrency = "USD";
+returnStr = "Cost not found";
+
+if(attributeBasedPricingString_AP <> "" AND attributeBasedPricingString_AP <> "{}"){
+	tempJSON = json(attributeBasedPricingString_AP);
+
+	if(jsonpathcheck(tempJSON, "totalEstCostRegional")){
+		tempStr = jsonget(tempJSON,"totalEstCostRegional","string");
+		if(tempStr <> "" AND tempStr <> "null" AND NOT(ISNULL(tempStr))){
+			returnStr = formatascurrency(round(atof(tempStr), 2), quoteCurrency) + " " + quoteCurrency;
+		}
+	}
+}	
+return returnStr;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+quoteCurrency = "USD";
+returnStr = "Cost not found";
+
+if(attributeBasedPricingString_AP <> "" AND attributeBasedPricingString_AP <> "{}"){
+	tempJSON = json(attributeBasedPricingString_AP);
+
+	if(jsonpathcheck(tempJSON, "totalEstCostRegional")){
+		tempStr = jsonget(tempJSON,"totalEstCostRegional","string");
+		if(tempStr <> "" AND tempStr <> "null" AND NOT(ISNULL(tempStr))){
+			returnStr = formatascurrency(round(atof(tempStr), 2), quoteCurrency) + " " + quoteCurrency;
+		}
+	}
+}	
+return returnStr;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+if (basePriceInfoString=="[]"){	
+	return formatascurrency(0,currency_AP);
+}else{
+	ConfigurationJson = jsonarray(basePriceInfoString);
+	arraySize = range(jsonarraysize(ConfigurationJson));
+	for each in arraySize{
+		localJson = jsonarrayget(ConfigurationJson, each);
+		localJsonObj = json(localJson);		
+		return jsonget(localJsonObj,"Price","string",formatascurrency(0,currency_AP));		
+	}
+}
+return formatascurrency(0,currency_AP);
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+retArr = String[];
+currency = "USD"; 
+
+i = 0;
+for priceStr in price_abp_array_AP{
+	retStr = "Check"; 
+	if (NOT(isnull(priceStr)) AND priceStr<>"") {
+		priceFlt = getcurrencyvalue(priceStr, currency_AP);
+		exchangeRateStr = exchangeRate_abp_array_AP[i];
+		if (NOT(isnull(exchangeRateStr)) AND exchangeRateStr<>"" AND isnumber(exchangeRateStr)) {
+			exchangeRateFlt = atof(exchangeRateStr);
+			priceUSD = round(priceFlt * (1.0/exchangeRateFlt), 2);
+			retStr = formatascurrency(priceUSD, currency);
+		}
+	}
+	append(retArr, retStr);
+	i = i + 1;
+}
+
+return retArr;
+
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                                7.find() in String
+																
+The function find returns the position of a text inside another text.
+
+
+Syntax:
+Integer find(String str, String substr, [Integer start], [Integer end])
+
+Behaviour/Example:
+
+1. This function is case-sensitive.
+
+2. start (begin index) and end (end index) are optional.
+
+3. If not specified, start is 0 and end is length(Str).
+
+4. find("", "") returns 0.
+
+5. find("", "", num) where num > 0 returns 0.
+
+6. find ("str", "substring", num), where num > length(str) returns -1.
+
+
+sb=stringbuilder();
+for line in transactionLine{
+	if(find(line.originalLineInfo_l_c,"$$") <> -1){
+		originalLineInfoSplitted=split(line.originalLineInfo_l_c,"$$");
+		sbappend(sb,line._document_number,"~queueAssignedTo_l_c~",originalLineInfoSplitted[1],"|");
+	}
+}
+return sbtostring(sb);
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+sb=stringbuilder();
+for line in transactionLine{
+	if(find(line.originalLineInfo_l_c,"$$") <> -1){
+		originalLineInfoSplitted=split(line.originalLineInfo_l_c,"$$");
+		sbappend(sb,line._document_number,"~queueAssignedTo_l_c~",originalLineInfoSplitted[1],"|");
+	}
+}
+return sbtostring(sb);
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retBool=false;
+if(pumps_ecpq_t_c == true AND isPumpPresent_c == true){
+  if(documentationContactEmail_ecpq_t <> ""){
+   documentationEmailsArr=split(documentationContactEmail_ecpq_t,";");
+   for each in documentationEmailsArr{
+		if(find(each,"@")==-1){
+		 retBool=true;
+		 break;
+		}
+  }
+}
+}
+return retBool;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+ret = "";
+userLogin = _system_user_login;
+userOrg = _system_supplier_company_name;
+if (find(userOrg, "flowserve") > -1) {
+	userOrg = "flowserve";
+}
+recordSet = bmql("SELECT Brand from UserPreference1 where UserName = $_system_user_login and UserOrg = $userOrg");
+for record in recordSet {
+	ret = get(record,"Brand");
+}
+
+return ret;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+showArr=string[];
+if(find(queueFilters_t_c,"Show Sent To Queue Lines") <> -1){
+	append(showArr,"pendingQueue");
+}
+if(find(queueFilters_t_c,"Show Approved Queue Lines") <> -1){
+	append(showArr,"approved");
+}
+if(find(queueFilters_t_c,"Show Rejected Queue Lines") <> -1){
+	append(showArr,"rejected");
+}
+if(find(queueFilters_t_c,"Show Lines Rejected From Queue") <> -1 AND statusFromQueue_l_c<>"❌"){
+	return true;
+}
+if(sizeofarray(showArr)>0 and findinarray(showArr,tridentQueueStatus_l_c) == -1){
+	return true;
+}
+return false;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+extraParams = dict("anytype");
+autoUpdateDocNum = "1";
+autoUpdateAttr = _auto_update_triggered_from;
+index = find(_auto_update_triggered_from, "_");
+if(index > -1){ 
+    docNum = substring(_auto_update_triggered_from, 0, index);
+    if(isnumber(docNum)){
+    	 sub doc attr
+    	    autoUpdateDocNum = docNum;
+    	    autoUpdateAttr = substring(_auto_update_triggered_from, index + 1);
+    }
+}
+if(find(autoUpdateAttr , "/") > -1) { 
+    autoUpdateAttr = substring(autoUpdateAttr , 0, find(autoUpdateAttr , "/"));
+}
+put(extraParams, "autoUpdateDocNum", autoUpdateDocNum);
+put(extraParams, "autoUpdateAttr", autoUpdateAttr);
+if(autoUpdateAttr == "globalDiscountPercent_t"){
+    put(extraParams, "applyGlobalDiscount", true);
+}
+return commerce.system_calculations_process(extraParams);
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retStr = "";
+
+colDel = "**";
+rowDel = "%^%";
+
+commentAttr = "SPECIALS_GROUP";
+if (find(_line_item_comment, commentAttr) > -1) {
+	commentAttrs = split(_line_item_comment, rowDel);
+	for attr in commentAttrs {
+		splitAttr = split(attr, colDel);
+		attrKey = splitAttr[0];
+		if (attrKey == commentAttr) {
+			attrVal = splitAttr[1];
+			retStr = attrVal;
+		}
+	}
+}
+
+return retStr;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retString = string(customShaftSize_bg_ecpq);
+if(LengthUnits == "mm-"){
+	return string(util.convertLengthUnits("in-",LengthUnits , customShaftSize_bg_ecpq));
+}
+decimalloc = find(string(customShaftSize_bg_ecpq),".");
+decLen = len(substring(string(customShaftSize_bg_ecpq),decimalloc+1,10));
+if(decLen == 1){
+	retString = retString + "00";
+}
+elif(decLen == 2){
+	retString = retString + "0";
+}
+
+return retString;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                             
+															8.getcurrencyvalue() in String
+
+Takes a formatted currency string and returns the strings numeric value.
+
+
+Syntax:
+Float getcurrencyvalue(String value, [String currencyCode])
+
+Behaviour/Example:
+
+1. This function parses the first parameter using the currency format specified by the currency code passed in the second parameter and returns the float value.
+2. When the second parameter is omitted, this function uses the transaction's currency if used within a commerce transaction. When used elsewhere, the current user's currency preference is used.
+
+Example: getcurrencyvalue("€32,15", "EUR"); will return the Float 32.15.
+
+retArr = String[];
+currency = "USD"; 
+
+i = 0;
+for priceStr in price_abp_array_AP{
+	retStr = "Check"; 
+	if (NOT(isnull(priceStr)) AND priceStr<>"") {
+		priceFlt = getcurrencyvalue(priceStr, currency_AP);
+		exchangeRateStr = exchangeRate_abp_array_AP[i];
+		if (NOT(isnull(exchangeRateStr)) AND exchangeRateStr<>"" AND isnumber(exchangeRateStr)) {
+			exchangeRateFlt = atof(exchangeRateStr);
+			priceUSD = round(priceFlt * (1.0/exchangeRateFlt), 2);
+			retStr = formatascurrency(priceUSD, currency);
+		}
+	}
+	append(retArr, retStr);
+	i = i + 1;
+}
+
+return retArr;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retArr = String[];
+currency = "USD"; 
+
+i = 0;
+for priceStr in price_abp_array_AP{
+	retStr = "Check"; 
+	if (NOT(isnull(priceStr)) AND priceStr<>"" AND priceStr<>"Price cannot be calculated") {
+		priceFlt = getcurrencyvalue(priceStr, currency_AP);
+		exchangeRateStr = exchangeRate_abp_array_AP[i];
+		if (NOT(isnull(exchangeRateStr)) AND exchangeRateStr<>"" AND isnumber(exchangeRateStr)) {
+			exchangeRateFlt = atof(exchangeRateStr);
+			priceUSD = round(priceFlt * (1.0/exchangeRateFlt), 2);
+			retStr = formatascurrency(priceUSD, currency);
+		}
+	}
+	append(retArr, retStr);
+	i = i + 1;
+}
+
+return retArr;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retStr = "";
+attrKey = "Price";
+typeKey = "Type";
+totalPrice = 0.0;
+basicSeal = util.getDefaultValue("BASIC_SEAL_TYPE_TEXT");
+PART_PRICE_NOT_CALCULATED_TEXT= util.getDefaultValue("PART_PRICE_NOT_CALCULATED_TEXT");
+
+if (attributeBasedPricingString <> "") {
+	abpStrArr = jsonarray(attributeBasedPricingString);
+	abpStrArrSize = jsonarraysize(abpStrArr);
+	abpStrArrIndices = Integer[abpStrArrSize];
+
+	if (abpStrArrSize > 0) {
+		count = 0;
+		for index in abpStrArrIndices {
+			abpJSONObj = json();
+			abpJSONObj = jsonarrayget(abpStrArr, count, "json");
+			attrVal = jsonget(abpJSONObj, attrKey);
+			abpType = jsonget(abpJSONObj, typeKey);
+			if (abpType == basicSeal) {
+				if (NOT(isnull(attrVal)) AND attrVal <> "0.0") {
+					attrValFlt = getcurrencyvalue(attrVal);
+					totalPrice = totalPrice + attrValFlt;
+				} elif (attrVal == "0.0") {
+					return util.getDefaultValue("PART_PRICE_NOT_CALCULATED_TEXT");
+				}
+			}
+			count = count + 1;
+		}
+	}
+}
+
+retStr = formatascurrency(round(totalPrice, 2), currency_AP) + " " + currency_AP;
+
+return retStr;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retArr = String[];
+currency = "USD"; 
+
+i = 0;
+for priceStr in price_abp_array_AP{
+	retStr = "Check"; 
+	if (NOT(isnull(priceStr)) AND priceStr<>"") {
+		priceFlt = getcurrencyvalue(priceStr, currency_AP);
+		exchangeRateStr = exchangeRate_abp_array_AP[i];
+		if (NOT(isnull(exchangeRateStr)) AND exchangeRateStr<>"" AND isnumber(exchangeRateStr)) {
+			exchangeRateFlt = atof(exchangeRateStr);
+			priceUSD = round(priceFlt * (1.0/exchangeRateFlt), 2);
+			retStr = formatascurrency(priceUSD, currency);
+		}
+	}
+	append(retArr, retStr);
+	i = i + 1;
+}
+
+return retArr;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+retArr = String[];
+currency = "USD"; 
+
+i = 0;
+for priceStr in price_abp_array_AP{
+	retStr = "Check"; 
+	if (NOT(isnull(priceStr)) AND priceStr<>"") {
+		priceFlt = getcurrencyvalue(priceStr, currency_AP);
+		exchangeRateStr = exchangeRate_abp_array_AP[i];
+		if (NOT(isnull(exchangeRateStr)) AND exchangeRateStr<>"" AND isnumber(exchangeRateStr)) {
+			exchangeRateFlt = atof(exchangeRateStr);
+			priceUSD = round(priceFlt * (1.0/exchangeRateFlt), 2);
+			retStr = formatascurrency(priceUSD, currency);
+		}
+	}
+	append(retArr, retStr);
+	i = i + 1;
+}
+
+return retArr;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+return util.calculateTotalConfigPrice(attributeBasedPricingString_AP, "TOTAL", currency_AP, "");
+
+retStr = "";
+attrKey = "Price";
+totalPrice = 0.0;
+
+if (attributeBasedPricingString_AP <>"") {
+	abpStrArr = jsonarray(attributeBasedPricingString_AP);
+	abpStrArrSize = jsonarraysize(abpStrArr);
+	abpStrArrIndices = Integer[abpStrArrSize];
+	
+	if (abpStrArrSize > 0) {
+		count = 0;
+		for index in abpStrArrIndices {
+			abpJSONObj = json();
+			abpJSONObj = jsonarrayget(abpStrArr, count, "json");
+			attrVal = jsonget(abpJSONObj, attrKey);
+			if (NOT(isnull(attrVal)) AND attrVal<>"") {
+				attrValFlt = getcurrencyvalue(attrVal);
+				totalPrice = totalPrice + attrValFlt;
+			}
+			count = count + 1;
+		}
+	}
+}
+
+retStr = formatascurrency(round(totalPrice, 2), currency_AP) + " " + currency_AP;
+
+return retStr;
+
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                              9.html() in String
+
+Returns HTML encoded value.
+
+
+Syntax:
+String html(String str)
+
+Behaviour/Example:
+
+1. This function encodes the string parameter as safe HTML." +
+
+Example: html("<test>"); will return the String "&lt;test&gt;".
+
+2. If str is an empty string, then function returns an empty string.
+
+result = "<span style=\"font-size: small;\"><strong>Filter Column Categories</strong></span><script type='text/javascript'>"
++"function applyligstyle(){"
++"setTimeout(function(){"
++"console.log('LIG Price Triggered');"
++"applyLineItemGridStyleR2();"
++"},100);"
++"}"
++"CPQJS.onActionComplete('_update_line_items', applyligstyle);"
++"CPQJS.onTableLoaded('lig-table', applyligstyle);"
++"CPQJS.onAttributeChange('isCustomerlistpricemodified_eCPQ_t', applyligstyle);"
++"CPQJS.onAttributeChange('basePrice_Float_ecpq_l', applyligstyle);"
++"CPQJS.onActionComplete('add_certs_ecpq_t', applyligstyle);"
++ "CPQJS.onTableLoaded('lineItemGrid', applyligstyle);\n"
++"$('.quick-key-icon').click(function(){"
++"$('.quick-add-col_header-left').html('Product Search');})"
++"</script>"
++"<script type='text/javascript' src='$BASE_PATH$/javascript/LineItemGrid_R2.js'></script>";
+
+return result;
+
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+checkLinesFlag = clearDownloadsForExcel_eCPQ_c;
+    if(checkLinesFlag){
+	rowDelim = "$$$";
+	colDelim = "###";
+	result_export1="";
+	result_export2="";
+	i_validate = 0;
+	eachRow = "";
+	
+	CSVValidatedResult1 = replace(cSVAfterValidation_eCPQ_c,"'",""); 
+	CSVValidatedResult = split(CSVValidatedResult1,rowDelim);
+	
+	result_export1 ="<script>"; // return string for javascript
+	result_export1 =result_export1 +"function viewValidatedfile(){"
+	
+	+"console.log('After Click CSV');"
+	+"$('table').empty();";
+	
+	result_export1=result_export1+"$('table').append('<tr><th>Line Nr.</th><th>Source Location</th><th>Product</th><th>Customer Product</th><th>User Product Description</th><th>Serial#</th><th>Serial OEM</th><th>Qty</th><th>Internal Comments</th><th>External Comments</th><th>PCN</th><th>Part Number</th><th>LT (Days)</th><th>Customer List Price</th><th>Discount (%)</th><th>Discount Reason</th><th>Discount Sub Reason</th><th>Error Type - Warning</th><th>Error Details - Warning</th><th>Error Type - Critical</th><th>Error Details - Critical</th><th>Critical/Warning</th></tr>');"; 
+	
+	for eachPart_validate in CSVValidatedResult 
+	{
+	
+		if(i_validate >= 1 ) {
+			if(eachPart_validate <> "")
+			{
+			partsDetailsArray = split(eachPart_validate ,colDelim);
+	
+			eachRow = "<tr><td>"+partsDetailsArray[0]+"</td><td>"+partsDetailsArray[1]+"</td><td>"+partsDetailsArray[2]+"</td><td>"+partsDetailsArray[3]+"</td><td>"+partsDetailsArray[4]+"</td><td>"+partsDetailsArray[5]+"</td><td>"+partsDetailsArray[6]+"</td><td>"+partsDetailsArray[7]+"</td><td>"+partsDetailsArray[8]+"</td><td>"+partsDetailsArray[9]+"</td><td>"+partsDetailsArray[10]+"</td><td>"+partsDetailsArray[11]+"</td><td>"+partsDetailsArray[12]+"</td><td>"+partsDetailsArray[13]+"</td><td>"+partsDetailsArray[14]+"</td><td>"+partsDetailsArray[15]+"</td><td>"+partsDetailsArray[16]+"</td><td>"+partsDetailsArray[17]+"</td><td>"+partsDetailsArray[18]+"</td><td>"+partsDetailsArray[19]+"</td><td>"+partsDetailsArray[20]+"</td><td>"+partsDetailsArray[21]+"</td></tr>"; 		
+	
+			result_export1 = result_export1 + "$('table').append('"+eachRow+"');";
+			}
+		}
+		i_validate = i_validate +1;
+	}
+	
+	result_export1 = result_export1 + "var ua = window.navigator.userAgent;"
+	            +"var msie = ua.indexOf('MSIE ');"
+	            +"console.log(msie);"
+	            +"console.log(navigator.userAgent);"
+	            +"console.log('testprint');"
+	            +"console.log(!!navigator.userAgent.match(/Trident.*rv\\:11\\./));"
+	            +"if (msie > 0 || !!navigator.userAgent.match(/Trident.*rv\\:11\\./))"
+	            +"{"
+	            +"console.log('inside if loop');"
+				+"frame.document.open(\"txt/html\",\"replace\");"
+			    +"frame.document.write(document.getElementById('dvData').innerHTML);"
+				+"frame.document.close();"
+				+"frame.focus();"
+				+"frame.document.execCommand('SaveAs',true,'Download.xls');"
+	            +"}"
+	            +"else if(navigator.userAgent.toLowerCase().indexOf('firefox') > -1){"
+				+"window.open('data:application/vnd.ms-excel,' + encodeURIComponent($('#dvData').html()));"
+	            +"}"
+	            +"else"
+	            +"{"
+	            +"window.open('data:application/vnd.ms-excel,' + encodeURIComponent($(\"#dvData\").html()));"
+	            +"}"
+	            +"};"
+	            +"CPQJS.onActionComplete('viewValidatedFile_ecpq_c', viewValidatedfile);"
+	            +"</script>";
+	
+	result_export2 = result_export2 + "<div id='dvData'>"
+	   +" <table border = '1'>"
+	    +"</table>"
+	+"</div>";	
+	
+	return result_export1+result_export2;
+}
+
+else
+{
+	return "";
+}
+
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                               10.isnumber() in String
+
+Returns true when the argument is a number.
+
+
+Syntax:
+Boolean isnumber(String str)
+
+Behaviour/Example:
+
+1. If str is an empty string, then function returns false.
+
+2. If no string is passed to the function, then a compile time error is thrown
+
+ret = "";
+conversionRate = "";
+
+
+if((_system_base_currency== oRCL_INT_TargetCurrency_t ) OR (oRCL_INT_TargetCurrency_t == "")) {
+	conversionRate = "1.0";
+} else {
+	params = dict("string");
+	put(params, "CURRENTCURRENCY", _system_base_currency);
+	put(params, "TARGETCURRENCY", oRCL_INT_TargetCurrency_t);
+	soapReturn = util.oRCL_INT_GetTemplates("test", "getExchangeRate", params);
+	path = string[1];
+	path[0] = "/soap:Envelope/soap:Body/bm:getExchangeRateResponse/bm:exchangeRate/bm:conversionRate";
+	getRate = readxmlsingle(soapReturn , path);
+	conversionRate = get(getRate, path[0]);
+	if(isnumber(conversionRate) == false){
+		Error occured. Return 0 instead
+		conversionRate = "0.0";
+	}
+}
+
+return "1~oRCL_INT_ExchangeRate_t~" + conversionRate + "|";
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+extraParams = dict("anytype");
+autoUpdateDocNum = "1";
+autoUpdateAttr = _auto_update_triggered_from;
+index = find(_auto_update_triggered_from, "_");
+if(index > -1){ 
+    docNum = substring(_auto_update_triggered_from, 0, index);
+    if(isnumber(docNum)){
+    	    sub doc attr
+    	    autoUpdateDocNum = docNum;
+    	    autoUpdateAttr = substring(_auto_update_triggered_from, index + 1);
+    }
+}
+if(find(autoUpdateAttr , "/") > -1) { 
+    autoUpdateAttr = substring(autoUpdateAttr , 0, find(autoUpdateAttr , "/"));
+}
+put(extraParams, "autoUpdateDocNum", autoUpdateDocNum);
+put(extraParams, "autoUpdateAttr", autoUpdateAttr);
+if(autoUpdateAttr == "globalDiscountPercent_t"){
+    put(extraParams, "applyGlobalDiscount", true);
+}
+return commerce.system_calculations_process(extraParams);
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+res = commerce.copyLinesToTransaction_c("ADD_CONVERT");
+
+if (isnumber(res)) {
+	
+	return "https://" + _system_supplier_company_name + ".bigmachines.com/commerce/transaction/eCPQ/" + res;
+}
+
+
+return "https://" + _system_supplier_company_name + ".bigmachines.com/commerce/transaction/eCPQ/" + _system_buyside_id;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+if(isnumber(version_number_createNewVersionInternal_c)){
+	return atoi(version_number_createNewVersionInternal_c) -1;
+}
+if(version_number_createNewVersionInternal_c == ""){
+	return 0;
+}
+return versionInternal_ecpq_t_c+1;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+returnSB = stringbuilder();
+sbappend(returnSB, commerce.setQuoteStatus_ecpq("reviseQuote"));
+sbappend(returnSB, commerce.setQuoteStatus_ecpq("Create Revision"));//Soloman 31849 - Change the Action Name
+
+for line in transactionLine{	
+	returnSB = sbappend(returnSB,line._document_number,"~customerDeliveryDate_eCPQ_l~|");
+}
+
+if (approvalRevision_ecpq_t<>"" AND isnumber(approvalRevision_ecpq_t)) {
+	newRev = atoi(approvalRevision_ecpq_t) + 1;
+	sbappend(returnSB,"1~approvalRevision_ecpq_t~", string(newRev),"|");
+}
+sbappend(returnSB, commerce.addRowToApprovalHistoryArray("revise"), "|");
+allApprovedDict = dict("boolean");
+sbappend(returnSB, commerce.updateApprovalMasterString("version", allApprovedDict), "|");
+sbappend(returnSB, "1~approvedOrRejectedIndexes_ecpq_t~|"); 
+
+return sbtostring(returnSB);
+
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+tsJSON = json();
+jsonput(tsJSON, "rows", technicalSurvey_array_c);
+reconfigDocNum = jsonpathgetsingle(tsJSON, "$.rows[?(@.select_ts_c==true)].outboardSystemDocNum_c", "string");
+
+if (NOT(isnull(reconfigDocNum)) AND reconfigDocNum<>"" AND isnumber(reconfigDocNum)) {
+	return commerce.configureModelRouting_c("RECONFIG_OUTBOARD_SYSTEM", reconfigDocNum);
+}
+
+
+return "https://" + _system_supplier_company_name + ".bigmachines.com/commerce/transaction/eCPQ/" + _system_buyside_id;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+result = String[][];
+selectCol = String[] {"price"};
+whereCol = String[] {"drainTermination", "tankMaterial","flangeRating","blindFlanges"};
+whereColVal = string[] {drainTermination, tankMaterial,flangeRating,blindFlanges};
+whereComps = string[]{"LIKE","LIKE","LIKE","LIKE"};
+result = gettabledata("BlindFlangeDrainTerm", selectCol, whereCol, whereColVal);  
+result = util.replaceGetTabledata("BlindFlangeDrainTerm", selectCol, whereCol, whereColVal, whereComps,false);
+print result[0][0];
+if(isnumber(result[0][0])){
+return atof(result[0][0])*pricingFactor;
+}
+return 0;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+if(isnumber(otherTTPrice)) {
+
+	QuoteCurrency=processCurrency;
+	OtherPrice=util.getCurrencyConversion(QuoteCurrency, atof(otherTTPrice));
+	
+	return OtherPrice;
+}
+
+return 0.0;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                                11. join() in String
+
+The function concatenates a String Array into a String with a specified delimiter.
+
+
+Syntax:
+String join(String[] str_array, String delimiter)
+
+Behaviour/Example:
+
+1. This function is case-sensitive.
+
+2. If str array is empty, then function returns empty string.
+
+3. If both str and delimiter are empty, then function returns empty string.
+
+4. If delimiter is empty, then function returns all the array entries concatenated.
+
+Example: strArr1 = string[]{"1", "2", "3"}; strArr2 = join(strArr1, ""); will set the value of strArr2 to "123".
+
+access = string[];
+if(_transaction_s_checkoutAccessEnabled_t <> ""){
+    access = split(_transaction_s_checkoutAccessEnabled_t, "~");
+}
+if(_transaction_s_transactionSource_t == "buyerInitiated"){
+        if(findinarray(access, "SELF_SERVICE_CHECKOUT") == -1){
+        append(access, "SELF_SERVICE_CHECKOUT");
+        }
+} else {
+        if(findinarray(access, "SALES_REP_CHECKOUT") == -1){
+            append(access, "SALES_REP_CHECKOUT");
+        }
+}
+if(isempty(access)){
+        return "SALES_REP_CHECKOUT";
+}
+return join(access,"~");
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retDictOfDicts = dict("dict<string>");
+allowValues = string[];
+
+append(allowValues,fetchBOMBookingSite_FBOM_c);
+retDict = dict("string");
+put(retDict, BM_CM_RULES_MESSAGE, "Please do not change the Booking Site.");
+put(retDict, BM_CM_RULES_LOCATION, "Top");
+put(retDict, BM_CM_RULES_OPERATOR, "Allow");
+put(retDict, BM_CM_RULES_VALUES, join(allowValues,"~"));
+put(retDictOfDicts, "bookingSite_t", retDict);
+
+return retDictOfDicts;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+result = "";
+productSetIdArray = String[];
+modelLinestobePrinted = String[];
+for line in transactionLine
+{
+	if(line.partNumber_ecpq_l <> "")
+	{
+		
+		if(findinarray(productSetIdArray,line.productSetId_l_c) == -1 AND line.operatingModel_l_c <> "NC")
+		{
+		   print line.partNumber_ecpq_l;
+		   print line.operatingModel_l_c;
+		   append(modelLinestobePrinted , "documentNumber##"+line._document_number+"##"+line.productSetId_l_c);
+		   append(productSetIdArray,line.productSetId_l_c);
+		}
+	}
+}
+print productSetIdArray;
+print modelLinestobePrinted;
+
+result = result + "1~pMULines_c~" + join(modelLinestobePrinted,"#@#") + "|";
+return result;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Dict2 = dict("string");
+Dict3 =  dict("dict<string>"); 
+distributorDataJson = json();
+siteArray = string[];	
+companyName = _system_company_name;
+resultSet = BMQL("SELECT BOOKING_SITE FROM DistributorDetails WHERE COMPANY_NAME = $companyName AND REGION = $customerRegion_ecpq_t");
+print resultSet;
+for each in resultSet{
+	append(siteArray,get(each,"BOOKING_SITE"));
+}
+
+put(Dict2,"message", "Booking site for distributor should be selected from "+join(siteArray,","));
+put(Dict2,"location", "Top");
+put(Dict2,"operator", "Allow");
+put(Dict2,"values", join(siteArray,"~"));
+put(Dict3, "bookingSite_t", Dict2);
+
+return Dict3;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+returnVal = "";
+
+if(MODEL_INFO_JSON <> "" and (not isnull(MODEL_INFO_JSON)))
+{
+	inputJson = json(MODEL_INFO_JSON);
+	sitesJson = jsonget(inputJson,"OriginSites","json");
+	sites = jsonkeys(sitesJson);
+	returnVal = join(sites, "|^|"); 
+}
+return returnVal;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+resultArr = string[];
+parentConfigInputsJson = json(parentConfigInputsJSON_AP);
+PUMP_DRAIN_TYPE = jsonget(parentConfigInputsJson,"PUMP_DRAIN_TYPE");
+
+
+if(PUMP_DRAIN_TYPE <> "NONE" AND PUMP_DRAIN_TYPE <> ""){
+	recordSet = bmql("select * from Piping_System_Matrix where Feature = 'Casing Drain Accessories'");
+	data = "";
+	for each in recordSet{
+		data = get(each,"DRAIN_VALVE_INCLUDED");
+	}
+	valueArr = split(data ,",");
+	for eachVal in valueArr{
+		append(resultArr,eachVal);
+	}
+}else{
+	return "NA_DRAIN_VALVE_INCLUDED";
+}
+return join(resultArr,"|^|");
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+selValuesArr = string[];
+resultSet = BMQL("SELECT FaceMaterial FROM NonStdFaceMultiplier WHERE ModelName = $sealModel AND Active = 'Y' AND Attribute1 = 'RotatingFace'");
+for each in resultSet{
+	append(selValuesArr,get(each,"FaceMaterial"));
+}
+return join(selValuesArr,"|^|");
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+data = "Coupling^^Level Indicator Coupling";
+data = data +"$$BASE";
+data = data + "$$internalConnections LIKE " + internalConnections;
+data = data + "$$pipeSchedule = " + pipeSchedule;
+data = data + "$$pipeMaterial = " + tankMaterial;
+data = data + "$$pipeSize = 3/4";
+data = data + "$$oletCurvature LIKE Radiused";
+
+select = String[]{"groupName", "flowservePartNo", "description", "qty", "manfPartNo"};
+ret = util.fetchStringResultByStringAndSelect(data, select);
+
+if(find(ret, "ERROR:") <> 0) {
+	dataArray = split(ret, "**");
+	dataArray[3] = "2";
+	ret = join(dataArray, "**");
+}
+
+return ret;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retArr=string[];
+if(accessoriesPLMVariantSpecXML_PF <> ""){
+	xpaths = string[];
+	xpaths[0] = "//Specification[@SpecName='COUPLING MANUFACTURER']";
+	xpaths[1] = "//Specification[@SpecName='COUPLING FORM']";
+	xpaths[2] = "//Specification[@SpecName='COUPLING TYPE']";
+	xpaths[3] = "//Specification[@SpecName='COUPLING SIZE']";
+	xpaths[4] = "//Specification[@SpecName='COUPLING_GUARD_MATERIAL']";
+	xpaths[5] = "//Specification[@SpecName='BASEPLATE_NAME']";
+	xpaths[6] = "//Specification[@SpecName='BASEPLATE_SIZE']";
+	output = readxmlsingle("<test>"+accessoriesPLMVariantSpecXML_PF+"</test>", xpaths);
+	for xpath in xpaths{ 
+		val=get(output, xpath);	
+		if(not isnull(val)){
+			append(retArr,val);
+		}
+	}
+}
+return join(retArr,"_");
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                                  12.len() in String
+
+Returns the length of a String.
+
+
+Syntax:
+Integer len(String str)
+
+Behaviour/Example:
+
+1. If str is an empty string, then function returns 0.
+
+2. If a string with spaces is passed as an input, then the spaces are counted in the length of the string. For example, len ("The cat in the hat") returns 18
+
+sfaSynchronizationID = "";
+
+if (len(opportunityID_t) > 0) {
+	sfaSynchronizationID = opportunityID_t + "-" + _document_number + "-" + _part_number;
+}
+
+return sfaSynchronizationID;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+returnvalue=dict("dict<string>");
+startDateMsg="";
+endDateMsg="";
+hasStartDate=false;
+hasEndDate=false; 
+mainStartDate=getdate();
+mainEndDate=getdate();
+if(len(contractStartDate_t)>0){
+	hasStartDate=true;
+	mainStartDate=strtojavadate(contractStartDate_t , "MM/dd/yyyy HH:mm:ss");
+}
+if(len(contractEndDate_t)>0){
+	hasEndDate=true;
+	mainEndDate=strtojavadate(contractEndDate_t , "MM/dd/yyyy HH:mm:ss");
+}
+for transaction in transactionLine{
+	subStartDate=strtojavadate(transaction.contractStartDate_l , "MM/dd/yyyy HH:mm:ss");
+	subEndDate=strtojavadate(transaction.contractEndDate_l , "MM/dd/yyyy HH:mm:ss");
+	if(hasStartDate AND comparedates(mainStartDate,subStartDate) >0)
+	{
+		dateTimeArray=split(contractStartDate_t," ");
+		dateString=dateTimeArray[0];
+		startDateMsg = startDateMsg+ "(Doc # "+ transaction._document_number+
+		") : Line level contract start date should be on or after header level start date : " 
+		+dateString +"\n";
+	}
+	if(hasEndDate AND  comparedates(mainEndDate,subEndDate) <0){
+		dateTimeArray =split(contractEndDate_t," ");
+		dateString =dateTimeArray[0];
+		endDateMsg = endDateMsg+ "(Doc # "+ transaction._document_number+
+		") : Line level contract end date should be on or before header level end date : " 
+		+dateString +"\n";
+	}
+}
+if(len(startDateMsg)>0){
+	value = dict("string");
+	put(value,"message",startDateMsg);
+	put(returnvalue,"contractStartDate_t",value);
+}
+if(len(endDateMsg)>0){
+	value = dict("string");
+	put(value,"message",endDateMsg);
+	put(returnvalue,"contractEndDate_t",value);
+}
+return returnvalue;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retDictOfDicts = dict("dict<string>");
+
+allowValues = stringbuilder();
+recordSet = bmql("SELECT DiscountSubReason FROM DiscountReasons WHERE DiscountReason = $discountReasonforSelectedLines_ecpq_c");
+for record in recordSet {
+	sbappend(allowValues, get(record, "DiscountSubReason"), "~");
+}
+
+
+allowValuesStr = sbtostring(allowValues);
+valuesLen = len(allowValuesStr);
+allowValuesStr = substring(allowValuesStr, 0, valuesLen - 1);
+
+retDict = dict("string");
+put(retDict, BM_CM_RULES_MESSAGE, "Sub-Discount Reason selected is not valid for the selected Discount Reason.");
+put(retDict, BM_CM_RULES_LOCATION, "Top");
+put(retDict, BM_CM_RULES_OPERATOR, "Allow");
+put(retDict, BM_CM_RULES_VALUES, allowValuesStr);
+put(retDictOfDicts, "discountSubReasonforSelectedLines_ecpq_c", retDict);
+
+return retDictOfDicts;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+returnvalue=dict("dict<string>");
+startDateMsg="";
+endDateMsg="";
+hasStartDate=false;
+hasEndDate=false; 
+mainStartDate=getdate();
+mainEndDate=getdate();
+if(len(contractStartDate_t)>0){
+	hasStartDate=true;
+	mainStartDate=strtojavadate(contractStartDate_t , "MM/dd/yyyy HH:mm:ss");
+}
+if(len(contractEndDate_t)>0){
+	hasEndDate=true;
+	mainEndDate=strtojavadate(contractEndDate_t , "MM/dd/yyyy HH:mm:ss");
+}
+for transaction in transactionLine{
+	subStartDate=strtojavadate(transaction.contractStartDate_l , "MM/dd/yyyy HH:mm:ss");
+	subEndDate=strtojavadate(transaction.contractEndDate_l , "MM/dd/yyyy HH:mm:ss");
+	if(hasStartDate AND comparedates(mainStartDate,subStartDate) >0)
+	{
+		dateTimeArray=split(contractStartDate_t," ");
+		dateString=dateTimeArray[0];
+		startDateMsg = startDateMsg+ "(Doc # "+ transaction._document_number+
+		") : Line level contract start date should be on or after header level start date : " 
+		+dateString +"\n";
+	}
+	if(hasEndDate AND  comparedates(mainEndDate,subEndDate) <0){
+		dateTimeArray =split(contractEndDate_t," ");
+		dateString =dateTimeArray[0];
+		endDateMsg = endDateMsg+ "(Doc # "+ transaction._document_number+
+		") : Line level contract end date should be on or before header level end date : " 
+		+dateString +"\n";
+	}
+}
+if(len(startDateMsg)>0){
+	value = dict("string");
+	put(value,"message",startDateMsg);
+	put(returnvalue,"contractStartDate_t",value);
+}
+if(len(endDateMsg)>0){
+	value = dict("string");
+	put(value,"message",endDateMsg);
+	put(returnvalue,"contractEndDate_t",value);
+}
+return returnvalue;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+NOT_ALLOWED=string[]{"approved","presented","closed_bmClone_1","cancelledRejected","closed","generateProposal"};
+if(findinarray(NOT_ALLOWED,_system_current_step_var)<>-1)
+{
+	return false;
+}
+attributeVarNames=dict("integer");
+if(NOT(isnull(customerReference_ecpq_l)) AND customerReference_ecpq_l<>"")
+{
+	put(attributeVarNames,"customerReference_ecpq_l",len(customerReference_ecpq_l));
+}
+return util.validateConditionForFieldLength(attributeVarNames);
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+inputJson = json(ACT_VALID_VALUES_JSON);
+result = "";
+if(jsonpathcheck(inputJson, "$.ACTUATOR_SIZE"))
+{
+	optionsJson = jsonget(inputJson, "ACTUATOR_SIZE", "json");
+	options = jsonkeys(optionsJson);
+	print(options);
+	for each in options
+	{
+		result = result+"|^|"+each;
+	}
+	if(len(result) > 0)
+	{
+		result = substring(result, 3);
+	}
+}
+return result;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+lubricationPort="";
+valveNumberInput= split(valveNumberInput_PF,"-");
+lubPort=upper(valveNumberInput[2]);
+if(len(lubPort)==4){
+lubricationPo=substring(lubPort, 3,4);
+recordSet = bmql("Select Menu_Options from BTV_SMARTCODE where AttVariable_Name='lubricationPort_BTV' AND Smartcode=$lubricationPo");
+for lubricationP in recordSet{
+ lubricationPort = get(lubricationP,"Menu_Options");
+}
+}
+else{
+lubricationPort="None";
+}
+
+return lubricationPort;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+rowDelimiter = "$$$";
+colDelimiter = "%%%";
+colDelimiter = "#@#@#@";
+resultArray = string[];
+
+if(selectedPartsString_PF <> "" AND NOT ISNULL(selectedPartsString_PF)) {
+	if(endswith(selectedPartsString_PF,rowDelimiter)) {
+		tempString = substring(selectedPartsString_PF,0,len(selectedPartsString_PF)-len(rowDelimiter));
+		resultsArray = split(tempString ,rowDelimiter);
+		for item in resultsArray{
+			eachItem = split(item,colDelimiter);
+			append(resultArray ,eachItem[17]);
+			
+		}
+	}
+	
+}
+
+return resultArray;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retString = string(customBoreSize_bg_ecpq);
+if(LengthUnits == "mm-"){
+	return string(util.convertLengthUnits("in-",LengthUnits , customBoreSize_bg_ecpq));
+}
+decimalloc = find(string(customBoreSize_bg_ecpq),".");
+decLen = len(substring(string(customBoreSize_bg_ecpq),decimalloc+1,10));
+if(decLen == 1){
+	retString = retString + "00";
+}
+elif(decLen == 2){
+	retString = retString + "0";
+}
+
+return retString;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                                13.lower() in String
+															
+Converts all of the characters in the text to lower case.
+
+
+Syntax:
+String lower(String str)
+
+Behaviour/Example:
+
+1. This function is case-sensitive.
+
+2. If str is empty, then function returns empty string.
+
+returnDict = dict("dict<string>");
+attributeDict = dict("string");
+selectedTemplate = lower(userSelectedQuotePlatform_eCPQ_c);
+
+recordset = bmql("select Variable_Name, Platform_Type, Platform_Behavior from Proposal_OutputAttr");
+for record in recordset {
+    varName = get(record,"Variable_Name");
+    platformStr = get(record,"Platform_Type");
+    platformBehavior = get(record,"Platform_Behavior");
+    if(platformBehavior == "READ_ONLY" AND platformStr <> ""){
+        platforms = split(platformStr,"~");
+        for each in platforms {
+            if(lower(each) == selectedTemplate){
+                put(attributeDict,varName,"READ_ONLY");
+            }
+
+        }
+
+    }
+
+}
+put(returnDict,"ATTRIBUTES",attributeDict);
+return returnDict;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+fileLoc = "https://" + lower(_system_supplier_company_name) + ".bigmachines.com/bmfsweb/" + lower(_system_supplier_company_name) + "/image/ECPQ/End-User_Certificate_download.pdf";
+retVal = "<div><span><a href=\"" + fileLoc + "\" target=\"_blank\">End-User_Certificate_download.pdf</a></span></div>";
+return retVal
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+selectedDocNumArr=split(_system_selected_document_number,"~");
+if(partNumber_l_c <> "" AND findinarray(selectedDocNumArr,_document_number) <> -1){			
+	if(find(userQueues_l_c,queueName_l_c+"_ADMIN") <> -1){
+		return false;
+	}elif(quoteQueueAssignedTo_l_c <> "" AND lower(quoteQueueAssignedTo_l_c) <> lower(_system_user_login) AND validateCommentFlag_l_c){
+		return true;
+	}
+}
+return false;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+iteName = lower(_system_supplier_company_name);
+url = "https://"+siteName+".bigmachines.com/commerce/transaction/eCPQ/"+_system_buyside_id;
+print "DESTINATION_DELETE"+" "+_system_buyside_id;
+print getdate();
+return url;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+firstName = approverFirstName_ecpq_t;
+lastName = approverLastName_ecpq_t;
+approverName = lower(firstName + " " + lastName);
+userFound = false;
+userName = "";
+retString = stringbuilder();
+recordset = BMQL("select USER_NAME from UserRoles");
+for record in recordset {
+	userName = get(record,"USER_NAME");
+	if(lower(userName) == approverName) {
+		userFound = true;
+		break;
+	}
+}
+sbappend(retString, "1~userFound_ecpq_t~", string(userFound), "|");*/
+retString = stringbuilder();
+sbappend(retString, commerce.searchApprover_ecpq());
+return sbtostring(retString);
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+userLocationDir = bmql("SELECT Country FROM Users_FCO WHERE UserName = $_BM_USER_LOGIN");
+
+for index in userLocationDir{
+	if(lower(get(index, "Country")) == "all"){
+		return false;
+	}
+}
+
+if( (actuatorTypePunchIn_PF=="Norbro")){
+	return true;
+}
+return false;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retArr=string[];
+for each in CC_description{
+	append(retArr,lower(each));
+}
+return retArr;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+result = "";
+if(motorConfigInputsJson_PF <> ""){
+	Pumpdetailsjson = json(motorConfigInputsJson_PF);
+	locationJson = jsonget(Pumpdetailsjson,"supplylocationdetails","json",json());
+	location = jsonget(locationJson,"currentChoice","string","");
+	location = lower(location);
+	if(find(location,"pozuelo") <> -1){
+		result = "CLAMPED";
+	}elif(find(location,"suzhou") <> -1){
+		result = "WELDED";
+	}
+}
+return result;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+status = jsonget(json(integrationProcessedResult), "Status", "string","");
+retVal="";
+if(status<>"" and lower(status)=="failure"){
+	retVal="No Search Results Found";
+}else{
+	partNumArr= jsonget(json(integrationProcessedResult), "EquipmentList", "jsonarray");
+	if(jsonarraysize(partNumArr)<1){
+		retVal="No Search Results Found";
+	}
+}
+return retVal;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                           14. replace() in String
+													
+Returns a copy of the string str with all occurrences of substring old replaced by new. If the optional integer argument n is given, only the first n occurrences are replaced.
+
+
+Syntax:
+String replace(String str, String old, String new, [Integer n])
+
+Behaviour/Example:
+
+1. This function is case-sensitive.
+
+2. replace("", "", "") throws an exception.
+
+3. replace("abc", "", "") throws an exception.
+
+4. replace("abc", "", "1") throws an exception.
+
+selectedDocNumStr = _system_selected_document_number;
+selectedDocNumArr =string[];
+if (selectedDocNumStr <> "") {
+	selectedDocNumArr = split(selectedDocNumStr, "~");
+}
+retStr="";
+strucureVar="";
+for line in transactionLine{
+	systemComments=line.systemComments_c;
+	docNum=line._document_number;
+	if(findinarray(selectedDocNumArr, docNum) <> -1){
+		
+		if(strucureVar=="" and find(systemComments,"Structure")==-1){
+			strucureVar="\n Structure \n";
+			strucureVar=strucureVar+"QTY \t Description  \t \t \t PCN \t Part NBR ";
+		}
+		strucureVar=strucureVar+"\n"+string(line._price_quantity)+"\t"+line.partDescription_ecpq_l+"\t"+line.pCN_line_c+"\t"+line.bUPartNumber_c+"\t";
+			retStr=retStr+line._document_number+"~systemComments_c~"+systemComments+"$$##|";
+	}
+}
+retStr=replace(retStr,"$$##",strucureVar);	
+return retStr;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+if(find(_auto_update_triggered_from,"unitCost_Float_ecpq_l") >- 1){
+	 unitCostDoc= replace(_auto_update_triggered_from, "_unitCost_Float_ecpq_l", "");
+	 costInputStr=unitCostDoc+"%%";
+	sbappend(returnSB,"|1~showUnitCostDialog_t_c~true|");
+}
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+returnSB = stringbuilder();
+
+sbappend(returnSB, "1~nexusUpdateJSON_t_c~|");
+sbappend(returnSB, "1~nexusNotificationsText_t_c~|");
+sbappend(returnSB, "1~nexusNotificationsHTML_t_c~|");
+
+for line in transactionLine {
+	docNum = line._document_number;
+	
+	sbappend(returnSB, docNum, "~nexusNotificationFlag_l_c~false|");
+	
+	plmUpdateJSON = json(); 
+	jsonput(plmUpdateJSON, "updateArr", line.pLMUpdateHistory_array_c);
+	jsonpathset(plmUpdateJSON, "$..notificationFlag_plmUpdateHistoryArr_c", false);
+	plmUpdateArr = jsonget(plmUpdateJSON, "updateArr", "jsonarray");
+	sbappend(returnSB, docNum, "~pLMUpdateHistory_array_c~", jsonarrayrefid(plmUpdateArr), "|");
+	
+}
+
+if (deleteLineDocNums_t_c<>"" AND quoteStatus_t <> "orderSubmitted") { 
+	deleteDocNumStr = replace(deleteLineDocNums_t_c, ",", "~");
+	sbappend(returnSB, commerce.deleteLinesAPI_ecpq(deleteDocNumStr));
+}
+
+return sbtostring(returnSB);
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+finalLtDays = 0;
+if(allPartsProgramString_l_c<>"" AND allPartsProgramString_l_c<>"&&&&&&&&##")
+{
+cuscon1=find(detailedPriceCalculation_l_c,"###");
+cuscon2=find(detailedPriceCalculation_l_c,"***");
+cuscon=substring(detailedPriceCalculation_l_c, cuscon1+3,cuscon2);
+
+Rows=split(allPartsProgramString_l_c,"##");
+for Row in Rows{
+if(Row<>""){
+Cols=split(Row,"&&");
+cluster=replace(cols[0], " ", "");
+adder="0";
+if(cols[2]<>""){
+adder=cols[2];
+}
+lt="0";
+if(cols[3]<>""){
+lt=cols[3];
+}
+
+finalLtDays=atoi(adder)+atoi(lt);
+if(cuscon=="Customer Contract"){
+finalLtDays=lTDays_ecpq_l;
+}
+}}}
+return string(finalLtDays);
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+partDisplayNumber = _part_display_number;
+if(partDisplayNumber <> ""){
+	partDisplayNumber = replace(partDisplayNumber, "|", " ");
+	partDisplayNumber = replace(partDisplayNumber, "~", " ");
+}
+return partDisplayNumber;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+result=false;
+if(startswith(nominalDiameter_ARGS,"DN")==true){
+	valveSize = replace(nominalDiameter_ARGS,"DN","");
+	valveSizeInt = atof(valveSize);
+}
+else{
+	valveSizeInt = atof(nominalDiameter_ARGS);
+}
+if((faceToFaceDimension_ARGS=="ASME" AND valveSizeInt<=12) OR (faceToFaceDimension_ARGS=="Din" AND valveSizeInt<=300) AND operator_PF=="Gear")
+   {  result=true; }
+   
+return result;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                             15.split() in String
+
+The function splits a String with respect to the specified separator.
+
+
+Syntax:
+String[] split(String str, String separator)
+
+Behaviour/Example:
+
+1. This function is case-sensitive.
+
+2. If str is empty string then function returns empty array of size 1.
+
+3. If both str and separator is empty, then function returns empty array of size 1.
+
+4. If separator is empty, then then every character in the passed string str is split.
+
+Example: strArray = split("a.b.c", ""); will return an array with every character split, that is sa will be ["a",".", "b", ".", "c"] with size 5.
+
+sb=stringbuilder();
+for line in transactionLine{
+	if(find(line.originalLineInfo_l_c,"$$") <> -1){
+		originalLineInfoSplitted=split(line.originalLineInfo_l_c,"$$");
+		sbappend(sb,line._document_number,"~queueAssignedTo_l_c~",originalLineInfoSplitted[1],"|");
+	}
+}
+return sbtostring(sb);
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retBool=false;
+if(pumps_ecpq_t_c == true AND isPumpPresent_c == true){
+  if(documentationContactEmail_ecpq_t <> ""){
+   documentationEmailsArr=split(documentationContactEmail_ecpq_t,";");
+   for each in documentationEmailsArr{
+		if(find(each,"@")==-1){
+		 retBool=true;
+		 break;
+		}
+  }
+}
+}
+return retBool;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Bsid=commerce.versionNavigation_c("Next");
+if(Bsid<>"" AND Bsid<>"null" AND NOT isnull(Bsid) AND find(Bsid,"Bsid")<>-1){
+ Nextid=split(Bsid,"Bsid");
+ return "https://"+_system_supplier_company_name+".bigmachines.com/commerce/transaction/eCPQ/"+Nextid[1];
+}
+return "https://"+_system_supplier_company_name+".bigmachines.com/commerce/transaction/eCPQ/"+systemTransactionID_t;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Ret=commerce.versionNavigation_c("");
+if(Find(Ret,"|")<>-1){
+ Value=split(ret,"_c~");
+  Versions=substring(Value[1],0,-1);
+  return Versions;
+}
+return "";
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Bsid=commerce.versionNavigation_c("Previous");
+if(Bsid<>"" AND Bsid<>"null" AND NOT isnull(Bsid) AND find(Bsid,"Bsid")<>-1){
+ Previd=split(Bsid,"Bsid");
+ return "https://"+_system_supplier_company_name+".bigmachines.com/commerce/transaction/eCPQ/"+Previd[1];
+}
+return "https://"+_system_supplier_company_name+".bigmachines.com/commerce/transaction/eCPQ/"+systemTransactionID_t;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+returnDict = dict("dict<string>");
+attributeDict = dict("string");
+selectedTemplate = lower(userSelectedQuotePlatform_eCPQ_c);
+
+recordset = bmql("select Variable_Name, Platform_Type, Platform_Behavior from Proposal_OutputAttr");
+for record in recordset {
+    varName = get(record,"Variable_Name");
+    platformStr = get(record,"Platform_Type");
+    platformBehavior = get(record,"Platform_Behavior");
+    if(platformBehavior == "READ_ONLY" AND platformStr <> ""){
+        platforms = split(platformStr,"~");
+        for each in platforms {
+            if(lower(each) == selectedTemplate){
+                put(attributeDict,varName,"READ_ONLY");
+            }
+
+        }
+
+    }
+
+}
+put(returnDict,"ATTRIBUTES",attributeDict);
+return returnDict;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+if(_transaction_eSignatureAttributeSet_esig_status == "Rejected" OR 
+	_transaction_eSignatureAttributeSet_esig_status == "Cancelled"){
+	return "BUYER"; 
+} 
+access = split(_transaction_s_checkoutAccessEnabled_t, "~"); 
+if(findinarray(access, "SELF_SERVICE_CHECKOUT") <> -1){ 
+	return "BUYER"; 
+} 
+return "SELLER";
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+returnSB=stringbuilder();
+if(inputForUnitCost_t_c<>"")
+{
+    inputArray=split(inputForUnitCost_t_c,"%%");
+    docNum=inputArray[0];
+    oldVal=inputArray[2];
+    sbappend(returnSB,docNum,"~unitCost_Float_ecpq_l~",oldVal,"|");
+}
+sbappend(returnSB,"1~showUnitCostDialog_t_c~false|");
+sbappend(returnSB,"1~inputForUnitCost_t_c~|");
+sbappend(returnSB,"1~selectReasonForChange_t_c~|");
+sbappend(returnSB,"1~unitCostErrorMessageText_t_c~|");
+return sbtostring(returnSB);
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+tagNoArr= string[];
+
+massupload = util.getVariableNamesFromDTForMassUpload(massUploadString_PF, "lFPSActuators_LFPS", "", "");
+
+massuploadData = split(massupload , "##");
+
+for each in massuploadData{
+
+	if(find(each, "Tag Number:") <>-1){
+	value = split(each, ":");
+	tagVal = value[1];
+	tagval1 = split(tagVal, ";");
+		for eachval in tagval1{
+		append(tagNoArr, eachval);
+		}
+	}
+}
+
+return tagNoArr;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+result = mOTOR_VIK_EXECUTION_PF;
+	OthersArr = split(addionalInfoArrayDataETO_PF,",");
+	if(findinarray(OthersArr,"VIK Execution") <> -1){
+		result = "OTHER";
+	}
+return result;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                               16.startswith() in String
+
+
+Checks whether a string starts with a provided substring
+
+
+Syntax:
+Boolean startswith(String str, String substring)
+
+Behaviour/Example:
+
+1. This function is case-sensitive.
+
+2. If string starts with provided substring, the function returns true, false if not
+
+if (mergeQuotesFeedback_c=="") {
+	return "";
+}
+
+if (startswith(mergeQuotesFeedback_c, "ERROR")) {
+	return "<span style=\"font-weight:bold; color: red;\">" + mergeQuotesFeedback_c + "</span>";
+}
+
+return "<span style=\"font-weight:bold; color: green;\">" + mergeQuotesFeedback_c + "</span>";
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+ret = false;
+
+if(itemOwningGroup_t_c == "VALVES")
+{
+	ret = true;
+	if(doYouWantToAddAFeeLine_c == "Yes" )
+	{
+		ret = true;
+	}
+	elif((doYouWantToAddAFeeLine_c == "No" or doYouWantToAddAFeeLine_c == "" ) and startswith(_part_number,"TBA") == true)
+	{
+		ret = false;
+	}
+	
+}
+return ret;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+if(startswith(lower(_BM_USER_COMPANY),"dnet.") or startswith(lower(_BM_USER_COMPANY),"ema.")){
+	return false;
+}
+
+data = "ISC2GlandCompat";
+data = data + "$$SealSize = " + sealSize;
+data = data + "$$SealType LIKE " + sealModel;
+data = data + "$$CompatibleGlands LIKE " + GlandConfig_ISC2;
+select = String[]{"SealSize"};
+print data;
+result= util.fetchArrayResultByStringAndSelect(data, select);
+if(sizeofarray(result)==0 and (GlandConfig_ISC2=="S-" or GlandConfig_ISC2=="B-") and sealSize<>""){
+	return true;
+}
+return false;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+if(pumpDetailsFromHydraulicEngine_PF<>"" AND startswith(pumpDetailsFromHydraulicEngine_PF,"{") AND (activeTabName_AP=="Pump Details"))
+{
+	pumpdetails=json(pumpDetailsFromHydraulicEngine_PF);
+	if(findinarray(jsonkeys(pumpdetails),"performanceModificationSettings")<>-1)
+	{
+		return true;
+	}
+}
+return false;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retBol= false;
+selectedString = "";
+if((((breakToOpen_NRBO== 0.0)) OR ((endToOpen_NRBO == 0.0)) OR ((breakToClose_NRBO== 0.0)) OR ((endToClose_NRBO== 0.0))) AND ((selectActuatorBy_NRBO=="Torque Values"))){
+	retBol= true;
+}
+elif(startswith(mASTViolation_NRBO,"V1")){
+	retBol= true;
+}elif(selectionData_NRBO == ""){
+	retBol = true;
+}
+
+return retBol;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+ret = "";
+if(startswith(baseModel, "W2")){
+ ret = "HIGH PRESSURE ALARM 4.5-30 PSIG ADJUSTABLE";
+}elif(startswith(baseModel, "W4") OR startswith(baseModel, "W8") OR startswith(baseModel, "NR")){
+ ret = "HIGH PRESSURE ALARM 0-30 PSIG ADJUSTABLE";
+}else{
+ret = "NONE";
+}
+return ret;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retVal = ratedNPSHa_PF;
+oldValJson = json(oldDutyConditionsStr_PF);
+oldDutyConditionStr = jsonget(oldValJson,"Rated Condition","string","");
+if(oldDutyConditionStr <> ""){
+	key = "";
+	if(startswith(switchFirstItem_PF,"Alternate Condition")){
+		key= switchFirstItem_PF;
+	}elif(startswith(withSecondItem_PF,"Alternate Condition")){
+		key= withSecondItem_PF;
+	}
+	
+	if(key <> ""){
+		oldAltDutyConditionJson = jsonget(oldValJson,key,"json",json());
+		retVal = jsonget(oldAltDutyConditionJson,"npshVal","string","");
+	}
+}
+return retVal;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                          17.string() in String
+
+
+Converts a float, integer or boolean value into text.
+
+
+Syntax:
+String string(Float(or Integer(or Boolean)) x)
+
+Behaviour/Example:
+
+1. This function is case-sensitive.
+
+2. This function will throw a compile time error if a string is passed in as a parameter
+
+Example: string(4) will return "4"
+
+
+returnSB = stringbuilder();
+isQueueReasonFound = false;
+queueReviewReasonsSize = jsonarraysize(queueReviewReasons_t_c);
+queueReviewDict = dict("integer");
+if (queueReviewReasonsSize > 0) {
+	indices = range(queueReviewReasonsSize);
+	for index in indices {
+		arrRow = json();
+		arrRow = jsonarrayget(queueReviewReasons_t_c, index, "json");
+		orderRowNum = jsonget(arrRow, "orderRowNumber_qrr_c", "integer", 0);
+		reason = jsonget(arrRow, "reason_qrr_c", "string", "");
+		queueDictKey = string(orderRowNum) + reason;
+		put(queueReviewDict, queueDictKey, index);
+	}
+}
+queueDictKeyArr = keys(queueReviewDict);
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+returnSB = stringbuilder();
+isQueueReasonFound = false;
+queueReviewReasonsSize = jsonarraysize(queueReviewReasons_t_c);
+queueReviewDict = dict("integer");
+if (queueReviewReasonsSize > 0) {
+	indices = range(queueReviewReasonsSize);
+	for index in indices {
+		arrRow = json();
+		arrRow = jsonarrayget(queueReviewReasons_t_c, index, "json");
+		orderRowNum = jsonget(arrRow, "orderRowNumber_qrr_c", "integer", 0);
+		reason = jsonget(arrRow, "reason_qrr_c", "string", "");
+		queueDictKey = string(orderRowNum) + reason;
+		put(queueReviewDict, queueDictKey, index);
+	}
+}
+queueDictKeyArr = keys(queueReviewDict);
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+pumpSetParentDict = dict("string");
+pumpsetDoc=String[];
+for line in transactionLine {
+	if(line._part_number == "PUMPSET"){
+		put(pumpSetParentDict,line.productSetId_l_c,line._document_number);
+		put(pumpsetPricingDict,line.productSetId_l_c+"~sellPrice",0.0);
+		append(pumpsetDoc,line._document_number);
+	}
+	else
+	{
+		if(NOT(containskey(pumpsetPricingDict,line.productSetId_l_c+"~sellPrice")))
+		{
+			put(pumpsetPricingDict,line.productSetId_l_c+"~sellPrice",0.0);
+		}
+		put(pumpsetPricingDict,line.productSetId_l_c+"~sellPrice",get(pumpsetPricingDict,line.productSetId_l_c+"~sellPrice")+line.unitSellPrice_Float_ecpq_l);
+	}
+}
+
+sbappend(returnSB,"1~highlightPumpsetModelLine_c~",util.stylingToHighlightPumpsetLine(pumpsetDoc), "|");
+pumpSetArray = keys(pumpSetParentDict);
+for each in pumpSetArray{
+	sellPrice=get(pumpsetPricingDict,each+"~sellPrice");
+	sbappend(returnSB, get(pumpSetParentDict,each), "~basePrice_Float_ecpq_l~", string(sellPrice) , "|");
+	sbappend(returnSB, get(pumpSetParentDict,each), "~customerNetPrice_float_ecpq_l~", string(sellPrice) , "|");
+	sbappend(returnSB, get(pumpSetParentDict,each), "~totalCustomerNetPrice_float_ecpq_l~", string(sellPrice) , "|");
+	sbappend(returnSB, get(pumpSetParentDict,each), "~sellPrice_ecpq_l~", string(sellPrice) , "|");
+	sbappend(returnSB, get(pumpSetParentDict,each), "~unitSellPrice_Float_ecpq_l~", string(sellPrice) , "|");
+	sbappend(returnSB, get(pumpSetParentDict,each), "~sellPriceOldValue_Float_ecpq_l~", string(sellPrice) , "|");
+	sbappend(returnSB, get(pumpSetParentDict,each), "~totalLineSellPrice_ecpq_l~", string(sellPrice) , "|");
+	sbappend(returnSB, get(pumpSetParentDict,each), "~totalLineSellPrice_Float_ecpq_l~", string(sellPrice) , "|");
+}
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+docNumbers = keys(deltaPriceMap);
+for docNumber in docNumbers {
+    price = get(deltaPriceMap, docNumber, "float");
+    sbappend(rollupStr, docNumber, "~_delta_price~", string(price), "|");
+}
+
+docNumbers = keys(rollupDeltaPriceMap);
+for docNumber in docNumbers {
+    price = get(rollupDeltaPriceMap, docNumber, "float");
+    sbappend(rollupStr, docNumber, "~_rollup_delta_price~", string(price), "|");
+}
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                          18.substring() in String
+														  
+														  
+The function substring returns a part of the text from a larger text.
+
+
+Syntax:
+String substring(String str, Integer start, [Integer end])
+
+Behaviour/Example:
+
+1. This function is case-sensitive.
+
+2. end is optional, is Length(str) if not specified.
+
+3. start can be negative index value, for example, if start = -5, it is same as Length(str)-5. For example, substring("aabbcc", -5) returns "abbcc".
+
+4.end can also be negative value, in which case it is treated similar to start. For example, substring ("abcdef", -4, -2) returns "cd"
+
+
+Ret=commerce.versionNavigation_c("");
+if(Find(Ret,"|")<>-1){
+ Value=split(ret,"_c~");
+  Versions=substring(Value[1],0,-1);
+  return Versions;
+}
+return "";
+
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+extraParams = dict("anytype");
+autoUpdateDocNum = "1";
+autoUpdateAttr = _auto_update_triggered_from;
+index = find(_auto_update_triggered_from, "_");
+if(index > -1){ 
+    docNum = substring(_auto_update_triggered_from, 0, index);
+    if(isnumber(docNum)){
+    	    sub doc attr
+    	    autoUpdateDocNum = docNum;
+    	    autoUpdateAttr = substring(_auto_update_triggered_from, index + 1);
+    }
+}
+if(find(autoUpdateAttr , "/") > -1) { 
+    autoUpdateAttr = substring(autoUpdateAttr , 0, find(autoUpdateAttr , "/"));
+}
+put(extraParams, "autoUpdateDocNum", autoUpdateDocNum);
+put(extraParams, "autoUpdateAttr", autoUpdateAttr);
+if(autoUpdateAttr == "globalDiscountPercent_t"){
+    put(extraParams, "applyGlobalDiscount", true);
+}
+return commerce.system_calculations_process(extraParams);
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+ret = false;
+
+print datetostr(strtodate(expirationDate_ecpq_t, "MM/dd/yyyy", _system_user_time_zone));
+print datetostr(getdate());
+
+if(substring(expirationDate_ecpq_t, 0, 10) == datetostr(getdate(), "MM/dd/yyyy")){
+	ret = true;
+}
+
+return ret;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+JSON_OBJ_STRING = whereUsedJsonArraysetData;
+JSON_GET_KEY = "WhereUsedArrayData";
+NEXT_COUNT = currentPage_whereUsed_FBOM;
+RECORDS_PER_PAGE = atoi(rECORDSPERPAGE_WhereUsed_FBOM);
+ATTRIBUTE_NAME = "ValidFromDate";
+ATTRIBUTE_TYPE = "string";
+dateresultsarr = string[];
+resultarr = string[];
+dateresultsarr = util.getConfigArrayRecordsFromJSON(JSON_OBJ_STRING, JSON_GET_KEY, NEXT_COUNT, RECORDS_PER_PAGE, ATTRIBUTE_NAME, ATTRIBUTE_TYPE);
+
+for eachdate in dateresultsarr{
+
+		ValidFromdate = eachdate ;
+		correctDate = substring(ValidFromdate , 8,10)+"/"+substring(ValidFromdate , 5,7)+"/"+substring(ValidFromdate , 0,4);
+	        convertedDate = strtojavadate(correctDate,"dd/MM/yyyy");		
+		TimeZone = substring(util.getUserDatePreferences(), 10);
+		Dateresult = datetostr(convertedDate, replace(util.getUserDatePreferences(),TimeZone,""), replace(util.getUserDatePreferences(),TimeZone ,"")) ;
+		append(resultarr,Dateresult);
+}
+
+return resultarr;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+if(jsonpathcheck(inputJson,"$.PACKING_CERTIFICATION"))
+{
+	attrValuesJson = jsonget(inputJson,"PACKING_CERTIFICATION","json");
+	attrValues = jsonkeys(attrValuesJson);
+	
+	resultSb = stringbuilder();
+	for each_val in attrValues
+	{
+		sbappend(resultSb,each_val,"|^|");
+		isValuesPresent = true;
+	}
+	if(isValuesPresent)
+	{
+		result = substring(sbtostring(resultSb),0,-3);
+	}
+}
+
+return result;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+result = "";
+resultArr = string[];
+inputJson = json(VALID_VALUES_JSON);
+
+dictOfValues = dict("string");
+excludeValuesDict = dict("string");
+resultSb = stringbuilder();
+
+isValuesPresent = false; 
+
+if(jsonpathcheck(inputJson , "$.BONNET_TYPE_SPEC"))
+{
+	attrValuesJson = jsonget(inputJson, "BONNET_TYPE_SPEC","json");
+	attrValues = jsonkeys(attrValuesJson);
+
+	for each_val in attrValues
+	{
+		if(not containskey(excludeValuesDict,each_val))
+		{
+			sbappend(resultSb,each_val,"|^|");
+			isValuesPresent = true; 
+		}
+	}
+	
+	if(isValuesPresent)
+	{
+		result = substring(sbtostring(resultSb),0,-3);
+	}
+}
+
+return result;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Stem_Sealing_Mat = "";
+rowDelim="|^|";
+if(stemSealing_VALB <> ""){
+results=bmql("select StemSealingMat from BodyStemSealType_Mat where StemSealingType=$stemSealing_VALB AND SiteCode=$siteCode_AP");
+for each in results{
+	Stem_Sealing_Mat= Stem_Sealing_Mat+ rowDelim + get(each,"StemSealingMat");
+	}
+}
+if(startswith(Stem_Sealing_Mat,rowDelim)){
+	Stem_Sealing_Mat=substring(Stem_Sealing_Mat,3);
+}
+return 	Stem_Sealing_Mat;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Body_Closure_Sealing_Mat = "";
+rowDelim="|^|";
+if(bodySealing_VALB <> ""){
+results=bmql("select BodyClosureSealMat from BodyStemSealType_Mat where BodySealingType=$bodySealing_VALB AND SiteCode=$siteCode_AP");
+for each in results{
+	Body_Closure_Sealing_Mat = Body_Closure_Sealing_Mat + rowDelim + get(each,"BodyClosureSealMat");
+	}
+}
+if(startswith(Body_Closure_Sealing_Mat,rowDelim)){
+	Body_Closure_Sealing_Mat=substring(Body_Closure_Sealing_Mat,3);
+}
+return 	Body_Closure_Sealing_Mat;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+results = "";
+minTemp = util.convertTempUnits(temperatureUnits_AP, "C", designMinTemp_PF);
+maxTemp = util.convertTempUnits(temperatureUnits_AP, "C", designMaxTemp_PF);
+nace = "";
+resultsArray = string[];
+
+attribute = "ballBushing_VALB";
+
+recordSet = bmql("SELECT VariableValue FROM TempPressureMat_VALB WHERE AttributeVarName = $attribute AND TempMin <= $minTemp AND TempMax >= $maxtemp");
+
+for index in recordSet{
+	if(findinarray(resultsArray, get(index, "VariableValue")) == -1){
+		append(resultsArray, get(index, "VariableValue"));
+	}
+}
+
+loopRange = range(sizeofarray(resultsArray));
+
+for index in loopRange{
+	results = results + resultsArray[index] + "|^|";
+}
+
+results = substring(results,0,-3);
+
+return results;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                       19. trim() in String
+
+Trims a text for whitespaces on both edges.
+
+
+Syntax:
+String trim(String str)
+
+Behaviour/Example:
+
+1. This function is case-sensitive.
+
+2. If str is empty, then function returns empty string.
+
+returnVal = 0.0;
+
+trimKey = trim(TRIM_SIZE_SSPL);
+keyToSearch = "";
+if(trimKey <> "" and len(trimKey) > 0)
+{
+	keyToSearch = TRIM_SIZE_SSPL;
+}
+inputJson = json();
+if(DYN_SIZ_AND_TRIM <> "")
+{
+	inputJson = json(DYN_SIZ_AND_TRIM);
+}
+if(PROJECT_STANDARD == "ANSI")
+{
+	if(keyToSearch <> "" and jsonpathcheck(inputJson, "$.dtTempBodySize.['"+keyToSearch+"']"))
+	{
+		returnVal = jsonpathgetsingle(inputJson, "$.dtTempBodySize['"+keyToSearch+"'].CV_100", "float");
+	}
+}
+
+return returnVal;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+input = trim(OTHER_PROCESS_NAME);
+if(input == ""  or isnumber(input))
+{
+	return OTHER_PROCESS_NAME;
+}
+return  "$$$$@@@@";
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+ret = "<span style='color: #e03e2d;'><strong>No Record Found for your search, Please refine your search criteria</strong></span>";
+if(find(salesDataJson_PF_GS,"<AllErrors>") <> -1){
+message = replace(salesDataJson_PF_GS,"<AllErrors> <Record> <ID>"+pRODUCT_SalesInput_Arr[0]+"</ID> <Error>","");
+message = replace(message," </Error> </Record> </AllErrors>","");
+ret = "<span style='color: #e03e2d;'><strong>"+trim(message)+"</strong></span>";
+}
+return ret;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+inputJson = json(inputJsonStr);
+fluidDb = jsonpathgetsingle(inputJson,"$.SELECTED_FLUIDS_DETAILS.FLUID1.FluidDB","string","");
+if(upper(trim(fluidDb)) == "NIST")
+{
+	
+	inputJson = util.vlv_CalculateSgCorrectionNIST(inputJsonStr);
+}
+else
+{
+	inputJson = util.vlv_CalcSgCorrectionStd(inputJsonStr);
+}
+return inputJson;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+userCountry = "";
+
+if(UserGEMSID <> "")
+{
+	gemsID = UserGEMSID;
+	recordsetAE = bmql("select distinct USER_COUNTRY from UserRoles where USER_GEMSID = $gemsID");
+	countAE = 0;
+	
+	for recordAE in recordSetAE{
+		userCountry = trim(get(recordAE,"USER_COUNTRY"));
+		
+		break;
+	}
+}
+
+return userCountry;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+retStr = "";
+
+inputWords = String[];
+if (find(input, " ") > -1) {
+	inputWords = split(input, " ");
+}
+else {
+	append(inputWords, input);
+}
+
+for word in inputWords {
+	lowerCase = lower(word);
+	firstChar = substring(lowerCase, 0, 1);
+	firstCharUpper = upper(firstChar);
+	remainingChars = substring(lowerCase, 1);
+	titleCase = firstCharUpper + remainingChars;
+	
+	retStr = retStr + titleCase + " ";
+}
+retStr = trim(retStr);
+
+return retStr;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+serCountry = "";
+
+if(UserGEMSID <> "")
+{
+	gemsID = UserGEMSID;
+	recordsetAE = bmql("select distinct USER_COUNTRY from UserRoles where USER_GEMSID = $gemsID");
+	countAE = 0;
+	
+	for recordAE in recordSetAE{
+		userCountry = trim(get(recordAE,"USER_COUNTRY"));
+		
+		break;
+	}
+}
+
+return userCountry;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                                         20. upper in String
+
+Converts all of the characters in the text to upper case.
+
+
+Syntax:
+String upper(String str)
+
+Behaviour/Example:
+
+1. This function is case-sensitive.
+
+2. If str is empty, then function returns empty string.
+
+documentTypeArr = string[];
+existingOrderFlag=false;
+loginUpper=upper(_system_user_login);
+
+if(loginUpper == "APIUSER") {
+	userGemsID = quoteCreatorGEMS_ecpq_t;
+	if(userGemsID <> "") {
+		Get User login based on Salesforce User's GEMS ID
+		userRolesRecordSet = bmql("Select USER_ID, REGION from UserRoles where USER_GEMSID = $userGemsID");
+		for userRecord in userRolesRecordSet {
+			loginUpper = upper(get(userRecord, "USER_ID"));
+			ffUserRegion = get(userRecord, "REGION");
+			break;
+		}
+	}
+}
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+customerDataRecordset = bmql("select SAPID,SalesOrg,DefaultCustomer from CustomerFavorites where UserLogin=$_system_user_login");
+defaultCustExist = false;
+sapid = "";
+salesOrg = "";
+for rec in customerDataRecordset{
+	defCust = get(rec,"DefaultCustomer");
+	if(NOT ISNULL(defCust) AND defCust <> "" AND upper(defCust) == "TRUE"){
+		defaultCustExist = true;
+		sapid = get(rec,"SAPID");
+		salesOrg = get(rec,"SalesOrg");
+		break;
+	}
+}
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+userIdUpper = upper(_system_user_login);
+today = atoi(datetostr(getdate(), "yyyyMMdd"));
+
+isSkipQueueAllowed = "N";
+recordSet = bmql("SELECT SKIP_QUEUE FROM SkipQueueUserInfo WHERE USER_ID = $userIdUpper AND DATE_FROM <= $today AND DATE_TO >= $today");
+for record in recordSet {
+	isSkipQueueAllowed = get(record, "SKIP_QUEUE"); 
+	break;
+}
+
+if (isSkipQueueAllowed == "Y") {
+	return false; 
+}
+
+return true; 
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+flag = false;
+if((isnull(_part_sales_product_type)<>true) and (find(upper(_part_sales_product_type),"COVERAGE") >= 0)) {
+  flag = true;
+}
+return flag;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+if (quoteType_eCPQ_t=="Firm" OR quoteType_eCPQ_t=="Direct/BPO") {
+	 if (upper(_system_current_step_var)=="REVIEWED" AND upper(quoteStatus_t)=="REVIEWED") {
+		if (find(approvalMasterString_t, "TRIGGERING_CRITERIA") == -1 AND autoSAPApprovalRequiredMenu_ecpq_t=="no") {
+			return true;
+		}
+	}
+}
+
+return false;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Itemown = "";
+resultSet = bmql("select ITEMOWNINGGROUP from BusinessUnit where SITE_CODE = $bookingSite_t AND BU_TYPE = 'BOOKINGSITE'"); 
+for eachRecord in resultSet{
+		Itemown = get(eachRecord, "ITEMOWNINGGROUP");
+		break;
+}
+if(upper(Itemown)== "VALVES"){
+return true;
+}
+return false;
+
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Itemown = "";
+resultSet = bmql("select ITEMOWNINGGROUP from BusinessUnit where SITE_CODE = $bookingSite_t AND BU_TYPE = 'BOOKINGSITE'"); 
+for eachRecord in resultSet{
+		Itemown = get(eachRecord, "ITEMOWNINGGROUP");
+		break;
+}
+if(upper(Itemown)== "PUMPS"){
+return true;
+}
+return false;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+loggedInUser = upper(_system_user_login);
+userRolesRecords = bmql("SELECT ACCESS_TO_COST FROM UserRoles WHERE USER_ID = $loggedInUser");
+
+for role in userRolesRecords{
+	access = get(role,"ACCESS_TO_COST");
+	if(upper(access)=="READ ONLY"){
+		return "READ ONLY";
+	}
+	elif(upper(access)=="EDIT ACCESS")
+	{
+		return "EDIT ACCESS";
+	}
+	else
+	{
+		return "NONE";
+	}
+}
+return "NONE";
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+inputJson = json(inputJsonStr);
+fluidDb = jsonpathgetsingle(inputJson,"$.SELECTED_FLUIDS_DETAILS.FLUID1.FluidDB","string","");
+if(upper(trim(fluidDb)) == "NIST")
+{
+	
+	inputJson = util.vlv_CalculateSgCorrectionNIST(inputJsonStr);
+}
+else
+{
+	inputJson = util.vlv_CalcSgCorrectionStd(inputJsonStr);
+}
+return inputJson;
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+results = "";
+userName = upper(_user_login);
+companyName = upper(_company_name);
+
+workingRes = bmql("select currentSourceWH from UserProfile where userName=$userName and bmCompanyName=$companyName");
+for rec in workingRes{
+	results = get(rec, "currentSourceWH");
+	break;
+}
+
+return results;
+
+
