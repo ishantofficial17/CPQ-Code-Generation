@@ -1,84 +1,72 @@
-# StaffHub — Enterprise CPQ Staffing Platform
+# Oracle CPQ BML Code-Generation Bot
 
-StaffHub is a specialized platform for matching high-tier talent with Oracle and Salesforce CPQ (Configure, Price, Quote) staffing requirements. It features an AI-powered CPQ Assistant, real-time candidate matching, and automated documentation management.
+A RAG-grounded code-generation bot for Oracle CPQ's BML (Big Machines Language). It writes new BML code on demand — array rotation, binary search, dictionary merging, etc. — composing solutions from documented BML primitives in the local knowledge base. The bot is grounded: it will not invent function names or pull syntax from other languages.
 
-## 🚀 Key Features
+## Architecture
 
-- **AI-Powered CPQ Assistant**: Specialized chatbot for Oracle CPQ (BML, Commerce) using RAG (Retrieval-Augmented Generation).
-- **Intelligent Matching**: Automated candidate-to-requirement matching based on experience and tech stack.
-- **Role-Based Access (RBAC)**: Distinct interfaces for Admins, HR Partners, and Clients.
-- **Candidate Management**: Full lifecycle tracking, from sourcing to onboarding.
-- **Client Management**: Dedicated portal for clients to manage requirements and view pre-screened talent.
-- **Document Management**: Secure storage and instant preview for candidate CVs and certifications.
-
-## 🛠️ Tech Stack
-
-### Frontend (Next.js)
-- **Framework**: Next.js 15 (App Router)
-- **Styling**: Tailwind CSS (Midnight Design System)
-- **Icons**: Lucide React
-- **Data Export**: XLSX (Excel generation)
-
-### Backend & Database (Supabase)
-- **Database**: PostgreSQL with Row Level Security (RLS)
-- **Auth**: Supabase Auth (JWT-based session management)
-- **Storage**: Supabase Storage for binary document management
-- **Functions**: Edge Functions / Server Actions for business logic
-
-### AI/RAG Service (Python)
-- **Server**: FastAPI
-- **LLM**: Groq (Llama 3 / Mixtral)
-- **Vector Store**: Qdrant
-- **Framework**: LangChain
-
-## 📁 Folder Structure
-
-```text
-├── rag-backend/          # Python RAG service
-│   ├── src/              # Retrieval, Reranking, and Memory logic
-│   ├── data/             # Source PDFs for indexing
-│   └── app.py            # FastAPI server
-├── src/
-│   ├── app/              # Next.js App Router (Authenticated & Public)
-│   ├── components/       # Reusable UI Components
-│   ├── lib/              # Shared utilities and Server Actions
-│   │   ├── actions/      # Business logic (Candidates, Clients, Matching)
-│   │   └── supabase/     # Supabase Client configuration
-│   ├── types/            # Centralized TypeScript interfaces
-│   └── middleware.ts     # Auth protection and session handling
-├── scripts/              # Utility scripts for seeding and maintenance
-└── public/               # Static assets
+```
+User message → POST /chat
+        │
+        └─→ Intent router
+              ├─ greeting     → friendly reply (no retrieval)
+              ├─ code-gen     → retrieve → rerank → code-gen prompt → LLM
+              ├─ code-followup→ same chain, leans on chat history (e.g. "explain the second line")
+              └─ rag (Q&A)    → strict-grounding documentation prompt
 ```
 
-## 🏁 Getting Started
+Components:
+- **FastAPI** server (`app.py`) — `/chat`, `/health`, `/readiness` endpoints with rate limiting and optional bearer auth.
+- **Method-aware chunker** (`src/chunking/method_chunker.py`) — keeps each BML method whole when it fits in the embedding window (1800 chars), splits with overlap otherwise.
+- **Hybrid retrieval** (`src/vectorstore/qdrant_store.py`) — Qdrant dense semantic search + BM25 sparse keyword search, merged via weighted Reciprocal Rank Fusion.
+- **LLM reranking** (`src/reranking/llm_reranker.py`) — narrows retrieved chunks to top-N most relevant before generation.
+- **Conversational chain** (`src/rag/conversational_rag.py`) — three prompts (Q&A, code-gen, greeting), router that picks based on message intent + chat state.
+- **Chat memory** (`src/memory/chat_memory.py`) — Redis-backed when `REDIS_URL` is set, in-memory otherwise.
 
-### 1. Frontend Setup
-```bash
-npm install
-cp .env.example .env.local
-# Fill in your Supabase credentials
-npm run dev
-```
+## Setup
 
-### 2. AI Backend Setup
 ```bash
-cd rag-backend
+cd backend
 python -m venv venv
-source venv/bin/scripts/activate  # or venv\Scripts\activate on Windows
+source venv/Scripts/activate          # Windows: venv\Scripts\activate
 pip install -r requirements.txt
-python ingest.py  # Index the documents
-python app.py     # Start the AI server
+
+cp .env.example .env                  # fill in GROQ_API_KEY etc.
+python ingest_text.py                 # build the Qdrant vector store (one-time)
+uvicorn app:app --reload              # serve on :8000
 ```
 
-## 📄 Documentation
+## API
 
-For detailed technical architecture, database schema, and security policies, refer to [TECHNICAL.md](./TECHNICAL.md).
+```bash
+curl -X POST http://localhost:8000/chat \
+  -H "Content-Type: application/json" \
+  -d '{"session_id": "test1", "message": "write the binary search code"}'
+```
 
-## 🛡️ Security
+```json
+{ "session_id": "test1", "answer": "..." }
+```
 
-- **RLS**: Every table in Supabase has active Row Level Security.
-- **Auth Middleware**: All routes under `(authenticated)` are protected via server-side middleware.
-- **Privacy**: Clients only see anonymized candidate data (e.g., PY0001) until a match is confirmed.
+## Configuration (env vars)
 
----
-© 2026 StaffHub Talent Platform. All rights reserved.
+| Variable | Purpose | Default |
+|---|---|---|
+| `GROQ_API_KEY` | Groq LLM access | (required) |
+| `LLM_MODEL` | Main LLM (Q&A + reranker + greeting + contextualize) | `groq:llama-3.1-8b-instant` |
+| `CODE_LLM_MODEL` | Optional stronger LLM **for the code-gen route only** | (unset → reuse `LLM_MODEL`) |
+| `EMBEDDING_MODEL` | HuggingFace embedding model | `BAAI/bge-large-en-v1.5` |
+| `QDRANT_PATH` | Local Qdrant directory | `qdrant_data` |
+| `QDRANT_COLLECTION` | Collection name | `cpq_bml_code_bot` |
+| `QDRANT_URL` / `QDRANT_API_KEY` | Set both for Qdrant Cloud instead of local | (unset) |
+| `RETRIEVER_K` | Initial retrieval pool | `10` |
+| `RERANK_TOP_N` | Chunks kept after reranking | `8` |
+| `DENSE_WEIGHT` / `SPARSE_WEIGHT` | RRF mixing weights | `0.6` / `0.4` |
+| `REDIS_URL` | Persistent multi-worker chat memory | (unset → in-memory) |
+| `RAG_API_KEY` | Bearer token for `/chat` (optional) | (unset → no auth) |
+| `RATE_LIMIT` | slowapi rate-limit string | `20/minute` |
+
+## Knowledge base
+
+`backend/data/Oracle CPQ BML Code Bot/` contains 11 plain-text BML reference files covering arrays, strings, dictionaries, JSON, math, dates, URL access, XML, DirectDB access, control flow, and other BML primitives. To add new content, drop `.txt` files in that folder and re-run `python ingest_text.py` (use `--force` to rebuild).
+
+See [`TECHNICAL.md`](./TECHNICAL.md) for pipeline internals and tunable design choices.

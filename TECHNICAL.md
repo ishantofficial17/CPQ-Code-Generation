@@ -1,81 +1,85 @@
-# StaffHub — Technical Documentation
+# Technical Notes
 
-## 1. Architectural Overview
+Design choices and tunables behind the code-generation pipeline.
 
-StaffHub uses a **Hybrid Microservices Architecture**:
-- **Main Platform**: Next.js (TypeScript) for the frontend and business logic (Server Actions).
-- **Data Layer**: Supabase (PostgreSQL, Auth, Storage).
-- **Intelligence Layer**: FastAPI (Python) specialized in RAG-based document retrieval.
+## 1. Intent routing
 
-## 2. Role-Based Access Control (RBAC)
+`src/rag/conversational_rag.py` picks one of four routes per message:
 
-The system enforces three primary roles:
-1. **Admin**: Full access to all modules, including user management and system settings.
-2. **HR Partner**: Can source candidates and track their placement progress.
-3. **Client**: Can view pre-screened, anonymized talent pool and post new staffing requirements.
+| Route | Trigger | Prompt | Uses retrieval? |
+|---|---|---|---|
+| `greeting` | Anchored regex on hi/hello/thanks/etc. | Warm greeting | No |
+| `code_gen` | Action verb (`write`/`generate`/`create`/`implement`/`build`) within ≤8 words of a code noun (`code`/`function`/`algorithm`/...) | Synthesizes new BML code from documented primitives | Yes |
+| `code_followup` | Explain/modify keyword **AND** prior assistant turn contained a fenced code block | Same code-gen chain; the prompt leans on chat history as primary subject | Yes |
+| `rag` | Default | Strict-grounding Q&A | Yes |
 
-## 3. Data Anonymization (PY Standard)
+The two-condition guard on `code_followup` prevents false positives — a generic "what is BMQL?" after a code-gen turn still goes to RAG.
 
-To protect candidate privacy during the initial screening phase, clients only see anonymized profiles.
-- **ID Format**: `PY` followed by a 4-digit serial (e.g., `PY0001`).
-- **Logic**: Automatically generated during candidate creation or derived from the primary key.
-- **Persistence**: Stable across sessions to ensure consistent tracking.
+## 2. Chunking
 
-## 4. Candidate Management Lifecycle
+`src/chunking/method_chunker.py` operates on Documents that already represent one BML method (split upstream by `ingest_text.load_text_file` using a 10+-leading-whitespace regex on numbered method headings).
 
-### Sourcing
-- Candidates are added via the `/candidates` module.
-- Includes personal details, experience start dates, skills, and document uploads.
+- If a method body ≤ 1800 chars → **emit as one chunk**. Syntax + behavior + examples stay together.
+- If larger → split with `RecursiveCharacterTextSplitter` (overlap 200), prepend `[methodName — part i/total]` to each sub-chunk, share `method` metadata.
 
-### Matching Engine
-- **Logic Location**: `src/lib/actions/matching.ts`.
-- **Trigger**: Runs every time a candidate is updated or a new requirement is posted.
-- **Criteria**: Matches based on `exp_level`, `skills`, and `job_status`.
+Why 1800: `BAAI/bge-large-en-v1.5` embeds at most ~512 tokens (~2000 chars). Anything larger gets silently truncated by the embedder.
 
-### Tagging (Client Tag)
-- Admins can manually tag selected candidates to specific client requirements.
-- This creates an entry in the `engagements` table with status `Matched`.
+Each chunk carries:
+- `source_doc` — file name (e.g. `Important Array Methods.txt`)
+- `section` — BML method name, used in `📄 Source: <doc> — <method>` citations
+- `doc_category`, `method`, `file_name`, optional `method_part`
 
-## 5. CPQ Assistant (RAG Pipeline)
+## 3. Retrieval
 
-The AI assistant uses a state-of-the-art RAG pipeline:
-1. **Ingestion**: `rag-backend/ingest.py` parses PDFs and creates embeddings using `HuggingFace`.
-2. **Retrieval**: Uses hybrid search (Semantic + Keyword) via Qdrant.
-3. **Reranking**: `rag-backend/src/reranking/llm_reranker.py` ensures the most relevant context is sent to the LLM.
-4. **Streaming**: Next.js streams the AI response to the UI for a "real-time" feel.
+Hybrid via `EnsembleRetriever`:
+- **Dense**: `QdrantVectorStore.as_retriever(k=RETRIEVER_K)` — semantic similarity over embeddings.
+- **Sparse**: `BM25Retriever` indexed over the full collection scrolled from Qdrant — exact keyword match.
+- Merged via weighted Reciprocal Rank Fusion (`DENSE_WEIGHT=0.6`, `SPARSE_WEIGHT=0.4`).
 
-## 6. Database Schema
+Result reranked by an LLM (`src/reranking/llm_reranker.py`) and trimmed to `RERANK_TOP_N=8` chunks before being formatted into the prompt context.
 
-### Profiles
-- `id`: UUID (Primary Key)
-- `full_name`: Text
-- `role`: Enum (admin, hr_partner, client)
+## 4. Prompts (system messages)
 
-### Candidates
-- `id`: UUID
-- `staff_id`: Text (anonymized ID)
-- `screening_score`: Integer (0-100)
-- `job_status`: Text (open to work, interviewed, etc.)
-- `exp_level`: Text (junior 0yr, mid 3yr, etc.)
+All three live in `ConversationalRAG.__init__`:
 
-### Requirements
-- `id`: UUID
-- `client_id`: UUID (Reference to Profiles)
-- `title`: Text
-- `priority`: Text (Normal, High, Critical)
+1. **`self.prompt`** (Q&A) — strict grounding: "ONLY use the provided context", "NEVER use training data", "QUOTE directly when in doubt". Designed to refuse when the docs don't cover the question.
 
-## 7. Security Policies (RLS)
+2. **`self.code_gen_prompt`** — relaxed grounding tailored for code synthesis:
+   - Use retrieved snippets as the BML API reference (function names, signatures, behavior).
+   - Compose new logic from those primitives — task may not exist verbatim in docs.
+   - Hard rule: only documented BML functions/syntax. No JS/Python/Java syntax leakage.
+   - Branches output format for new code vs. follow-up explanations vs. modifications.
 
-Every table has Row Level Security enabled.
-- **Candidates**: Partners can only see candidates they sourced. Admins see all. Clients see anonymized fields.
-- **Engagements**: Clients can only see engagements linked to their `client_id`.
+3. **`self.greeting_prompt`** — short warm reply, no citations.
 
-## 8. Frontend Conventions
+## 5. Per-route LLM split
 
-- **State Management**: React `useState` and `useEffect` for local UI state.
-- **Data Fetching**: Server Actions for mutation and initial page loads.
-- **UI System**: Tailwind CSS with "Midnight" variables (`globals.css`).
-- **Icons**: Lucide React for consistent visual language.
+`CODE_LLM_MODEL` (when set and different from `LLM_MODEL`) loads a second model used **only** in the final code-gen completion. Everything else — contextualize, retrieve, rerank, greeting, Q&A — stays on the cheaper/faster `LLM_MODEL`. Recommended: a 70B+ model for code-gen, an 8B model for the rest.
 
----
-Last Updated: March 2026
+## 6. Conversation contextualization
+
+When `chat_history` has ≥2 messages, the user's latest input is rewritten into a standalone query (`contextualize_chain`) before retrieval. Skipped on the first turn to save tokens and avoid corrupting clean queries.
+
+## 7. Output limits
+
+- LLM output cap is provider-defined (~8K tokens for Groq Llama models). Long generations may truncate mid-block.
+- Method chunks are bounded by the embedder's 512-token window.
+- User input is capped at 2000 chars (`ChatRequest.message` validator).
+
+## 8. Vector store layout
+
+```
+backend/qdrant_data/
+└── collection/
+    └── cpq_bml_code_bot/      ← only collection (PDF collection removed)
+```
+
+Cloud mode: set `QDRANT_URL` + `QDRANT_API_KEY` to swap embedded SQLite for a remote cluster; `app.py` and `ingest_text.py` both honor this.
+
+## 9. Adding new BML reference content
+
+1. Drop `.txt` files in `backend/data/Oracle CPQ BML Code Bot/`.
+2. Run `python ingest_text.py` — only new files are processed (tracked in `metadata/processed_text_docs.json`).
+3. Use `--force` to drop and rebuild from scratch when the chunker config changes.
+
+The `_METHOD_HEADING` regex in `ingest_text.py` expects numbered method entries with ≥10 leading whitespace chars (the convention in the existing files). Files without that pattern fall back to single-document mode.
